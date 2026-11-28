@@ -24,18 +24,19 @@ public class ToolbarXamlTests
         // Olay bağlantıları x:Class gerektirir; dönüştürücü uygulama derlemesinde: sınamada çıkarılır
         tray = Regex.Replace(tray, @"\s(Click|ContextMenuOpening)=""[^""]*""", string.Empty);
         tray = tray.Replace(", Converter={StaticResource EnumEquals}", string.Empty);
-        tray = tray.Replace("<ToolBarTray ", "<ToolBarTray xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" ");
 
-        var resources = new ResourceDictionary();
-        foreach (var file in new[] { "Colors.xaml", "Controls.xaml" })
-        {
-            var text = File.ReadAllText(Path.Combine(AppDir, "Themes", file))
-                .Replace("<ResourceDictionary Source=\"Colors.xaml\" />", string.Empty);
-            resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Parse(text));
-        }
-        var window = new Window { Resources = resources, Width = 1800, Height = 200, ShowInTaskbar = false, Left = -3000, Top = -3000 };
-        var parsed = (ToolBarTray)XamlReader.Parse(tray, new ParserContext { XamlTypeMapper = XamlTypeMapper.DefaultMapper }) ;
-        window.Content = parsed;
+        // Controls.xaml renkleri Source ile birleştirir; dosyadan okurken renk sözlüğü satır içine konur
+        var colors = File.ReadAllText(Path.Combine(AppDir, "Themes", "Colors.xaml"));
+        colors = colors[colors.IndexOf("<ResourceDictionary", StringComparison.Ordinal)..];
+        var controls = File.ReadAllText(Path.Combine(AppDir, "Themes", "Controls.xaml"))
+            .Replace("<ResourceDictionary Source=\"Colors.xaml\" />", colors);
+        controls = controls[controls.IndexOf("<ResourceDictionary", StringComparison.Ordinal)..];
+        // Statik kaynaklar ayrıştırma sırasında üst öğeden bulunur: tema sözlüğü kapsayıcı Grid'in kaynağı
+        var root = (Grid)XamlReader.Parse(
+            "<Grid xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">" +
+            $"<Grid.Resources>{controls}</Grid.Resources>{tray}</Grid>");
+        var parsed = root.Children.OfType<ToolBarTray>().Single();
+        var window = new Window { Content = root, Width = 1800, Height = 200, ShowInTaskbar = false, Left = -3000, Top = -3000 };
         window.Show();
         window.UpdateLayout();
         try
