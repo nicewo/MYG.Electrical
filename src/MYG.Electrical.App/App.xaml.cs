@@ -61,6 +61,7 @@ public partial class App : Application
         }
         var dialogs = new DialogService();
         var updates = new UpdateService(_log);
+        EnsureFileAssociation(updates.IsInstalled);
         var shell = new ShellService(_log, dialogs);
         var vm = new MainViewModel(dialogs, new ProjectFileService(_log), new PdfExporter(catalog, _log), _log, catalog, updates, shell, devices, settings);
         var window = new MainWindow(vm);
@@ -74,6 +75,29 @@ public partial class App : Application
         if (fileArg is not null)
         {
             _ = vm.OpenProjectAsync(fileArg);
+        }
+    }
+
+    /// <summary>
+    /// Kurulu sürümde .myge ilişkilendirmesini denetler: eski kurulumlarda (kanca çalışmadan önce kurulmuş) ya da
+    /// kayıt bozulduysa yeniden yazar. Geliştirme derlemesinde (kurulu değil) kayda dokunmaz.
+    /// </summary>
+    private void EnsureFileAssociation(bool installed)
+    {
+        if (!installed || Environment.ProcessPath is not { } exe)
+        {
+            return;
+        }
+        try
+        {
+            if (FileAssociation.Register(exe))
+            {
+                _log.Information(".myge dosya ilişkilendirmesi kaydedildi: {Exe}", exe);
+            }
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            _log.Warning(ex, ".myge dosya ilişkilendirmesi yazılamadı");
         }
     }
 

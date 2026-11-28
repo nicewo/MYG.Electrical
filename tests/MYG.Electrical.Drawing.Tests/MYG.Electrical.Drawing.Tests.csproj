@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <!-- LibraryImport (shell32 SHChangeNotify) için kaynak üretilen sarmalayıcı -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <OutputType>Exe</OutputType>
@@ -18,6 +20,7 @@
   <ItemGroup>
     <!-- Uygulama projesine bağımlı olmadan panel çevirisini sınamak için kaynak dosya bağlanır -->
     <Compile Include="..\..\src\MYG.Electrical.App\Localization\DockingLocalization.cs" Link="Linked\DockingLocalization.cs" />
+    <Compile Include="..\..\src\MYG.Electrical.App\Services\FileAssociation.cs" Link="Linked\FileAssociation.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\MYG.Electrical.Drawing\MYG.Electrical.Drawing.csproj" />

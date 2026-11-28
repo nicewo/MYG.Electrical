@@ -191,6 +191,10 @@ Sonradan değiştirmek için resmi seçip sağ paneldeki **Resim ayarları…** 
 ## 8. Kaydetme ve açma
 
 - Proje tek bir `.myge` dosyasıdır (resimler dahil).
+- Kurulum `.myge` dosyalarını Windows'a tanıtır: Gezgin'de "MYG Electrical projesi" türü ve program simgesiyle
+  görünür, çift tıklayınca programda açılır. Kayıt kullanıcıya özeldir (yönetici izni gerekmez), program her
+  açılışta denetler, kaldırınca silinir. Daha önce "Birlikte aç" ile başka bir program "her zaman" seçildiyse
+  Windows o seçimi korur: dosyaya sağ tıklayın → Birlikte aç → MYG Electrical → "Her zaman".
 - Her kayıtta önceki sürüm `<dosya>.myge.bak` olarak saklanır. Kayıt herhangi bir nedenle yarım kalırsa
   mevcut dosya değişmez.
 - Açılışta onarılan sorunlar (ör. eksik resim) bir liste halinde gösterilir.
