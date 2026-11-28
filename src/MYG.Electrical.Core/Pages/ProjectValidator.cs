@@ -21,6 +21,7 @@ public static class ProjectValidator
             ? ProjectSettings.DefaultReferenceFormat : doc.Settings.ReferenceFormat;
         doc.Settings.WireNumberFormat = string.IsNullOrWhiteSpace(doc.Settings.WireNumberFormat)
             ? ProjectSettings.DefaultWireNumberFormat : doc.Settings.WireNumberFormat;
+        doc.Settings.Display ??= new DisplaySettings();
         var text = doc.Settings.Text ??= new TextSettings();
         text.FontFamily = string.IsNullOrWhiteSpace(text.FontFamily) ? TextSettings.DefaultFontFamily : text.FontFamily.Trim();
         text.ReferenceHeight = TextSettings.Clamp(text.ReferenceHeight);

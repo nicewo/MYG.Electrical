@@ -148,6 +148,8 @@ Ayrıntı: [docs/AutoWiring.md](docs/AutoWiring.md)
   komutu etiket, pin ve kablo numaralarını çakışmayacak yere alır; kablo numarası kablo boyunca sürüklenir
 - Klemens blokları: aynı satıra eklenen klemens bloğa katılır, numara artar (-X1:1, 2, 3…); aynı potansiyeldeki
   komşular kendiliğinden köprülenir, köprü klemensler ayrılsa da kalır
+- EPLAN görünümü: kablo no çentiği, eğik T düğümü, dolu sayfa bağlantısı oku, resimli kontak aynası, EPLAN renkleri
+- Genel cihaz tasarımı: sürücü, güç kaynağı, PLC; ürün resmi ve notlar cihaza gömülür, pin adı/açıklaması taşınabilir
 - Proje geneli yazı tipi ve tanımlayıcı metin boyları (etiket, işlev, çapraz referans, pin, kablo no...)
 - `.myge` JSON proje dosyası; güvenli kayıt (doğrulama + `.bak` yedeği), açılışta onarım
 

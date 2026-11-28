@@ -72,6 +72,9 @@ public sealed class DrawingCanvas : FrameworkElement
     private Point2D _cursorWorld;
 
     // Boyutlandırma (seçim çerçevesinin sağ alt tutamacı)
+    private (DevicePinObject Pin, bool Description)? _pinTextTarget;
+    private PinTextStyle _pinTextBefore;
+    private Point2D _pinTextGrab;
     private DeviceObject? _labelTarget;
     private EditorSession.LabelState _labelBefore;
     private (Core.AutoWire.WireConnection Wire, Core.Devices.WireData Data)? _numberTarget;
@@ -660,6 +663,18 @@ public sealed class DrawingCanvas : FrameworkElement
                 CaptureMouse();
                 break;
 
+            // Tasarım pininin adı / açıklaması ayrı tutulup taşınır
+            case EditorTool.Select when !ctrl && session.HitTestPinText(world, HitTolerance) is { } pinText:
+                session.Select(pinText.Pin);
+                _pinTextTarget = pinText;
+                _pinTextBefore = pinText.Pin.TextStyle;
+                var layout = session.Annotations;
+                var current = pinText.Description ? layout.DesignPinDescription(pinText.Pin)!.Value.Position : layout.DesignPinName(pinText.Pin).Position;
+                _pinTextGrab = world - current;
+                _dragStart = world;
+                CaptureMouse();
+                break;
+
             // Cihaz etiketi ve kablo numarası tutulup sürüklenir (cihaz/kablo yerinde kalır)
             case EditorTool.Select when !ctrl && session.HitTestLabel(world, HitTolerance) is { } labelled:
                 session.Select(labelled);
@@ -831,6 +846,14 @@ public sealed class DrawingCanvas : FrameworkElement
             RedrawOverlay();
             return;
         }
+        if (_pinTextTarget is { } pt && Session is not null)
+        {
+            static double HalfMm(double v) => Math.Round(v * 2, MidpointRounding.AwayFromZero) / 2;
+            var at = _cursorWorld - _pinTextGrab;
+            Session.PreviewPinText(pt.Pin, pt.Description, new Point2D(HalfMm(at.X), HalfMm(at.Y)));
+            RedrawOverlay();
+            return;
+        }
         if (_labelTarget is not null && Session is not null)
         {
             var delta = _cursorWorld - _dragStart;
@@ -853,6 +876,7 @@ public sealed class DrawingCanvas : FrameworkElement
         {
             Cursor = IsOverResizeHandle(screen) ? Cursors.SizeNWSE
                 : Session.HitTestLabel(_cursorWorld, HitTolerance) is not null || Session.HitTestWireNumber(_cursorWorld, HitTolerance) is not null
+                  || Session.HitTestPinText(_cursorWorld, HitTolerance) is not null
                     ? Cursors.SizeAll
                     : Cursors.Arrow;
         }
@@ -896,7 +920,21 @@ public sealed class DrawingCanvas : FrameworkElement
             return;
         }
 
-        if (_labelTarget is not null)
+        if (_pinTextTarget is { } pinText)
+        {
+            if (_cursorWorld.DistanceTo(_dragStart) > HitTolerance)
+            {
+                Session.SetPinTextStyle(pinText.Pin, _pinTextBefore, pinText.Pin.TextStyle);
+            }
+            else
+            {
+                pinText.Pin.TextStyle = _pinTextBefore; // yalnızca tıklandı
+                Session.NotifyPageChanged();
+            }
+            _pinTextTarget = null;
+            RedrawOverlay();
+        }
+        else if (_labelTarget is not null)
         {
             Session.CommitLabelOffset(_labelTarget, _labelBefore);
             _labelTarget = null;
@@ -973,6 +1011,12 @@ public sealed class DrawingCanvas : FrameworkElement
             Session.PreviewMove(_dragObjects, -_dragApplied.X, -_dragApplied.Y);
         }
         _dragObjects = null;
+        if (_pinTextTarget is { } cancelled && Session is not null)
+        {
+            cancelled.Pin.TextStyle = _pinTextBefore;
+            Session.NotifyPageChanged();
+            _pinTextTarget = null;
+        }
         if (_labelTarget is not null && Session is not null)
         {
             _labelBefore.ApplyTo(_labelTarget);

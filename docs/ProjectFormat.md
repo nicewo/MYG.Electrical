@@ -4,7 +4,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 
 ```json
 {
-  "formatVersion": 11,
+  "formatVersion": 12,
   "project": {
     "name": "Machine01",
     "company": "MYG TECH",
@@ -22,7 +22,8 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
     "text": {
       "fontFamily": "Arial", "referenceHeight": 3, "descriptionHeight": 2.5, "crossReferenceHeight": 2.5,
       "pinHeight": 2, "wireNumberHeight": 2.2, "potentialNameHeight": 3, "linkHeight": 2.5
-    }
+    },
+    "display": { "wireNumberTick": true, "eplanJunctions": true, "eplanPageLinks": true, "graphicContactMirror": true }
   },
   "pages": [
     {
@@ -131,6 +132,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 | 9 | Tasarlanabilir kapak: bilgi alanı nesnesi (`field`: `field` anahtarı, `label`, `showLabel`, `height`, `align`, `bold`, `visible`), metinde `align` ve `bold`. Kapak artık otomatik çizilmez; v8 ve öncesindeki boş kapak sayfalarına açılışta Standart şablon yerleştirilir. Kapak şablonu dosyası `.mygk`: aynı nesne biçimiyle `formatVersion`, `name`, `format`, `orientation`, `objects`, `resources`. |
 | 10 | Etiket ve yazı yerleşimi. Cihaz yerleşiminde `labelPlacement` (`auto` = sembolün varsayılanı, `right`, `left`, `top`, `bottom`, `hidden`), `labelOffsetX/Y` (mm kaydırma), `labelManual` (otomatik düzen dokunmaz), `pinLabelsVisible`, `pinLabelsFlipped`. Kablo verisinde `numberAt` (numaranın A ucundan oranı, 0–1), `numberFlipped`, `numberPlacementManual`. `projectSettings.text`: proje yazı tipi (`fontFamily`) ve tanımlayıcı metin boyları (mm). v9 dosyalar değişiklik gerektirmeden açılır; eksik alanlar varsayılanı alır (görünüm aynı kalır). |
 | 11 | Klemens blokları: cihaz yerleşiminde `terminalNumber` (blok içi numara, `-X1:3`), sayfada `terminalBridges` (köprülenen iki klemensin kimliği `a`, `b`; klemensler ayrılsa da köprü kalır, ağda iletken bağlantı sayılır). v10 dosyalar değişiklik gerektirmeden açılır. |
+| 12 | `projectSettings.display` (EPLAN görünümü: kablo no çentiği, eğik T düğümü, dolu sayfa bağlantısı oku, resimli kontak aynası; eski dosyalarda kapalı, yeni projelerde açık). Tasarım pininde `nameHeight`, `nameOffsetX/Y`, `descriptionHeight`, `descriptionOffsetX/Y`. Sembolde `image` şekli (`x`, `y`, `width`, `height`, `data` base64) ve metinde `rightAligned`; sembol pininde `labelX`, `labelY`, `labelHeight`, `labelAlign` (pin adının tasarımdaki yeri). v11 dosyalar değişiklik gerektirmeden açılır. |
 
 > **Bilinen hata (37afe6e):** Bu commit'teki derleme, sürüm sabiti 2'de kaldığı için resim içeren dosyaları
 > `"formatVersion": 2` olarak yazdı. Bu dosyalar güncel sürümde sorunsuz açılır ve bir sonraki kayıtta 3 olur.

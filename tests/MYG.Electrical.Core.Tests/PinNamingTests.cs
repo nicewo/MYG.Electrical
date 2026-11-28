@@ -17,7 +17,12 @@ public class PinNamingTests
     [InlineData("DI07", "DI08")]        // baştaki sıfır korunur
     [InlineData("DI09", "DI10")]
     [InlineData("1", "2")]
-    [InlineData("L+", "L+")]           // sayısız ad değişmez
+    [InlineData("L+", "M")]
+    [InlineData("L3", "N")]
+    [InlineData("U", "V")]
+    [InlineData("W1", "PE")]
+    [InlineData("NO", "COM")]
+    [InlineData("PE", "PE")]           // sayısız ad değişmez
     [InlineData("A1", "A2")]
     public void Next_name_follows_eplan_style_sequences(string current, string expected) =>
         Assert.Equal(expected, PinNaming.Next(current));

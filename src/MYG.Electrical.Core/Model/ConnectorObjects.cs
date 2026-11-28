@@ -152,11 +152,40 @@ public sealed class DevicePinObject : SinglePinObject
     [JsonIgnore]
     public Point2D InnerEnd => LocalToGlobal(new Point2D(0, LeadLength));
 
+    /// <summary>Bağlantı adının yüksekliği (mm); boşsa proje pin numarası boyu.</summary>
+    public double? NameHeight { get; set; }
+
+    /// <summary>Bağlantı adının pine göre yeri (mm); boşsa varsayılan (ucun yanında).</summary>
+    public double? NameOffsetX { get; set; }
+
+    public double? NameOffsetY { get; set; }
+
+    /// <summary>Açıklamanın yüksekliği (mm); boşsa proje işlev metni boyu.</summary>
+    public double? DescriptionHeight { get; set; }
+
+    /// <summary>Açıklamanın pine göre yeri (mm); boşsa varsayılan (kutunun içinde, ucun devamında).</summary>
+    public double? DescriptionOffsetX { get; set; }
+
+    public double? DescriptionOffsetY { get; set; }
+
+    /// <summary>Yazı yerleşimi (kopyalama, son ayarın sonraki pine aktarılması).</summary>
+    [JsonIgnore]
+    public PinTextStyle TextStyle
+    {
+        get => new(NameOffsetX, NameOffsetY, NameHeight, DescriptionOffsetX, DescriptionOffsetY, DescriptionHeight);
+        set => (NameOffsetX, NameOffsetY, NameHeight, DescriptionOffsetX, DescriptionOffsetY, DescriptionHeight) =
+            (value.NameX, value.NameY, value.NameHeight, value.DescriptionX, value.DescriptionY, value.DescriptionHeight);
+    }
+
     public override DrawingObject CloneWithNewId() => new DevicePinObject
     {
-        X = X, Y = Y, Rotation = Rotation, Name = Name, Function = Function, Description = Description,
+        X = X, Y = Y, Rotation = Rotation, Name = Name, Function = Function, Description = Description, TextStyle = TextStyle,
     };
 
     /// <summary>İşleve göre varsayılan yön: çıkışlar aşağı, diğerleri yukarı.</summary>
     public static double DefaultRotation(PinFunction f) => f == PinFunction.Output ? 180 : 0;
 }
+
+/// <summary>Tasarım pininin ad ve açıklama yazılarının yeri (pine göre, mm) ve boyu; boş alanlar varsayılandır.</summary>
+public readonly record struct PinTextStyle(double? NameX, double? NameY, double? NameHeight,
+    double? DescriptionX, double? DescriptionY, double? DescriptionHeight);

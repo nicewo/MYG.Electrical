@@ -37,6 +37,9 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
 
     public ISymbolCatalog Catalog => catalog;
 
+    /// <summary>Projenin çizim biçimi (EPLAN görünümü).</summary>
+    public DisplaySettings Display { get; } = document?.Settings?.Display ?? new DisplaySettings();
+
     /// <summary>Metnin kapladığı alan (tahmini genişlik; kalın yazı biraz geniştir). Y metnin dikey ortasıdır.</summary>
     public static Rect2D TextBounds(string text, Point2D position, double height, TextAlign align, bool bold)
     {
@@ -90,7 +93,7 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
             // İşlev metni (EPLAN "işlev tanımı"): PLC kanalının görevi, cihazın adı...
             lines.Add((d.Description, Text.DescriptionHeight, false));
         }
-        if (!terminal)
+        if (!terminal && !(Display.GraphicContactMirror && catalog.Find(d.SymbolId)?.Role == SymbolRole.Main))
         {
             lines.AddRange(CrossReferenceLines(d).Select(t => (t, Text.CrossReferenceHeight, false)));
         }
@@ -133,6 +136,56 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         }
         var box = placed.Skip(1).Aggregate(placed[0].Bounds, (r, t) => r.Union(t.Bounds));
         return new DeviceLabelLayout(placed, box, where);
+    }
+
+    /// <summary>Grafik kontak aynasının bir satırı: iki uç adı, kontak türü (NC mi) ve konum metni.</summary>
+    public readonly record struct MirrorRow(string PinA, string PinB, bool Nc, string Location, string? Text);
+
+    /// <summary>
+    /// Grafik kontak aynası (EPLAN): ana fonksiyonun parçaları, her kontak yolu bir satır. Kontak olmayan parça
+    /// (PLC kanalı) yalnızca metin satırıdır. Açık değilse veya parça yoksa boş.
+    /// </summary>
+    public IReadOnlyList<MirrorRow> ContactMirrorRows(DeviceObject main)
+    {
+        if (!Display.GraphicContactMirror || network is null || catalog.Find(main.SymbolId) is not { Role: SymbolRole.Main })
+        {
+            return [];
+        }
+        var rows = new List<MirrorRow>();
+        foreach (var part in Network.CrossReferences.Parts(network, catalog, main.Reference)
+                     .Where(p => !ReferenceEquals(p.Placement, main) && p.Role == SymbolRole.Contact))
+        {
+            var loc = part.Location.ToString();
+            if (!part.IsContact)
+            {
+                rows.Add(new MirrorRow("", "", false, loc, string.Join(" ", part.Placement.ConnectionPoints.Select(cp => part.Placement.PinLabel(cp.Id)))));
+                continue;
+            }
+            var conns = part.Symbol?.InternalConnections ?? [];
+            foreach (var c in conns)
+            {
+                var nc = part.Placement.ConnectionPoints.Any(cp => (cp.Id == c.A || cp.Id == c.B) && cp.Function == PinFunction.ContactNc);
+                rows.Add(new MirrorRow(part.Placement.PinLabel(c.A), part.Placement.PinLabel(c.B), nc, loc, null));
+            }
+        }
+        return rows;
+    }
+
+    /// <summary>Kontak aynası satır aralığı (mm) ve sayfa altındaki yer: ana fonksiyonun kolonunda, antetin üstünde.</summary>
+    public const double MirrorRowStep = 3.5;
+
+    public Point2D? ContactMirrorOrigin(DeviceObject main, int rowCount)
+    {
+        if (PageOf(main) is not { } page || rowCount == 0)
+        {
+            return null;
+        }
+        // Aynı kolondaki (alt alta) ana fonksiyonların aynaları üst üste binmesin: alttaki en altta, diğerleri üstünde
+        var below = page.Objects.OfType<DeviceObject>()
+            .Where(o => !ReferenceEquals(o, main) && Math.Abs(o.X - main.X) < 10 && (o.Y > main.Y || (o.Y == main.Y && o.X > main.X)))
+            .Sum(o => ContactMirrorRows(o) is { Count: > 0 } r ? r.Count + 0.5 : 0);
+        var area = PageLayout.DrawingArea(page);
+        return new Point2D(main.X, area.Bottom - 3 - (rowCount - 1 + below) * MirrorRowStep);
     }
 
     /// <summary>Nesnenin bulunduğu sayfa (proje verilmediyse null).</summary>
@@ -184,11 +237,50 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         }
         foreach (var pin in d.GetGlobalPins())
         {
-            if (!string.IsNullOrEmpty(pin.PinId))
+            if (string.IsNullOrEmpty(pin.PinId))
             {
-                yield return PinLabel(d.PinLabel(pin.PinId), pin, Text.PinHeight, flip, bold: false);
+                continue;
             }
+            // Çizimden oluşturulan cihaz: adın yeri ve boyu tasarımcının verdiği gibi
+            var cp = d.ConnectionPoints.FirstOrDefault(c => c.Id == pin.PinId);
+            if (cp is { LabelX: { } lx, LabelY: { } ly })
+            {
+                yield return new PlacedText(d.PinLabel(pin.PinId), d.LocalToGlobal(new Point2D(lx, ly)),
+                    (cp.LabelHeight ?? Text.PinHeight) * d.Scale, cp.LabelAlign ?? TextAlign.Left, false);
+                continue;
+            }
+            yield return PinLabel(d.PinLabel(pin.PinId), pin, Text.PinHeight, flip, bold: false);
         }
+    }
+
+    /// <summary>Tasarım pininin bağlantı adı: kullanıcı yeri/boyu yoksa ucun yanında, kalın.</summary>
+    public PlacedText DesignPinName(DevicePinObject p)
+    {
+        var h = p.NameHeight ?? Text.PinHeight;
+        var text = string.IsNullOrEmpty(p.Name) ? "?" : p.Name;
+        var standard = PinLabel(text, p.Pin, h, flipped: false, bold: true);
+        return p.NameOffsetX is { } x && p.NameOffsetY is { } y
+            ? standard with { Position = p.Anchor + new Point2D(x, y) }
+            : standard;
+    }
+
+    /// <summary>
+    /// Tasarım pininin açıklaması (ör. "ANA PANO ACİL STOP"): varsayılan olarak kutunun içinde, uç çizgisinin devamında.
+    /// Açıklama yoksa null.
+    /// </summary>
+    public PlacedText? DesignPinDescription(DevicePinObject p)
+    {
+        if (string.IsNullOrWhiteSpace(p.Description))
+        {
+            return null;
+        }
+        var h = p.DescriptionHeight ?? Text.DescriptionHeight;
+        var inward = (p.InnerEnd - p.Anchor) * (1 / DevicePinObject.LeadLength);
+        var align = inward.X > 0.5 ? TextAlign.Left : inward.X < -0.5 ? TextAlign.Right : TextAlign.Center;
+        var at = p.DescriptionOffsetX is { } x && p.DescriptionOffsetY is { } y
+            ? p.Anchor + new Point2D(x, y)
+            : p.InnerEnd + inward * (1.0 + h / 2);
+        return new PlacedText(p.Description.Trim(), at, h, align, false);
     }
 
     /// <summary>Tek pin numarasının yeri (tasarım pinleri de kullanır).</summary>
@@ -220,11 +312,21 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
     /// </summary>
     public PlacedText WireNumber(WireConnection w, WireData data, double? at = null, bool? flipped = null)
     {
-        var t = Math.Clamp(at ?? data.NumberAt, 0, 1);
-        var (a, b) = data.A == w.To && data.B == w.From ? (w.End, w.Start) : (w.Start, w.End);
-        var p = a + (b - a) * t;
+        var p = WirePoint(w, data, at);
         var h = Text.WireNumberHeight;
         var flip = flipped ?? data.NumberFlipped;
+        if (Display.WireNumberTick)
+        {
+            // EPLAN: çentiğin sağında; yatayda üstte (ters: altta), dikeyde çentik hizasında (ters: solda)
+            if (w.IsHorizontal)
+            {
+                var dy = h / 2 + WireNumberGap;
+                return new PlacedText(data.Number, p + new Point2D(1.0, flip ? dy : -dy), h, TextAlign.Left, false);
+            }
+            return flip
+                ? new PlacedText(data.Number, p + new Point2D(-1.2, 0.6), h, TextAlign.Right, false)
+                : new PlacedText(data.Number, p + new Point2D(1.2, 0.6), h, TextAlign.Left, false);
+        }
         if (w.IsHorizontal)
         {
             var dy = h / 2 + WireNumberGap;
@@ -233,6 +335,14 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         return flip
             ? new PlacedText(data.Number, p + new Point2D(-0.8, 0), h, TextAlign.Right, false)
             : new PlacedText(data.Number, p + new Point2D(0.8, 0), h, TextAlign.Left, false);
+    }
+
+    /// <summary>Numaranın kablo üzerindeki noktası (A ucundan oran).</summary>
+    public static Point2D WirePoint(WireConnection w, WireData data, double? at = null)
+    {
+        var t = Math.Clamp(at ?? data.NumberAt, 0, 1);
+        var (a, b) = data.A == w.To && data.B == w.From ? (w.End, w.Start) : (w.Start, w.End);
+        return a + (b - a) * t;
     }
 
     /// <summary>Fare noktasının kablo üzerindeki karşılığı: A ucundan oran ve hangi yanda olduğu.</summary>

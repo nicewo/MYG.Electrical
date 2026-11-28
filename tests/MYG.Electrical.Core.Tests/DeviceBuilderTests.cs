@@ -61,6 +61,45 @@ public class DeviceBuilderTests
     }
 
     [Fact]
+    public void Drive_with_photo_and_notes_becomes_device_with_embedded_image()
+    {
+        // Siemens V20 gibi: düz kutu, üstte L1 L2 L3 PE, altta U V W PE, içinde ürün resmi ve parametre notu
+        var objects = new List<DrawingObject>
+        {
+            new RectangleObject { X = 100, Y = 100, Width = 120, Height = 40 },
+            new ImageObject { X = 105, Y = 105, Width = 25, Height = 30, SourceResourceId = "res-photo" },
+            new TextObject { X = 140, Y = 110, Text = "P0700 : 2 (terminal kontrol)", Height = 2.5 },
+        };
+        var name = "L1";
+        for (var i = 0; i < 4; i++)
+        {
+            objects.Add(new DevicePinObject { X = 110 + i * 10, Y = 95, Name = name, Function = PinFunction.Power });
+            name = PinNaming.Next(name);
+        }
+        name = "U";
+        for (var i = 0; i < 4; i++)
+        {
+            objects.Add(new DevicePinObject { X = 110 + i * 10, Y = 145, Rotation = 180, Name = name, Function = PinFunction.Power });
+            name = PinNaming.Next(name);
+        }
+        var photo = new byte[] { 0x89, 0x50, 0x4E, 0x47, 1, 2, 3 };
+
+        var result = DeviceBuilder.Build(objects, new DeviceBuildOptions { Name = "Siemens V20 1,5 kW", Category = "Motor ve Sürücü/Siemens", ReferencePrefix = "T" },
+            _ => false, id => id == "res-photo" ? photo : null);
+
+        var sym = result.Symbol;
+        Assert.Equal(["L1", "L2", "L3", "N", "U", "V", "W", "PE"], sym.ConnectionPoints.Select(p => p.Id));
+        var img = Assert.Single(sym.Primitives.OfType<ImagePrimitive>());
+        Assert.Equal(photo, img.Bytes());
+        Assert.Equal((25.0, 30.0), (img.Width, img.Height));
+        Assert.Contains(sym.Primitives, p => p is RectPrimitive { Dashed: false, Width: 120 });
+        Assert.Contains(sym.Primitives, p => p is TextPrimitive { Text: "P0700 : 2 (terminal kontrol)" });
+        Assert.Equal("T", sym.ReferencePrefix);
+        Assert.Null(SymbolLibraryLoader.Validate(sym));
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
     public void Missing_or_duplicate_pin_names_are_rejected()
     {
         Assert.Throws<DeviceBuildException>(() => DeviceBuilder.Build([new RectangleObject { Width = 10, Height = 10 }], Options(), _ => false));

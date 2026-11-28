@@ -155,7 +155,8 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                     v => Set("Pin işlevi", () => pin.Function, x => pin.Function = x, PinNameViewModel.AllFunctions.First(f => f.Text == v).Value)));
                 Rows.Add(new TextRow("Açıklama", () => pin.Description, v => Set("Açıklama", () => pin.Description, x => pin.Description = x, v.Trim())));
                 AddConnectorTransformRows(pin, Num);
-                Rows.Add(new TextRow("Not", () => "Kutu ve pinleri seçip Ekle → Cihaz / PLC tasarımı → Seçimden cihaz oluştur.", null));
+                AddPinTextRows(pin);
+                Rows.Add(new TextRow("Not", () => "Kutu ve pinleri seçip Ekle → Cihaz tasarımı → Seçimden cihaz oluştur.", null));
                 break;
 
             case PageLinkObject link:
@@ -264,6 +265,21 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         [LabelPlacement.Bottom] = "Alt",
         [LabelPlacement.Hidden] = "Gizli",
     };
+
+    /// <summary>Tasarım pininin ad ve açıklama yazı boyları; son ayar sonraki pinlere de geçer.</summary>
+    private void AddPinTextRows(DevicePinObject pin)
+    {
+        var s = _session!;
+        var layout = s.Annotations;
+        void Change(Func<PinTextStyle, PinTextStyle> change) => s.SetPinTextStyle(pin, pin.TextStyle, change(pin.TextStyle));
+        Rows.Add(new SectionRow("Pin yazıları"));
+        Rows.Add(new NumberRow("Ad yazı boyu (mm)", () => layout.DesignPinName(pin).Height,
+            v => Change(t => t with { NameHeight = TextSettings.Clamp(v) })));
+        Rows.Add(new NumberRow("Açıklama yazı boyu (mm)", () => pin.DescriptionHeight ?? s.Document.Settings.Text.DescriptionHeight,
+            v => Change(t => t with { DescriptionHeight = TextSettings.Clamp(v) })));
+        Rows.Add(new ButtonRow("Yazı yerlerini varsayılana al", () => Change(t => t with { NameX = null, NameY = null, DescriptionX = null, DescriptionY = null })));
+        Rows.Add(new TextRow("İpucu", () => "Adı ve açıklamayı fareyle tutup taşıyın. Son ayar, aynı yöndeki sonraki pinlere de uygulanır.", null));
+    }
 
     /// <summary>Klemens: blok içi numara ve köprüler.</summary>
     private void AddTerminalRows(DeviceObject d)
@@ -560,6 +576,43 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 string.IsNullOrWhiteSpace(v) ? ProjectSettings.DefaultWireNumberFormat : v.Trim())));
         Rows.Add(new TextRow("Yer tutucular", () => "{prefix} sınıf harfi (K, F, Q...), {n} sıra, {page} sayfa, {column} kolon (kablo)", null));
         BuildTextRows(settings.Text);
+        BuildDisplayRows(settings.Display);
+    }
+
+    /// <summary>Çizim biçimi: EPLAN görünümünün parçaları ayrı ayrı.</summary>
+    private void BuildDisplayRows(DisplaySettings display)
+    {
+        var s = _session!;
+        Rows.Add(new SectionRow("Görünüm (EPLAN)"));
+        BoolRow Flag(string label, Func<bool> get, Action<bool> set) =>
+            new(label, get, v => s.SetDocumentProperty(label, get, set, v));
+        Rows.Add(Flag("Kablo no eğik çentikle", () => display.WireNumberTick, v => display.WireNumberTick = v));
+        Rows.Add(Flag("T bağlantı eğik çizgiyle", () => display.EplanJunctions, v => display.EplanJunctions = v));
+        Rows.Add(Flag("Sayfa bağlantısı dolu ok", () => display.EplanPageLinks, v => display.EplanPageLinks = v));
+        Rows.Add(Flag("Kontak aynası resimli (sayfa altında)", () => display.GraphicContactMirror, v => display.GraphicContactMirror = v));
+        Rows.Add(new ButtonRow("Hepsini aç / kapat", () =>
+        {
+            var on = !display.IsEplan;
+            s.SetDocumentProperty("EPLAN görünümü", () => display.Clone(), v =>
+            {
+                display.WireNumberTick = v.WireNumberTick;
+                display.EplanJunctions = v.EplanJunctions;
+                display.EplanPageLinks = v.EplanPageLinks;
+                display.GraphicContactMirror = v.GraphicContactMirror;
+            }, Enabled(on));
+            foreach (var row in Rows)
+            {
+                row.Refresh();
+            }
+        }));
+        Rows.Add(new TextRow("Renkler", () => "Araçlar → Renk ayarları → EPLAN renkleri (mavi sembol, kırmızı kablo, yeşil referans)", null));
+    }
+
+    private static DisplaySettings Enabled(bool on)
+    {
+        var d = new DisplaySettings();
+        d.SetEplan(on);
+        return d;
     }
 
     /// <summary>Proje geneli yazı tipi ve tanımlayıcı metin boyları (ekran ve PDF).</summary>

@@ -41,7 +41,10 @@ public static class DeviceBuilder
     public const string UserSymbolPrefix = "user.";
     public const string UserDevicePrefix = "userdev.";
 
-    public static DeviceBuildResult Build(IReadOnlyList<DrawingObject> objects, DeviceBuildOptions options, Func<string, bool> idTaken)
+    /// <param name="resources">Resim nesnelerinin verisi (projedeki kaynak); verilmezse resimler alınmaz.</param>
+    /// <param name="text">Projenin yazı boyları (varsayılan pin adı / açıklama boyu için).</param>
+    public static DeviceBuildResult Build(IReadOnlyList<DrawingObject> objects, DeviceBuildOptions options, Func<string, bool> idTaken,
+        Func<string, byte[]?>? resources = null, Pages.TextSettings? text = null)
     {
         if (string.IsNullOrWhiteSpace(options.Name))
         {
@@ -65,11 +68,11 @@ public static class DeviceBuilder
 
         // Ekleme noktası: seçimin sol üst köşesi, 5 mm grid'e yuvarlanmış (pinler grid'de kalır).
         var warnings = new List<string>();
-        var shapes = objects.Where(o => o is LineObject or RectangleObject or TextObject).ToList();
+        var shapes = objects.Where(o => o is LineObject or RectangleObject or TextObject || (o is ImageObject && resources is not null)).ToList();
         var ignored = objects.Count - pins.Count - shapes.Count;
         if (ignored > 0)
         {
-            warnings.Add($"{ignored} nesne (sembol, resim, potansiyel...) cihaza alınmadı; yalnızca çizgi, dikdörtgen, metin ve pinler alınır.");
+            warnings.Add($"{ignored} nesne (sembol, potansiyel...) cihaza alınmadı; yalnızca çizgi, dikdörtgen, metin, resim ve pinler alınır.");
         }
         var minX = objects.Select(o => Bounds(o).Left).Min();
         var minY = objects.Select(o => Bounds(o).Top).Min();
@@ -103,19 +106,46 @@ public static class DeviceBuilder
                     var tp = L(t.Anchor);
                     primitives.Add(new TextPrimitive(tp.X, tp.Y, t.Text, t.Height) { LeftAligned = true });
                     break;
+                case ImageObject img:
+                    // Saydamlık uygulanmış hali varsa o gömülür
+                    var id = string.IsNullOrEmpty(img.RenderResourceId) ? img.SourceResourceId : img.RenderResourceId;
+                    if (resources?.Invoke(id) is { Length: > 0 } data)
+                    {
+                        var ip = L(new Point2D(img.X, img.Y));
+                        primitives.Add(new ImagePrimitive(ip.X, ip.Y, img.Width, img.Height, Convert.ToBase64String(data)));
+                    }
+                    else
+                    {
+                        warnings.Add("Bir resmin verisi bulunamadı; cihaza alınmadı.");
+                    }
+                    break;
             }
         }
 
         var points = new List<ConnectionPoint>();
+        var layout = new Rendering.AnnotationLayout(new SymbolCatalog([]), null, text);
         foreach (var p in pins.OrderBy(p => p.Function == PinFunction.Output ? 1 : 0).ThenBy(p => p.Y).ThenBy(p => p.X))
         {
             var at = L(p.Anchor);
             var inner = L(p.InnerEnd);
             primitives.Add(new LinePrimitive(at.X, at.Y, inner.X, inner.Y));
+            // Ad ve açıklama tasarımda nerede ve ne boyda görünüyorsa cihazda da öyle
+            var name = layout.DesignPinName(p);
+            var nameAt = L(name.Position);
             points.Add(new ConnectionPoint(p.Name.Trim(), at.X, at.Y, p.Direction, p.Function)
             {
                 Description = string.IsNullOrWhiteSpace(p.Description) ? null : p.Description.Trim(),
+                LabelX = nameAt.X, LabelY = nameAt.Y, LabelHeight = name.Height, LabelAlign = name.Align,
             });
+            if (layout.DesignPinDescription(p) is { } description)
+            {
+                var dAt = L(description.Position);
+                primitives.Add(new TextPrimitive(dAt.X, dAt.Y, description.Text, description.Height)
+                {
+                    LeftAligned = description.Align == Rendering.TextAlign.Left,
+                    RightAligned = description.Align == Rendering.TextAlign.Right,
+                });
+            }
         }
 
         var slug = Slug(options.Name);
@@ -166,6 +196,7 @@ public static class DeviceBuilder
     {
         LineObject l => Rect2D.FromPoints(l.Start, l.End),
         RectangleObject r => r.Bounds,
+        ImageObject i => i.Bounds,
         _ => new Rect2D(o.Anchor.X, o.Anchor.Y, 0, 0),
     };
 

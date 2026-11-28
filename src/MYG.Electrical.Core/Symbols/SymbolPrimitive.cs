@@ -11,6 +11,7 @@ namespace MYG.Electrical.Core.Symbols;
 [JsonDerivedType(typeof(ArcPrimitive), "arc")]
 [JsonDerivedType(typeof(TextPrimitive), "text")]
 [JsonDerivedType(typeof(PolygonPrimitive), "polygon")]
+[JsonDerivedType(typeof(ImagePrimitive), "image")]
 public abstract record SymbolPrimitive
 {
     /// <summary>Kesikli çizgi (mekanik bağlantı gösterimi vb.).</summary>
@@ -55,6 +56,9 @@ public sealed record TextPrimitive(double X, double Y, string Text, double Heigh
 {
     /// <summary>Metin X noktasından sağa yazılır (varsayılan: X'e ortalı). Çizimden oluşturulan cihazlarda kullanılır.</summary>
     public bool LeftAligned { get; init; }
+
+    /// <summary>Metin X noktasında biter (sağa hizalı).</summary>
+    public bool RightAligned { get; init; }
 
     public override IEnumerable<Point2D> ExtentPoints() =>
         [new(X - Text.Length * Height * GeometryConstants.AverageCharWidthRatio / 2, Y - Height / 2),
@@ -101,4 +105,31 @@ public sealed record PolygonPrimitive(IReadOnlyList<double> Points) : SymbolPrim
         }
         return h.ToHashCode();
     }
+}
+
+/// <summary>
+/// Sembole gömülü resim (ürün fotoğrafı, logo): sol üst köşe, boyut ve PNG/JPG verisi (base64). Resim döndürülmez;
+/// sembol döndürülünce kapladığı alan döner. Çizimden oluşturulan cihazlarda kullanılır.
+/// </summary>
+public sealed record ImagePrimitive(double X, double Y, double Width, double Height, string Data) : SymbolPrimitive
+{
+    public override IEnumerable<Point2D> ExtentPoints() => [new(X, Y), new(X + Width, Y + Height)];
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<string, byte[]> Decoded = new();
+
+    /// <summary>Çözülmüş resim verisi (aynı metin için bir kez çözülür); geçersizse boş.</summary>
+    public byte[] Bytes() => Decoded.GetValue(Data, static d =>
+    {
+        try
+        {
+            return Convert.FromBase64String(d);
+        }
+        catch (FormatException)
+        {
+            return [];
+        }
+    });
+
+    /// <summary>Çizim hedefinin resim önbelleği için kararlı anahtar.</summary>
+    public string CacheKey => $"symimg:{Data.Length}:{StringComparer.Ordinal.GetHashCode(Data)}";
 }

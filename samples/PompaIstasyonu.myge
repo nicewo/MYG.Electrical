@@ -1,5 +1,5 @@
 {
-  "formatVersion": 11,
+  "formatVersion": 12,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -24,6 +24,12 @@
       "wireNumberHeight": 2.2,
       "potentialNameHeight": 3,
       "linkHeight": 2.5
+    },
+    "display": {
+      "wireNumberTick": false,
+      "eplanJunctions": false,
+      "eplanPageLinks": false,
+      "graphicContactMirror": false
     }
   },
   "pages": [

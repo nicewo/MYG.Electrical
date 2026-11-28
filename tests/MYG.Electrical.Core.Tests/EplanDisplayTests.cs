@@ -1,0 +1,113 @@
+using MYG.Electrical.Core.Devices;
+using MYG.Electrical.Core.Editing;
+using MYG.Electrical.Core.Geometry;
+using MYG.Electrical.Core.Model;
+using MYG.Electrical.Core.Pages;
+using MYG.Electrical.Core.Rendering;
+using MYG.Electrical.Core.Symbols;
+using MYG.Electrical.Symbols;
+
+namespace MYG.Electrical.Core.Tests;
+
+/// <summary>EPLAN görünümü ve tasarım pini yazıları.</summary>
+public class EplanDisplayTests
+{
+    private static readonly BuiltInSymbolLibrary Catalog = BuiltInSymbolLibrary.Instance;
+
+    [Fact]
+    public void New_projects_start_with_eplan_display_old_settings_default_off()
+    {
+        Assert.True(ProjectDocument.CreateNew().Settings.Display.IsEplan);
+        Assert.False(new DisplaySettings().IsEplan);
+    }
+
+    [Fact]
+    public void Wire_number_tick_is_drawn_on_the_wire()
+    {
+        var s = new EditorSession(ProjectDocument.CreateNew(), Catalog);
+        s.PlaceSymbol(Catalog.Find(SymbolIds.Coil)!, new Point2D(50, 50));
+        s.PlaceSymbol(Catalog.Find(SymbolIds.Coil)!, new Point2D(50, 120));
+        var wire = Assert.Single(s.Wires);
+        s.SetWireData(wire, new WireData { Number = "5" });
+        var composer = new SceneComposer(Catalog) { Document = s.Document, Network = s.Network };
+
+        var on = new RecordingSink();
+        composer.ComposeWires(s.ActivePage, s.Wires, on);
+        s.Document.Settings.Display.WireNumberTick = false;
+        var off = new RecordingSink();
+        composer.ComposeWires(s.ActivePage, s.Wires, off);
+
+        Assert.Equal(off.Lines + 1, on.Lines);
+        Assert.Contains("5", on.Texts);
+    }
+
+    [Fact]
+    public void Graphic_contact_mirror_lists_contacts_under_the_coil_column()
+    {
+        var s = new EditorSession(ProjectDocument.CreateNew(), Catalog);
+        var coil = s.PlaceSymbol(Catalog.Find(SymbolIds.Coil)!, new Point2D(100, 60));
+        var contact = s.PlaceSymbol(Catalog.Find(SymbolIds.NormallyOpen)!, new Point2D(200, 60));
+        s.RenameReference(contact, coil.Reference);
+
+        var layout = s.Annotations;
+        var row = Assert.Single(layout.ContactMirrorRows(coil));
+        Assert.Equal(("13", "14", false), (row.PinA, row.PinB, row.Nc));
+        var origin = layout.ContactMirrorOrigin(coil, 1)!.Value;
+        Assert.Equal(coil.X, origin.X);
+        Assert.True(origin.Y > PageLayout.DrawingArea(s.ActivePage).Bottom - 10);
+        // Ayna resimliyken etiketin altında metin satırı yazılmaz
+        Assert.Single(layout.DeviceLabel(coil)!.Lines);
+
+        s.Document.Settings.Display.GraphicContactMirror = false;
+        Assert.Empty(s.Annotations.ContactMirrorRows(coil));
+        Assert.Equal(2, s.Annotations.DeviceLabel(coil)!.Lines.Count);
+    }
+
+    [Fact]
+    public void Pin_text_moved_or_resized_becomes_default_for_next_pins_and_goes_into_the_device()
+    {
+        var s = new EditorSession(ProjectDocument.CreateNew(), Catalog);
+        var x0 = new DevicePinObject { X = 100, Y = 100, Name = "X0", Description = "ANA PANO ACİL STOP", Function = PinFunction.Input };
+        s.AddObject(x0);
+        var before = x0.TextStyle;
+        var hit = s.HitTestPinText(s.Annotations.DesignPinDescription(x0)!.Value.Position, 0.5);
+        Assert.Equal((x0, true), hit);
+
+        s.PreviewPinText(x0, description: true, new Point2D(100, 112));
+        s.SetPinTextStyle(x0, before, x0.TextStyle with { NameHeight = 3 });
+        Assert.Equal(new Point2D(100, 112), s.Annotations.DesignPinDescription(x0)!.Value.Position);
+
+        // Sonraki pin aynı yerleşimle başlar
+        var x1 = new DevicePinObject { X = 110, Y = 100, Name = "X1", Description = "START", Function = PinFunction.Input };
+        s.ApplyPinTextDefaults(x1);
+        Assert.Equal(3, x1.NameHeight);
+        Assert.Equal(new Point2D(110, 112), s.Annotations.DesignPinDescription(x1)!.Value.Position);
+        s.Undo();
+        Assert.Null(x0.NameHeight);
+
+        // Cihaza dönüşünce ad yeri/boyu ve açıklama metni korunur
+        x0.TextStyle = x1.TextStyle;
+        var result = DeviceBuilder.Build([new RectangleObject { X = 90, Y = 105, Width = 40, Height = 20 }, x0, x1],
+            new DeviceBuildOptions { Name = "DVP12SE" }, _ => false);
+        var cp = result.Symbol.ConnectionPoints.Single(c => c.Id == "X0");
+        Assert.Equal(3, cp.LabelHeight);
+        Assert.Contains(result.Symbol.Primitives, p => p is TextPrimitive { Text: "ANA PANO ACİL STOP" });
+        var device = result.Symbol.CreateDevice(200, 200, "-A1");
+        var name = new AnnotationLayout(Catalog, null).PinLabels(device).Single(t => t.Text == "X0");
+        Assert.Equal(3, name.Height);
+    }
+
+    private sealed class RecordingSink : ISceneSink
+    {
+        public int Lines { get; private set; }
+        public List<string> Texts { get; } = [];
+        public void DrawLine(Point2D a, Point2D b, StrokeStyle stroke) => Lines++;
+        public void DrawText(string text, Point2D position, double height, uint color, TextAlign align = TextAlign.Left, bool bold = false) => Texts.Add(text);
+        public void DrawRectangle(Rect2D rect, StrokeStyle? stroke, uint? fill = null) { }
+        public void DrawEllipse(Point2D center, double radiusX, double radiusY, StrokeStyle? stroke, uint? fill = null) { }
+        public void DrawArc(Point2D center, double radius, double startAngle, double sweepAngle, StrokeStyle stroke) { }
+        public void DrawPolygon(IReadOnlyList<Point2D> points, bool closed, StrokeStyle? stroke, uint? fill = null) { }
+        public void DrawImage(string path, Rect2D rect) { }
+        public bool DrawImageData(string id, byte[] data, Rect2D rect) => true;
+    }
+}

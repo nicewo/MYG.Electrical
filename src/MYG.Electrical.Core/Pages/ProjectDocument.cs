@@ -21,7 +21,7 @@ public sealed class ProjectDocument
     /// Yeni bir alan veya nesne türü eklendiğinde bu değer artırılmalı ve
     /// ProjectSerializer.Migrate içine dönüşüm adımı yazılmalıdır.
     /// </summary>
-    public const int CurrentFormatVersion = 11;
+    public const int CurrentFormatVersion = 12;
     public const string FileExtension = ".myge";
 
     public int FormatVersion { get; set; } = CurrentFormatVersion;
@@ -71,6 +71,7 @@ public sealed class ProjectDocument
     public static ProjectDocument CreateNew(string name = "Yeni Proje", CoverTemplate? cover = null)
     {
         var doc = new ProjectDocument { Project = new ProjectInfo { Name = name, MachineName = name } };
+        doc.Settings.Display.SetEplan(true); // yeni projeler EPLAN görünümüyle başlar (eski dosyalar açılınca görünümü korunur)
         var coverPage = Page.Create("Kapak", PageType.Cover);
         (cover ?? CoverTemplate.Standard()).ApplyTo(doc, coverPage);
         doc.Pages.Add(coverPage);

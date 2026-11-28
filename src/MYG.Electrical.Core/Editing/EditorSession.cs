@@ -1069,4 +1069,71 @@ public sealed class EditorSession
         var page = _activePage;
         Execute(new SetPropertyCommand<List<Devices.TerminalBridge>>(description, v => page.TerminalBridges = v, page.TerminalBridges, list, page: page), null);
     }
+
+    // ---------- Tasarım pini yazıları ----------
+
+    /// <summary>
+    /// Son verilen pin yazı yerleşimi, pin yönüne göre (üstteki ve alttaki pinler ayrı). Yeni pin bununla başlar:
+    /// son yapılan ayar varsayılan olarak devam eder.
+    /// </summary>
+    public Dictionary<PinDirection, PinTextStyle> PinTextDefaults { get; } = [];
+
+    /// <summary>Fare noktasındaki tasarım pini yazısı: pin ve açıklama mı (false: bağlantı adı).</summary>
+    public (DevicePinObject Pin, bool Description)? HitTestPinText(Point2D world, double toleranceMm)
+    {
+        var layout = Annotations;
+        for (var i = _activePage.Objects.Count - 1; i >= 0; i--)
+        {
+            if (_activePage.Objects[i] is not DevicePinObject p)
+            {
+                continue;
+            }
+            if (layout.DesignPinDescription(p) is { } d && d.Bounds.Inflate(toleranceMm).Contains(world))
+            {
+                return (p, true);
+            }
+            if (layout.DesignPinName(p).Bounds.Inflate(toleranceMm).Contains(world))
+            {
+                return (p, false);
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Pin yazısı sürüklenirken önizleme: yazının yeni noktası (sayfa mm).</summary>
+    public void PreviewPinText(DevicePinObject pin, bool description, Point2D at)
+    {
+        var offset = at - pin.Anchor;
+        if (description)
+        {
+            (pin.DescriptionOffsetX, pin.DescriptionOffsetY) = (offset.X, offset.Y);
+        }
+        else
+        {
+            (pin.NameOffsetX, pin.NameOffsetY) = (offset.X, offset.Y);
+        }
+        SceneChanged?.Invoke(this, new SceneChangedEventArgs([pin.Id]));
+    }
+
+    /// <summary>Pin yazısının yerini/boyunu kaydeder (geri alınabilir) ve sonraki pinler için varsayılan yapar.</summary>
+    public void SetPinTextStyle(DevicePinObject pin, PinTextStyle before, PinTextStyle after)
+    {
+        PinTextDefaults[pin.Direction] = after;
+        if (before == after)
+        {
+            pin.TextStyle = after;
+            return;
+        }
+        pin.TextStyle = before;
+        Execute(new SetPropertyCommand<PinTextStyle>("Pin yazısı", v => pin.TextStyle = v, before, after, pin, _activePage), [pin.Id]);
+    }
+
+    /// <summary>Yeni pinin yazı yerleşimi: aynı yöndeki son ayar.</summary>
+    public void ApplyPinTextDefaults(DevicePinObject pin)
+    {
+        if (PinTextDefaults.TryGetValue(pin.Direction, out var style))
+        {
+            pin.TextStyle = style;
+        }
+    }
 }

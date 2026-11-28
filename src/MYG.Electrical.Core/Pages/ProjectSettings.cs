@@ -14,6 +14,35 @@ public sealed class ProjectSettings
 
     /// <summary>Şema yazı tipi ve tanımlayıcı metin boyları.</summary>
     public TextSettings Text { get; set; } = new();
+
+    /// <summary>Çizim gösterim tercihleri (EPLAN görünümü).</summary>
+    public DisplaySettings Display { get; set; } = new();
+}
+
+/// <summary>
+/// Şemanın çizim biçimi. Her biri ayrı açılıp kapatılır; hepsi açıkken çizim EPLAN'a benzer. Ekran ve PDF aynıdır.
+/// </summary>
+public sealed class DisplaySettings
+{
+    /// <summary>Kablo numarası kablonun üzerinde eğik çentikle (EPLAN).</summary>
+    public bool WireNumberTick { get; set; }
+
+    /// <summary>T bağlantı noktası nokta yerine eğik dal çizgisiyle (EPLAN T düğümü).</summary>
+    public bool EplanJunctions { get; set; }
+
+    /// <summary>Sayfa bağlantısı dolu okla, metin "5.9 / AD" düzeninde.</summary>
+    public bool EplanPageLinks { get; set; }
+
+    /// <summary>Bobin/ana fonksiyonun kontak aynası sayfanın altında küçük kontak resimleriyle (13 ─╱─ 14 /17.4).</summary>
+    public bool GraphicContactMirror { get; set; }
+
+    /// <summary>Hepsi açık mı.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsEplan => WireNumberTick && EplanJunctions && EplanPageLinks && GraphicContactMirror;
+
+    public void SetEplan(bool on) => (WireNumberTick, EplanJunctions, EplanPageLinks, GraphicContactMirror) = (on, on, on, on);
+
+    public DisplaySettings Clone() => (DisplaySettings)MemberwiseClone();
 }
 
 /// <summary>

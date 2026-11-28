@@ -19,6 +19,22 @@ public sealed class ConnectionPoint
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Description { get; set; }
 
+    /// <summary>
+    /// Pin adının sembol içindeki yeri ve boyu (çizimden oluşturulan cihazlarda tasarımcının verdiği yer).
+    /// Boşsa ad ucun yanına varsayılan yere yazılır.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? LabelX { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? LabelY { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? LabelHeight { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Rendering.TextAlign? LabelAlign { get; set; }
+
     public ConnectionPoint() { }
 
     public ConnectionPoint(string id, double x, double y, PinDirection direction, PinFunction function = PinFunction.General)
@@ -30,5 +46,8 @@ public sealed class ConnectionPoint
         Function = function;
     }
 
-    public ConnectionPoint Clone() => new(Id, X, Y, Direction, Function) { Description = Description };
+    public ConnectionPoint Clone() => new(Id, X, Y, Direction, Function)
+    {
+        Description = Description, LabelX = LabelX, LabelY = LabelY, LabelHeight = LabelHeight, LabelAlign = LabelAlign,
+    };
 }

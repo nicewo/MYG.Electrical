@@ -52,6 +52,15 @@ public static partial class PinNaming
     public static string Next(string name, PinSequence sequence = PinSequence.Auto)
     {
         var text = name.Trim();
+        // Bilinen sıralar: faz, motor, röle kontağı, haberleşme (L3'ten sonra L4 değil N gelir)
+        foreach (var list in NamedSequences)
+        {
+            var i = Array.FindIndex(list, x => string.Equals(x, text, StringComparison.OrdinalIgnoreCase));
+            if (i >= 0 && i < list.Length - 1)
+            {
+                return list[i + 1];
+            }
+        }
         var m = Pattern().Match(text);
         if (!m.Success || text.Length == 0)
         {
@@ -85,6 +94,21 @@ public static partial class PinNaming
         }
         return $"{prefix}{Increment(majorText, seq)}{suffix}";
     }
+
+    private static readonly string[][] NamedSequences =
+    [
+        ["L1", "L2", "L3", "N", "PE"],
+        ["U", "V", "W", "PE"],
+        ["U1", "V1", "W1", "PE"],
+        ["U2", "V2", "W2"],
+        ["R", "S", "T"],
+        ["NO", "COM", "NC"],
+        ["A+", "B-"],
+        ["A", "B"],
+        ["L+", "M"],
+        ["24V", "0V"],
+        ["+", "-"],
+    ];
 
     /// <summary>Sıradaki n ad (çoklu pin yerleştirme, önizleme).</summary>
     public static IEnumerable<string> Sequence(string first, int count, PinSequence sequence = PinSequence.Auto)

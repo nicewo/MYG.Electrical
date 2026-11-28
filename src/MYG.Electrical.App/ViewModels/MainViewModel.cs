@@ -289,19 +289,28 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand CreateDeviceCommand { get; }
 
     private readonly Infrastructure.Library.UserLibraryStore _userLibrary;
-    private readonly Dictionary<PinFunction, string> _nextPinName = new()
+    /// <summary>Pin hazırları: araç adı → (işlev, ilk ad). Aynı işlevin farklı hazırları (DI1 / AI1) ayrı sayılır.</summary>
+    private static readonly Dictionary<string, (PinFunction Function, string First)> PinKinds = new(StringComparer.Ordinal)
     {
-        [PinFunction.Input] = "X0.0",
-        [PinFunction.Output] = "Y0.0",
-        [PinFunction.SupplyPositive] = "L+",
-        [PinFunction.SupplyNegative] = "M",
-        [PinFunction.Power] = "L1",
-        [PinFunction.ProtectiveEarth] = "PE",
-        [PinFunction.Communication] = "A",
-        [PinFunction.ContactCommon] = "COM",
-        [PinFunction.General] = "1",
+        ["input"] = (PinFunction.Input, "X0.0"),
+        ["output"] = (PinFunction.Output, "Y0.0"),
+        ["di"] = (PinFunction.Input, "DI1"),
+        ["do"] = (PinFunction.Output, "DO1"),
+        ["ai"] = (PinFunction.Input, "AI1"),
+        ["ao"] = (PinFunction.Output, "AO1"),
+        ["plus"] = (PinFunction.SupplyPositive, "24V"),
+        ["minus"] = (PinFunction.SupplyNegative, "0V"),
+        ["power"] = (PinFunction.Power, "L1"),
+        ["motor"] = (PinFunction.Power, "U"),
+        ["pe"] = (PinFunction.ProtectiveEarth, "PE"),
+        ["relay"] = (PinFunction.ContactCommon, "NO"),
+        ["comm"] = (PinFunction.Communication, "A+"),
+        ["general"] = (PinFunction.General, "1"),
     };
-    private readonly Dictionary<PinFunction, Core.Devices.PinSequence> _pinSequence = [];
+
+    private readonly Dictionary<string, string> _nextPinName = [];
+    private readonly Dictionary<string, Core.Devices.PinSequence> _pinSequence = [];
+    private string _pinKind = "general";
     private bool _askPinName = true;
     private bool _pinAutoContinue = true;
     private DevicePinObject? _pendingPin;
@@ -315,25 +324,17 @@ public sealed class MainViewModel : ObservableObject
 
     private void StartPinTool(string? kind)
     {
-        var function = kind switch
-        {
-            "input" => PinFunction.Input,
-            "output" => PinFunction.Output,
-            "plus" => PinFunction.SupplyPositive,
-            "minus" => PinFunction.SupplyNegative,
-            "pe" => PinFunction.ProtectiveEarth,
-            "comm" => PinFunction.Communication,
-            _ => PinFunction.General,
-        };
+        _pinKind = kind is not null && PinKinds.ContainsKey(kind) ? kind : "general";
+        var (function, first) = PinKinds[_pinKind];
         PendingPin = new DevicePinObject
         {
-            Name = _nextPinName.GetValueOrDefault(function, "1"),
+            Name = _nextPinName.GetValueOrDefault(_pinKind, first),
             Function = function,
             Rotation = DevicePinObject.DefaultRotation(function),
         };
         _askPinName = true; // araç her seçildiğinde ilk tıklamada ad sorulur
         ActiveTool = EditorTool.DevicePin;
-        StatusMessage = "Pin: tıklayın, bağlantı adını yazın (X0, I0.0...) · sonraki pinler kendiliğinden X1, I0.1... · R: yön · Esc: bitir";
+        StatusMessage = "Pin: tıklayın, bağlantı adını yazın (L1, U, DI1, X0.0...) · sonraki pinler kendiliğinden (L2, V, DI2...) · R: yön · Esc: bitir";
     }
 
     /// <summary>Çizim alanından: pin aracıyla tıklandı. Ad sorulur (ilk pin) veya sıradaki adla eklenir.</summary>
@@ -341,7 +342,7 @@ public sealed class MainViewModel : ObservableObject
     {
         if (_askPinName)
         {
-            var vm = new PinNameViewModel(pin.Name, pin.Function, _pinSequence.GetValueOrDefault(pin.Function), _pinAutoContinue);
+            var vm = new PinNameViewModel(pin.Name, pin.Function, _pinSequence.GetValueOrDefault(_pinKind), _pinAutoContinue);
             if (!_dialogs.ShowPinName(vm))
             {
                 return;
@@ -353,16 +354,17 @@ public sealed class MainViewModel : ObservableObject
             }
             pin.Function = vm.Function.Value;
             pin.Description = vm.Description.Trim();
-            _pinSequence[pin.Function] = vm.Sequence.Value;
+            _pinSequence[_pinKind] = vm.Sequence.Value;
             _pinAutoContinue = vm.AutoContinue;
             _askPinName = !vm.AutoContinue;
         }
 
         var duplicate = Session.ActivePage.Objects.OfType<DevicePinObject>()
             .Any(p => string.Equals(p.Name, pin.Name, StringComparison.OrdinalIgnoreCase));
+        Session.ApplyPinTextDefaults(pin); // son ayarlanan yazı yeri ve boyu devam eder
         Session.AddObject(pin, select: false);
-        var next = Core.Devices.PinNaming.Next(pin.Name, _pinSequence.GetValueOrDefault(pin.Function));
-        _nextPinName[pin.Function] = next;
+        var next = Core.Devices.PinNaming.Next(pin.Name, _pinSequence.GetValueOrDefault(_pinKind));
+        _nextPinName[_pinKind] = next;
         // Şablonun yönü işlevin varsayılanıdır; R ile yapılan döndürme çizim alanında ayrıca eklenir
         PendingPin = new DevicePinObject { Name = next, Function = pin.Function, Rotation = DevicePinObject.DefaultRotation(pin.Function) };
         StatusMessage = (duplicate ? $"Dikkat: '{pin.Name}' bu sayfada zaten var. " : "") + $"{pin.Name} eklendi · sıradaki: {next}";
@@ -381,9 +383,9 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
         var categories = Devices.All.Select(d => d.Category).Concat(_catalog.All.Select(c => c.Category))
-            .Where(c => c.StartsWith("PLC", StringComparison.Ordinal) || c.Contains("Kullanıcı", StringComparison.Ordinal))
-            .Append("PLC ve Otomasyon/Kullanıcı").Distinct().Order(StringComparer.CurrentCulture).ToList();
-        var shapes = selected.Count(o => o is LineObject or RectangleObject or TextObject);
+            .Concat(CreateDeviceViewModel.AllKinds.Select(k => k.Value.Category))
+            .Distinct().Order(StringComparer.CurrentCulture).ToList();
+        var shapes = selected.Count(o => o is LineObject or RectangleObject or TextObject or ImageObject);
         var vm = new CreateDeviceViewModel(categories, pins, shapes);
         if (!_dialogs.ShowCreateDevice(vm))
         {
@@ -392,7 +394,8 @@ public sealed class MainViewModel : ObservableObject
         Core.Devices.DeviceBuildResult result;
         try
         {
-            result = Core.Devices.DeviceBuilder.Build(selected, vm.ToOptions(), id => _catalog.Find(id) is not null || Devices.Find(id) is not null);
+            result = Core.Devices.DeviceBuilder.Build(selected, vm.ToOptions(), id => _catalog.Find(id) is not null || Devices.Find(id) is not null,
+                id => Session.Document.FindResource(id)?.Data);
             _userLibrary.Save(result.Symbol, result.Template);
         }
         catch (Core.Devices.DeviceBuildException ex)

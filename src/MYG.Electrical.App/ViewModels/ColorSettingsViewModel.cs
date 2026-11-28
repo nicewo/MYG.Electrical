@@ -59,7 +59,11 @@ public sealed class ColorSettingsViewModel : ObservableObject
     {
         Load(current);
         ResetCommand = new RelayCommand(() => Load(ColorScheme.Default));
+        EplanCommand = new RelayCommand(() => Load(ColorScheme.Eplan));
     }
+
+    /// <summary>EPLAN renkleri: mavi semboller/etiketler, kırmızı kablolar, yeşil çapraz referans.</summary>
+    public RelayCommand EplanCommand { get; }
 
     public ObservableCollection<ColorRow> Rows { get; } = [];
     public RelayCommand ResetCommand { get; }

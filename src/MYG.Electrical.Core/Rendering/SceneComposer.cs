@@ -145,6 +145,13 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
                 sink.DrawLine(j.Anchor, j.Anchor + end, stub);
             }
         }
+        if (j.Visible && Document?.Settings?.Display is { EplanJunctions: true } && TeeArms(j) is { } arms)
+        {
+            // EPLAN T düğümü: daldan ana hatta eğik çizgi (kablo rengiyle)
+            var color = Colors.ForPotential(Network?.PotentialOf(new PinRef(j.Id, j.ActiveDirections[0].ToString()))?.Kind);
+            sink.DrawLine(j.Anchor + arms.Branch * TeeKink, j.Anchor + arms.Main * TeeKink, new StrokeStyle(color, DrawingStyles.WireLine));
+            return;
+        }
         if (j.ShowsDot)
         {
             sink.DrawEllipse(j.Anchor, j.Size / 2, j.Size / 2, null, Colors.Text);
@@ -159,17 +166,65 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
         {
             ComposeBridges(page, sink);
         }
+        var eplanTees = layout.Display.EplanJunctions && page is not null;
         foreach (var w in wires)
         {
             var color = Colors.ForPotential(Network?.PotentialOf(w)?.Kind);
-            sink.DrawLine(w.Start, w.End, new StrokeStyle(color, DrawingStyles.WireLine));
+            var (start, end) = (w.Start, w.End);
+            if (eplanTees)
+            {
+                // EPLAN T düğümü: dal kablosu düğüme eğik çizgiyle bağlanır, son 1,5 mm'si çizilmez
+                start = ShortenAtTee(page!, w.From, start, end);
+                end = ShortenAtTee(page!, w.To, end, start);
+            }
+            sink.DrawLine(start, end, new StrokeStyle(color, DrawingStyles.WireLine));
             if (page?.FindWireData(w.From, w.To) is { Number.Length: > 0 } data)
             {
                 var t = layout.WireNumber(w, data);
                 sink.DrawText(t.Text, t.Position, t.Height, Colors.Text, t.Align);
+                if (layout.Display.WireNumberTick)
+                {
+                    var p = AnnotationLayout.WirePoint(w, data);
+                    sink.DrawLine(p + new Point2D(-0.9, -0.9), p + new Point2D(0.9, 0.9), new StrokeStyle(color, DrawingStyles.ThinLine));
+                }
             }
         }
     }
+
+    /// <summary>EPLAN T düğümünün dal kolu uzunluğu (mm).</summary>
+    private const double TeeKink = 1.5;
+
+    /// <summary>T düğümünün dalı (karşısı açık olmayan yön) ve eğik çizginin gideceği ana kol.</summary>
+    private static (PinDirection BranchDirection, Point2D Branch, Point2D Main)? TeeArms(JunctionObject j)
+    {
+        if (j.Shape != JunctionShape.Tee)
+        {
+            return null;
+        }
+        var dirs = j.ActiveDirections;
+        var branch = dirs.First(d => !dirs.Contains(CoordinateTransform.RotateDirection(d, 180)));
+        var main = dirs.First(d => d != branch);
+        return (branch, DirectionVector(branch), DirectionVector(main));
+    }
+
+    /// <summary>Kablo ucu bir EPLAN T düğümünün dalındaysa ucu dal boyunca kısaltır (eğik çizgi oraya bağlanır).</summary>
+    private static Point2D ShortenAtTee(Pages.Page page, PinRef end, Point2D at, Point2D other)
+    {
+        if (page.Find(end.OwnerId) is JunctionObject { Visible: true } j && TeeArms(j) is { } arms
+            && end.PinId == arms.BranchDirection.ToString() && at.DistanceTo(other) > TeeKink * 2)
+        {
+            return at + arms.Branch * TeeKink;
+        }
+        return at;
+    }
+
+    private static Point2D DirectionVector(PinDirection d) => d switch
+    {
+        PinDirection.Left => new(-1, 0),
+        PinDirection.Right => new(1, 0),
+        PinDirection.Up => new(0, -1),
+        _ => new(0, 1),
+    };
 
     /// <summary>Klemens köprüleri: iki klemensin alt ucunda nokta, aralarında çizgi (potansiyel rengiyle).</summary>
     public void ComposeBridges(Pages.Page page, ISceneSink sink)
@@ -228,8 +283,13 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
         };
         sink.DrawLine(p.Anchor, p.InnerEnd, new StrokeStyle(Colors.Symbol, DrawingStyles.SymbolLine));
         sink.DrawEllipse(p.Anchor, 0.7, 0.7, new StrokeStyle(color, DrawingStyles.ThinLine), DrawingStyles.White);
-        var label = AnnotationLayout.PinLabel(string.IsNullOrEmpty(p.Name) ? "?" : p.Name, p.Pin, Text.PinHeight, flipped: false, bold: true);
+        var layout = Layout;
+        var label = layout.DesignPinName(p);
         sink.DrawText(label.Text, label.Position, label.Height, color, label.Align, label.Bold);
+        if (layout.DesignPinDescription(p) is { } description)
+        {
+            sink.DrawText(description.Text, description.Position, description.Height, Colors.Text, description.Align);
+        }
         _ = options;
     }
 
@@ -238,13 +298,7 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
         var color = Colors.ForPotential(Network?.PotentialOf(link.Pin.Ref)?.Kind);
         var stroke = new StrokeStyle(color, DrawingStyles.SymbolLine);
         const double len = ConnectorGeometry.LinkArrowLength, half = ConnectorGeometry.LinkArrowHalf;
-        sink.DrawPolygon(
-        [
-            link.LocalToGlobal(new(0, -half)), link.LocalToGlobal(new(len - half, -half)), link.LocalToGlobal(new(len, 0)),
-            link.LocalToGlobal(new(len - half, half)), link.LocalToGlobal(new(0, half)),
-        ], closed: true, stroke);
         var targets = Network?.LinkDisplayTargets(link) ?? [];
-        var text = targets.Count == 0 ? link.Name : $"{link.Name}  {string.Join(" ", targets)}";
         var textPos = link.LocalToGlobal(new(len + 1.5, 0));
         var align = link.Direction switch
         {
@@ -256,7 +310,47 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
         {
             textPos += new Point2D(1.5, 0);
         }
-        sink.DrawText(text, textPos, Text.LinkHeight, Colors.Text, align);
+        var h = Text.LinkHeight;
+        if (Document?.Settings?.Display is { EplanPageLinks: true })
+        {
+            // EPLAN: dolu üçgen, akış yönüne (sağa / aşağı) bakar; metin "5.9 / AD"
+            var outward = link.LocalToGlobal(new(1, 0)) - link.Anchor;
+            var tipAtEnd = outward.X > 0.5 || outward.Y > 0.5;
+            var (tip, b1, b2) = tipAtEnd
+                ? (link.LocalToGlobal(new(len, 0)), link.LocalToGlobal(new(0, -half * 0.75)), link.LocalToGlobal(new(0, half * 0.75)))
+                : (link.Anchor, link.LocalToGlobal(new(len, -half * 0.75)), link.LocalToGlobal(new(len, half * 0.75)));
+            sink.DrawPolygon([tip, b1, b2], closed: true, stroke, color);
+            // Hedefler "/5.9" biçiminde gelir: solda "5.9 / AD", sağda "AD /5.9"
+            var refs = targets.Count == 0 ? string.Empty : string.Join(" ", targets);
+            var leftRefs = string.Join(" ", targets.Select(t => t.ToString().TrimStart('/')));
+            double W(string t) => t.Length * h * GeometryConstants.AverageCharWidthRatio;
+            if (align == TextAlign.Right)
+            {
+                sink.DrawText(link.Name, textPos, h, Colors.Reference, TextAlign.Right);
+                if (refs.Length > 0)
+                {
+                    sink.DrawText(leftRefs + " /", textPos - new Point2D(W(link.Name) + h * 0.4, 0), h, Colors.CrossReference, TextAlign.Right);
+                }
+            }
+            else
+            {
+                sink.DrawText(link.Name, textPos, h, Colors.Reference, TextAlign.Left);
+                if (refs.Length > 0)
+                {
+                    sink.DrawText(refs, textPos + new Point2D(W(link.Name) + h * 0.4, 0), h, Colors.CrossReference, TextAlign.Left);
+                }
+            }
+        }
+        else
+        {
+            sink.DrawPolygon(
+            [
+                link.LocalToGlobal(new(0, -half)), link.LocalToGlobal(new(len - half, -half)), link.LocalToGlobal(new(len, 0)),
+                link.LocalToGlobal(new(len - half, half)), link.LocalToGlobal(new(0, half)),
+            ], closed: true, stroke);
+            var text = targets.Count == 0 ? link.Name : $"{link.Name}  {string.Join(" ", targets)}";
+            sink.DrawText(text, textPos, h, Colors.Text, align);
+        }
         if (options.ShowConnectionPoints)
         {
             var m = DrawingStyles.PinMarkerSize;
@@ -296,9 +390,17 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
                     var pts = poly.Vertices().Select(v => s.LocalToGlobal(v)).ToList();
                     sink.DrawPolygon(pts, poly.Closed, stroke, poly.Filled ? stroke.Color : null);
                     break;
+                case ImagePrimitive img:
+                    var box = CoordinateTransform.TransformBounds(new Rect2D(img.X, img.Y, img.Width, img.Height), s.Position, s.Rotation, s.Scale);
+                    if (img.Bytes() is not { Length: > 0 } data || !sink.DrawImageData(img.CacheKey, data, box))
+                    {
+                        sink.DrawRectangle(box, new StrokeStyle(DrawingStyles.MidGray, DrawingStyles.ThinLine, Dashed: true));
+                    }
+                    break;
                 case TextPrimitive t:
                     var text = s is DeviceObject device && t.Text.Contains('{') ? ResolveFields(t.Text, device) : t.Text;
-                    sink.DrawText(text, s.LocalToGlobal(new(t.X, t.Y)), t.Height * s.Scale, Colors.Symbol, t.LeftAligned ? TextAlign.Left : TextAlign.Center);
+                    sink.DrawText(text, s.LocalToGlobal(new(t.X, t.Y)), t.Height * s.Scale, Colors.Symbol,
+                        t.LeftAligned ? TextAlign.Left : t.RightAligned ? TextAlign.Right : TextAlign.Center);
                     break;
             }
         }
@@ -309,11 +411,16 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
         var layout = Layout;
         if (layout.DeviceLabel(d) is { } label)
         {
-            foreach (var line in label.Lines)
+            for (var i = 0; i < label.Lines.Count; i++)
             {
-                sink.DrawText(line.Text, line.Position, line.Height, Colors.Text, line.Align, line.Bold);
+                var line = label.Lines[i];
+                // Etiket, işlev metni ve çapraz referans ayrı renklerde (EPLAN: mavi, siyah, yeşil)
+                var color = i == 0 ? Colors.Reference : line.Height == Text.DescriptionHeight && i == 1 && !string.IsNullOrWhiteSpace(d.Description)
+                    ? Colors.Text : Colors.CrossReference;
+                sink.DrawText(line.Text, line.Position, line.Height, color, line.Align, line.Bold);
             }
         }
+        ComposeContactMirror(d, layout, sink);
         if (options.ShowConnectionPoints)
         {
             var m = DrawingStyles.PinMarkerSize;
@@ -326,8 +433,50 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
         {
             foreach (var t in layout.PinLabels(d))
             {
-                sink.DrawText(t.Text, t.Position, t.Height, DrawingStyles.DarkGray, t.Align);
+                sink.DrawText(t.Text, t.Position, t.Height, Colors.PinText, t.Align);
             }
+        }
+    }
+
+    /// <summary>
+    /// Grafik kontak aynası: ana fonksiyonun kolonunda, sayfanın altında her kontak yolu için küçük kontak resmi,
+    /// iki yanında uç numaraları ve yeşil /sayfa.kolon konumu.
+    /// </summary>
+    private void ComposeContactMirror(DeviceObject d, AnnotationLayout layout, ISceneSink sink)
+    {
+        var rows = layout.ContactMirrorRows(d);
+        if (layout.ContactMirrorOrigin(d, rows.Count) is not { } origin)
+        {
+            return;
+        }
+        var h = Text.PinHeight;
+        var stroke = new StrokeStyle(Colors.Symbol, DrawingStyles.ThinLine);
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var row = rows[i];
+            var c = origin + new Point2D(0, i * AnnotationLayout.MirrorRowStep);
+            if (row.Text is { } text)
+            {
+                sink.DrawText(text, c + new Point2D(-3, 0), h, Colors.PinText, TextAlign.Right);
+                sink.DrawText(row.Location, c + new Point2D(-2, 0), h, Colors.CrossReference, TextAlign.Left);
+                continue;
+            }
+            // Yatay mini kontak: sol uç, bıçak, sağ uç (NC'de sabit kontak çentiği)
+            sink.DrawLine(c + new Point2D(-3, 0), c + new Point2D(-1, 0), stroke);
+            sink.DrawLine(c + new Point2D(1, 0), c + new Point2D(3, 0), stroke);
+            if (row.Nc)
+            {
+                sink.DrawLine(c + new Point2D(1, 0), c + new Point2D(1, 1.2), stroke);
+                sink.DrawLine(c + new Point2D(-1, 0), c + new Point2D(1.4, 1.2), stroke);
+            }
+            else
+            {
+                sink.DrawLine(c + new Point2D(-1, 0), c + new Point2D(1.2, -1.2), stroke);
+            }
+            sink.DrawText(row.PinA, c + new Point2D(-3.6, 0), h, Colors.PinText, TextAlign.Right);
+            sink.DrawText(row.PinB, c + new Point2D(3.6, 0), h, Colors.PinText, TextAlign.Left);
+            var after = 3.6 + Math.Max(1, row.PinB.Length) * h * GeometryConstants.AverageCharWidthRatio + 1;
+            sink.DrawText(row.Location, c + new Point2D(after, 0), h, Colors.CrossReference, TextAlign.Left);
         }
     }
 

@@ -55,6 +55,45 @@ public class UserDeviceTests
     }
 
     [Fact]
+    public void Drive_with_photo_round_trips_through_library_and_project_and_renders_in_pdf()
+    {
+        var png = TestPng.Create(8, 8, (_, _) => 0xFF20A040);
+        var objects = new List<DrawingObject>
+        {
+            new RectangleObject { X = 100, Y = 100, Width = 60, Height = 30 },
+            new ImageObject { X = 105, Y = 105, Width = 20, Height = 20, SourceResourceId = "res-x" },
+            new DevicePinObject { X = 110, Y = 95, Name = "L1", Function = PinFunction.Power },
+            new DevicePinObject { X = 110, Y = 135, Rotation = 180, Name = "U", Function = PinFunction.Power },
+        };
+        var r = DeviceBuilder.Build(objects, new DeviceBuildOptions { Name = "Siemens V20", ReferencePrefix = "T", Category = "Motor ve Sürücü/Kullanıcı" },
+            _ => false, _ => png);
+        var dir = Directory.CreateTempSubdirectory("myg-userlib-").FullName;
+        try
+        {
+            new UserLibraryStore(dir).Save(r.Symbol, r.Template);
+            var catalog = BuiltInSymbolLibrary.CreateCatalog(Path.Combine(dir, "Symbols"));
+            Assert.Empty(catalog.Warnings);
+            var sym = catalog.Find(r.Symbol.Id)!;
+            Assert.Equal(png, Assert.Single(sym.Primitives.OfType<ImagePrimitive>()).Bytes());
+
+            var doc = ProjectDocument.CreateNew("Sürücü");
+            doc.Pages[1].Objects.Add(sym.CreateDevice(200, 100, "-T1"));
+            ProjectSymbols.Embed(doc, catalog);
+            var back = ProjectSerializer.Deserialize(ProjectSerializer.Serialize(doc));
+            var image = Assert.Single(back.Symbols.Single(x => x.Id == r.Symbol.Id).Primitives.OfType<ImagePrimitive>());
+            Assert.Equal(png, image.Bytes());
+
+            using var pdf = new MemoryStream();
+            new Infrastructure.Pdf.PdfExporter(catalog, new Serilog.LoggerConfiguration().CreateLogger()).Export(back, pdf);
+            Assert.True(pdf.Length > 1000);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Project_with_user_device_opens_on_a_machine_without_the_library()
     {
         var r = BuildPlc();

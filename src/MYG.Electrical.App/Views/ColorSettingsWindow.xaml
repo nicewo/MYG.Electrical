@@ -9,6 +9,8 @@
                    Text="Renkler yalnızca görsel yardımdır: potansiyelin adı (L1, +24V...), türü ve gerilimi her zaman ayrıca yazılır. Siyah-beyaz PDF için Dosya menüsündeki seçeneği kullanın." />
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
             <TextBlock x:Name="ErrorText" Foreground="#FFD32F2F" VerticalAlignment="Center" Margin="0,0,12,0" TextWrapping="Wrap" MaxWidth="200" />
+            <Button Content="EPLAN renkleri" Command="{Binding EplanCommand}" MinWidth="110" Margin="0,0,8,0"
+                    ToolTip="Mavi semboller ve etiketler, kırmızı kablolar, yeşil çapraz referanslar" />
             <Button Content="Varsayılana dön" Command="{Binding ResetCommand}" MinWidth="110" Margin="0,0,8,0" />
             <Button Content="Kaydet" IsDefault="True" MinWidth="80" Margin="0,0,8,0" Click="OnSaveClick" />
             <Button Content="İptal" IsCancel="True" MinWidth="80" />

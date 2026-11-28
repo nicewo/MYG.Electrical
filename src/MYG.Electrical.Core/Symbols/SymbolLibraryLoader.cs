@@ -132,6 +132,13 @@ public static class SymbolLibraryLoader
                 return $"iç bağlantı {c.A}-{c.B} tanımsız pine işaret ediyor.";
             }
         }
+        foreach (var img in def.Primitives.OfType<ImagePrimitive>())
+        {
+            if (!(img.Width > 0) || !(img.Height > 0) || !double.IsFinite(img.X) || !double.IsFinite(img.Y) || string.IsNullOrEmpty(img.Data))
+            {
+                return "resim boyutu veya verisi geçersiz.";
+            }
+        }
         return null;
     }
 

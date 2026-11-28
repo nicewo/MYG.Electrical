@@ -95,10 +95,47 @@ public sealed class PinNameViewModel : ObservableObject
 /// <summary>"Seçimden cihaz oluştur" penceresi.</summary>
 public sealed class CreateDeviceViewModel : ObservableObject
 {
+    private Choice<DeviceKind> _kind;
+    private string _category;
+    private string _prefix;
+
     public CreateDeviceViewModel(IReadOnlyList<string> categories, int pinCount, int shapeCount)
     {
         Categories = categories;
-        Summary = $"{pinCount} pin ve {shapeCount} çizim öğesi (çizgi, kutu, metin) cihaza alınacak.";
+        Summary = $"{pinCount} pin ve {shapeCount} çizim öğesi (çizgi, kutu, metin, resim) cihaza alınacak.";
+        _kind = AllKinds[0];
+        _category = _kind.Value.Category;
+        _prefix = _kind.Value.Prefix;
+    }
+
+    /// <summary>Cihaz türü: kategori ve IEC 81346-2 tanım harfi önerisi.</summary>
+    public sealed record DeviceKind(string Category, string Prefix);
+
+    public static IReadOnlyList<Choice<DeviceKind>> AllKinds { get; } =
+    [
+        new("PLC / G-Ç modülü", new("PLC ve Otomasyon/Kullanıcı", "A")),
+        new("Sürücü (frekans konvertörü, servo, soft starter)", new("Motor ve Sürücü/Kullanıcı", "T")),
+        new("Güç kaynağı", new("Enerji/Kullanıcı", "G")),
+        new("Ölçü / kontrol cihazı (analizör, sıcaklık kontrol)", new("Ölçüm/Kullanıcı", "P")),
+        new("Röle / modül", new("Kontaktör ve Röle/Kullanıcı", "K")),
+        new("HMI / haberleşme", new("PLC ve Otomasyon/Kullanıcı", "A")),
+        new("Genel cihaz", new("Kullanıcı", "A")),
+    ];
+
+    public IReadOnlyList<Choice<DeviceKind>> Kinds => AllKinds;
+
+    /// <summary>Tür değişince kategori ve tanım harfi önerisi güncellenir (elle değiştirilebilir).</summary>
+    public Choice<DeviceKind> Kind
+    {
+        get => _kind;
+        set
+        {
+            if (SetField(ref _kind, value))
+            {
+                Category = value.Value.Category;
+                Prefix = value.Value.Prefix;
+            }
+        }
     }
 
     public IReadOnlyList<string> Categories { get; }
@@ -112,11 +149,22 @@ public sealed class CreateDeviceViewModel : ObservableObject
     ];
 
     public string Name { get; set; } = string.Empty;
-    public string Category { get; set; } = "PLC ve Otomasyon/Kullanıcı";
+    public string Category
+    {
+        get => _category;
+        set => SetField(ref _category, value);
+    }
+
     public string Manufacturer { get; set; } = string.Empty;
     public string Model { get; set; } = string.Empty;
     public string OrderNumber { get; set; } = string.Empty;
-    public string Prefix { get; set; } = "A";
+
+    public string Prefix
+    {
+        get => _prefix;
+        set => SetField(ref _prefix, value);
+    }
+
     public string Description { get; set; } = string.Empty;
     public IReadOnlyList<Choice<SymbolRole>> Roles => AllRoles;
     public Choice<SymbolRole> Role { get; set; } = AllRoles[0];

@@ -138,6 +138,23 @@ kaydedilirken kullanılan kullanıcı cihazları **projeye de gömülür**; proj
 diğerini "ek parça" olarak oluşturun; yerleştirdikten sonra ek parçaya ana parçanın etiketini verin (-A1).
 Ana parçanın etiketinin altında diğer parçaların, ek parçanın altında ana parçanın `/sayfa.kolon` konumu yazılır.
 
+### Sürücü ve diğer cihazlar (genel cihaz tasarımı)
+
+Siemens V20 gibi bir sürücüyü, güç kaynağını veya ölçü cihazını da aynı yolla çizip kütüphaneye kaydedebilirsiniz:
+
+1. **Ekle → Cihaz tasarımı → Cihaz kutusu (düz çizgi)** (veya kesikli) ile kutuyu çizin.
+2. Pin hazırları: **Güç girişi** (L1 → L2 → L3 → N → PE), **Motor çıkışı** (U → V → W → PE), **Dijital giriş/çıkış**
+   (DI1, DO1…), **Analog** (AI1, AO1…), **Röle kontağı** (NO → COM → NC), **Haberleşme** (A+ → B−), 24V / 0V.
+   Ad sırayla kendiliğinden ilerler.
+3. Kutunun içine **resim** (ürün fotoğrafı, Ekle → Resim) ve **metin** (parametre notları) koyabilirsiniz; ikisi de
+   cihaza girer.
+4. Hepsini seçip **Seçimden cihaz oluştur**: **Cihaz türü** (PLC, Sürücü, Güç kaynağı, Ölçü/kontrol, Röle, Genel)
+   kategoriyi ve tanım harfini önerir (sürücü -T, PLC -A, güç kaynağı -G).
+
+**Pin yazıları:** her pinin bağlantı adı (X0) ve açıklaması (ANA PANO ACİL STOP) görünür. İkisini de fareyle tutup
+taşıyabilir, boylarını sağ panelden (*Pin yazıları*) değiştirebilirsiniz. Son yaptığınız ayar aynı yöndeki sonraki
+pinlere de uygulanır. Cihaz oluşturulunca yazılar aynı yerde ve boyda kalır.
+
 ## 5b. Potansiyeller, sayfa bağlantıları, kablo numaraları
 
 - **Ekle → Potansiyel** (L1, L2, L3, N, PE, +24V, 0V, diğer): hattın başına koyun. Ad ve tür bağlı kablolara geçer;
@@ -167,6 +184,16 @@ Ana parçanın etiketinin altında diğer parçaların, ek parçanın altında a
   **Köprü** sütununda görünür. Malzeme listesinde blok adedi klemens sayısıdır.
 
 <img src="images/klemens-koprusu.png" alt="Klemens bloğu ve köprü" width="420">
+
+## 5b-2. EPLAN görünümü
+
+<img src="images/eplan-gorunum.png" alt="EPLAN görünümü" width="520">
+
+Proje özellikleri (boş alana tıklayınca sağ panel) → **Görünüm (EPLAN)**: kablo numarası eğik çentikle, T bağlantı
+eğik çizgiyle, sayfa bağlantısı dolu ok ve "3.9 / L1" düzeni, bobinlerin kontak aynası sayfanın altında küçük kontak
+resimleriyle (13 ─╱─ 14 /10.1). Hepsi ayrı ayrı açılıp kapanır; yeni projeler EPLAN görünümüyle başlar, eski
+projeler açıldığında eski görünümünü korur. Renkler için **Araçlar → Renk ayarları → EPLAN renkleri** (mavi
+semboller ve etiketler, kırmızı kablolar, yeşil çapraz referanslar).
 
 ## 5c. Etiketlerin yeri ve yazılar
 

@@ -160,15 +160,25 @@
                     <MenuItem Header="Diğer (adı sonra girin)" Command="{Binding PlacePotentialCommand}" />
                 </MenuItem>
                 <MenuItem Header="Sayfa bağlantısı (kesme noktası)" Command="{Binding PlacePageLinkCommand}" />
-                <MenuItem Header="Cihaz / PLC tasarımı">
+                <MenuItem Header="Cihaz tasarımı (PLC, sürücü, genel)">
                     <MenuItem Header="Cihaz kutusu (kesikli)" Command="{Binding DrawDeviceBoxCommand}" />
+                    <MenuItem Header="Cihaz kutusu (düz çizgi)" Command="{Binding SetToolCommand}" CommandParameter="Rectangle" />
                     <Separator />
-                    <MenuItem Header="Giriş pini (X0.0, I0.0...)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="input" />
-                    <MenuItem Header="Çıkış pini (Y0.0, Q0.0...)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="output" />
-                    <MenuItem Header="Güç + pini (L+, 24V)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="plus" />
-                    <MenuItem Header="Güç − pini (M, 0V)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="minus" />
+                    <MenuItem Header="Güç girişi (L1, L2, L3, N, PE)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="power" />
+                    <MenuItem Header="Motor çıkışı (U, V, W, PE)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="motor" />
                     <MenuItem Header="PE pini" Command="{Binding PlaceDevicePinCommand}" CommandParameter="pe" />
-                    <MenuItem Header="Haberleşme pini (A, B)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="comm" />
+                    <MenuItem Header="+ besleme (24V, L+)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="plus" />
+                    <MenuItem Header="− besleme (0V, M)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="minus" />
+                    <Separator />
+                    <MenuItem Header="Dijital giriş (DI1, DI2...)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="di" />
+                    <MenuItem Header="Dijital çıkış (DO1, DO2...)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="do" />
+                    <MenuItem Header="Analog giriş (AI1...)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="ai" />
+                    <MenuItem Header="Analog çıkış (AO1...)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="ao" />
+                    <MenuItem Header="Röle kontağı (NO, COM, NC)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="relay" />
+                    <MenuItem Header="Haberleşme (A+, B−)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="comm" />
+                    <Separator />
+                    <MenuItem Header="PLC girişi (X0.0, I0.0...)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="input" />
+                    <MenuItem Header="PLC çıkışı (Y0.0, Q0.0...)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="output" />
                     <MenuItem Header="Diğer pin" Command="{Binding PlaceDevicePinCommand}" />
                     <Separator />
                     <MenuItem Header="Seçimden cihaz oluştur (kütüphaneye ekle)…" Command="{Binding CreateDeviceCommand}" />
@@ -293,8 +303,15 @@
                 <Button Style="{StaticResource TbButton}" ToolTip="Seçili klemensleri köprüle" Command="{Binding BridgeTerminalsCommand}"><Path Style="{StaticResource TbIcon}" Data="M3,0 V14 M11,0 V14 M3,9 H11 M2,9 A1,1 0 1 1 4,9 A1,1 0 1 1 2,9 M10,9 A1,1 0 1 1 12,9 A1,1 0 1 1 10,9" /></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Seçili klemenslerin köprüsünü kaldır" Command="{Binding RemoveBridgesCommand}"><Path Style="{StaticResource TbIcon}" Data="M3,0 V14 M11,0 V14 M3,9 H6 M8,9 H11 M5,6 L9,12" /></Button>
             </ToolBar>
-            <ToolBar Style="{StaticResource DarkToolBar}" Tag="device" Header="Cihaz / PLC" Band="0" BandIndex="4">
+            <ToolBar Style="{StaticResource DarkToolBar}" Tag="device" Header="Cihaz tasarımı" Band="0" BandIndex="4">
                 <Button Style="{StaticResource TbButton}" ToolTip="Cihaz / PLC kutusu (kesikli dikdörtgen)" Command="{Binding DrawDeviceBoxCommand}"><Rectangle Width="15" Height="11" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" StrokeDashArray="3 2" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Cihaz kutusu (düz çizgi) — sürücü, güç kaynağı gibi kara kutular" Command="{Binding SetToolCommand}" CommandParameter="Rectangle"><Rectangle Width="15" Height="11" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Güç girişi pini — L1, L2, L3, N, PE sırayla" Command="{Binding PlaceDevicePinCommand}" CommandParameter="power"><TextBlock Style="{StaticResource TbText}" Text="L1" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Motor çıkışı pini — U, V, W, PE sırayla" Command="{Binding PlaceDevicePinCommand}" CommandParameter="motor"><TextBlock Style="{StaticResource TbText}" Text="U" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Dijital giriş — DI1, DI2 ..." Command="{Binding PlaceDevicePinCommand}" CommandParameter="di"><TextBlock Style="{StaticResource TbText}" Text="DI" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Dijital / röle çıkışı — DO1, DO2 ..." Command="{Binding PlaceDevicePinCommand}" CommandParameter="do"><TextBlock Style="{StaticResource TbText}" Text="DO" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Analog giriş — AI1, AI2 ..." Command="{Binding PlaceDevicePinCommand}" CommandParameter="ai"><TextBlock Style="{StaticResource TbText}" Text="AI" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Analog çıkış — AO1 ..." Command="{Binding PlaceDevicePinCommand}" CommandParameter="ao"><TextBlock Style="{StaticResource TbText}" Text="AO" /></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Giriş pini — X0.0, I0.0 ... sağa doğru kendiliğinden devam eder" Command="{Binding PlaceDevicePinCommand}" CommandParameter="input"><Path Style="{StaticResource TbIcon}" Data="M7,1 V12 M4,12 H10 M5.5,2.5 A1.5,1.5 0 1 1 8.5,2.5 A1.5,1.5 0 1 1 5.5,2.5" /></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Çıkış pini — Y0.0, Q0.0 ..." Command="{Binding PlaceDevicePinCommand}" CommandParameter="output"><Path Style="{StaticResource TbIcon}" Data="M7,2 V13 M4,2 H10 M5.5,11.5 A1.5,1.5 0 1 1 8.5,11.5 A1.5,1.5 0 1 1 5.5,11.5" /></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Güç + pini (L+, 24V)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="plus"><Path Style="{StaticResource TbIcon}" Data="M5,1 V12 M2,12 H8 M10,3 H15 M12.5,0.5 V5.5" /></Button>

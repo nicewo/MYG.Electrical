@@ -24,6 +24,15 @@ public sealed record ColorScheme
     public uint Symbol { get; init; } = 0xFF174EA6;
     public uint Frame { get; init; } = 0xFF315B9B;
     public uint Text { get; init; } = 0xFF252B33;
+
+    /// <summary>Cihaz etiketi (-K1), blok adı, potansiyel/bağlantı adı.</summary>
+    public uint Reference { get; init; } = 0xFF252B33;
+
+    /// <summary>Pin numaraları (bağlantı tanımı) ve klemens numaraları.</summary>
+    public uint PinText { get; init; } = DrawingStyles.DarkGray;
+
+    /// <summary>Çapraz referanslar (/sayfa.kolon, kontak aynası).</summary>
+    public uint CrossReference { get; init; } = 0xFF252B33;
     public uint Selection { get; init; } = 0xFFFF9800;
     public uint Error { get; init; } = 0xFFD32F2F;
 
@@ -36,6 +45,19 @@ public sealed record ColorScheme
         PE = DrawingStyles.Black, DcPositive = DrawingStyles.Black, DcNegative = DrawingStyles.Black,
         Signal = DrawingStyles.Black, Communication = DrawingStyles.Black, Wire = DrawingStyles.Black,
         Symbol = DrawingStyles.Black, Frame = DrawingStyles.Black, Text = DrawingStyles.Black,
+        Reference = DrawingStyles.Black, PinText = DrawingStyles.Black, CrossReference = DrawingStyles.Black,
+    };
+
+    /// <summary>
+    /// EPLAN görünümü: semboller ve etiketler mavi, pin numaraları siyah, çapraz referanslar yeşil, kablolar kırmızı
+    /// (N mavi, PE yeşil).
+    /// </summary>
+    public static ColorScheme Eplan { get; } = new()
+    {
+        L1 = 0xFFE00000, L2 = 0xFFE00000, L3 = 0xFFE00000, N = 0xFF0000E0, PE = 0xFF00B000,
+        DcPositive = 0xFFE00000, DcNegative = 0xFF0000E0, Signal = 0xFFE00000, Communication = 0xFFE00000, Wire = 0xFFE00000,
+        Symbol = 0xFF0000E0, Frame = DrawingStyles.Black, Text = DrawingStyles.Black,
+        Reference = 0xFF0000E0, PinText = DrawingStyles.Black, CrossReference = 0xFF5A9E3A,
     };
 
     public uint ForPotential(PotentialKind? kind) => kind switch
@@ -104,6 +126,9 @@ public static class ColorSchemeProperties
         new("Symbol", "Semboller", s => s.Symbol, (s, c) => s with { Symbol = c }),
         new("Frame", "Çerçeve ve antet", s => s.Frame, (s, c) => s with { Frame = c }),
         new("Text", "Metin", s => s.Text, (s, c) => s with { Text = c }),
+        new("Reference", "Cihaz etiketi (-K1)", s => s.Reference, (s, c) => s with { Reference = c }),
+        new("PinText", "Pin / klemens numarası", s => s.PinText, (s, c) => s with { PinText = c }),
+        new("CrossReference", "Çapraz referans (/sayfa.kolon)", s => s.CrossReference, (s, c) => s with { CrossReference = c }),
         new("Selection", "Seçim", s => s.Selection, (s, c) => s with { Selection = c }),
         new("Error", "Hata (DRC)", s => s.Error, (s, c) => s with { Error = c }),
     ];
