@@ -254,7 +254,7 @@ public static class LabelArranger
     }
 
     /// <summary>Yatay/dikey (ya da eğik) doğru parçasının dikdörtgen içinde kalan boyu (Liang–Barsky).</summary>
-    internal static double ClippedLength(Rect2D r, Point2D a, Point2D b)
+    public static double ClippedLength(Rect2D r, Point2D a, Point2D b)
     {
         double t0 = 0, t1 = 1;
         var dx = b.X - a.X;

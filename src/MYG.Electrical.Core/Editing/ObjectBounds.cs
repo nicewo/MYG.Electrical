@@ -93,6 +93,22 @@ public static class ObjectBounds
         _ => Get(obj, catalog).Inflate(tolerance).Contains(p),
     };
 
+    /// <summary>Nesne alana değiyor mu (kesişme seçimi).</summary>
+    public static bool Touches(DrawingObject obj, Rect2D area, ISymbolCatalog catalog) => obj switch
+    {
+        LineObject l => LabelArranger.ClippedLength(area, l.Start, l.End) > 0 || area.Contains(l.Start),
+        RectangleObject r => area.Contains(r.Bounds) || Edges(r.Bounds).Any(e => LabelArranger.ClippedLength(area, e.A, e.B) > 0),
+        _ => area.IntersectsWith(Get(obj, catalog)),
+    };
+
+    private static IEnumerable<(Point2D A, Point2D B)> Edges(Rect2D r)
+    {
+        yield return (new(r.Left, r.Top), new(r.Right, r.Top));
+        yield return (new(r.Right, r.Top), new(r.Right, r.Bottom));
+        yield return (new(r.Left, r.Bottom), new(r.Right, r.Bottom));
+        yield return (new(r.Left, r.Top), new(r.Left, r.Bottom));
+    }
+
     private static bool HitRectangleOutline(Rect2D r, Point2D p, double tol)
     {
         if (!r.Inflate(tol).Contains(p))

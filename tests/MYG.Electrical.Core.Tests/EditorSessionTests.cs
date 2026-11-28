@@ -157,6 +157,30 @@ public class EditorSessionTests
     }
 
     [Fact]
+    public void Crossing_selection_takes_everything_the_area_touches()
+    {
+        var s = NewSession();
+        var line = new LineObject { X1 = 0, Y1 = 0, X2 = 100, Y2 = 0 };
+        var box = new RectangleObject { X = 40, Y = -10, Width = 20, Height = 20 };
+        var coil = s.PlaceSymbol(BuiltInSymbolLibrary.Instance.Find(SymbolIds.Coil)!, new Point2D(200, 0));
+        s.AddObject(line);
+        s.AddObject(box);
+
+        // Kutunun sol kenarına ve çizgiye değen küçük alan: ikisi de; pencere seçimi hiçbirini almaz
+        var area = new Rect2D(35, -3, 10, 6);
+        Assert.Equal([line, box], s.ObjectsTouching(area).ToList());
+        Assert.Empty(s.ObjectsInside(area));
+
+        // Kutunun tamamen içinde kalan alan: kenara değmediği için kutu değil, yalnızca çizgi
+        Assert.Equal([line], s.ObjectsTouching(new Rect2D(45, -5, 10, 10)).ToList());
+
+        // Sembolün bir kısmına değmek yeter
+        var symbol = ObjectBounds.SymbolBounds(coil, BuiltInSymbolLibrary.Instance);
+        Assert.Contains(coil, s.ObjectsTouching(new Rect2D(symbol.Center.X, symbol.Center.Y, 50, 50)));
+        Assert.DoesNotContain(coil, s.ObjectsInside(new Rect2D(symbol.Center.X, symbol.Center.Y, 50, 50)));
+    }
+
+    [Fact]
     public void Undo_manager_tracks_state()
     {
         var m = new UndoRedoManager(capacity: 2);

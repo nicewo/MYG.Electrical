@@ -54,7 +54,8 @@ yalnızca çizim alanı etkinken çalışır; özellik panelinde yazı yazarken 
 |---|---|
 | Tık | Nesne seç |
 | Ctrl + tık | Seçime ekle / çıkar |
-| Boş alanda sürükle | Alan seçimi (tamamen içinde kalanlar) |
+| Boş alanda soldan sağa sürükle | Pencere seçimi: yalnızca tamamen içinde kalanlar (turuncu çerçeve) |
+| Boş alanda sağdan sola sürükle | Kesişme seçimi: alana değen her şey (yeşil kesikli çerçeve) |
 | Seçili nesneyi sürükle | Taşı (referans noktası grid'e oturur) |
 | Sağ tık (Seç aracında) | Bağlam menüsü: kes, kopyala, yapıştır, sil, döndür |
 | Sağ tık (diğer araçlarda) | İptal, seçim aracına dön |

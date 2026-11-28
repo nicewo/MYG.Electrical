@@ -210,6 +210,13 @@ public sealed class EditorSession
     public IEnumerable<DrawingObject> ObjectsInside(Rect2D area) =>
         _activePage.Objects.Where(o => area.Contains(ObjectBounds.Get(o, Catalog)));
 
+    /// <summary>
+    /// Kesişme seçimi (AutoCAD/EPLAN'da sağdan sola sürükleme): alana değen her nesne. Çizgi ve dikdörtgen
+    /// kenarlarıyla değerlendirilir (alan büyük bir kutunun içinde kalıyorsa kutu seçilmez).
+    /// </summary>
+    public IEnumerable<DrawingObject> ObjectsTouching(Rect2D area) =>
+        _activePage.Objects.Where(o => ObjectBounds.Touches(o, area, Catalog));
+
     public Point2D Snap(Point2D p) => Settings.SnapEnabled ? CoordinateTransform.Snap(p, Settings.GridSpacing) : p;
 
     // ---------- Düzenleme ----------

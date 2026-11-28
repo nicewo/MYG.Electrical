@@ -36,6 +36,11 @@ public sealed class DrawingCanvas : FrameworkElement
     private static readonly Pen ErrorPen = Frozen(new Pen(Frozen(new SolidColorBrush(Color.FromRgb(0xD3, 0x2F, 0x2F))), 2) { DashStyle = DashStyles.Dash });
     private static readonly Brush ErrorFill = Frozen(new SolidColorBrush(Color.FromArgb(0x26, 0xD3, 0x2F, 0x2F)));
     private static readonly Pen RubberPen = Frozen(new Pen(SelectionBrush, 1));
+
+    /// <summary>Kesişme seçimi: yeşil, kesikli (AutoCAD gibi).</summary>
+    private static readonly Brush CrossingBrush = Frozen(new SolidColorBrush(Color.FromRgb(0x2E, 0xB8, 0x5C)));
+    private static readonly Pen CrossingPen = Frozen(new Pen(CrossingBrush, 1) { DashStyle = DashStyles.Dash });
+    private static readonly Brush CrossingFill = Frozen(new SolidColorBrush(Color.FromArgb(0x26, 0x2E, 0xB8, 0x5C)));
     private static readonly Pen PreviewPen = Frozen(new Pen(ActiveToolBrush, 1.2) { DashStyle = DashStyles.Dash });
     private static readonly Pen SnapPen = Frozen(new Pen(ActiveToolBrush, 1));
     private static readonly Pen LabelPen = Frozen(new Pen(SelectionBrush, 1) { DashStyle = DashStyles.Dot });
@@ -527,7 +532,8 @@ public sealed class DrawingCanvas : FrameworkElement
 
         if (_rubberStart is { } rs)
         {
-            dc.DrawRectangle(RubberFill, RubberPen, ScreenRect(Rect2D.FromPoints(rs, _cursorWorld), 0));
+            var crossing = IsCrossing(rs);
+            dc.DrawRectangle(crossing ? CrossingFill : RubberFill, crossing ? CrossingPen : RubberPen, ScreenRect(Rect2D.FromPoints(rs, _cursorWorld), 0));
         }
 
         if ((ActiveTool is EditorTool.Line or EditorTool.Rectangle or EditorTool.Text || ActiveTool.IsPlacementTool()) && IsMouseOver)
@@ -563,6 +569,9 @@ public sealed class DrawingCanvas : FrameworkElement
     }
 
     private bool IsOverResizeHandle(Point screen) => ResizeHandle() is { } h && Rect.Inflate(h, 2, 2).Contains(screen);
+
+    /// <summary>Sağdan sola sürükleniyorsa kesişme seçimi.</summary>
+    private bool IsCrossing(Point2D start) => _cursorWorld.X < start.X;
 
     private double HitTolerance => View.ScreenLengthToWorld(GeometryConstants.HitTolerancePixels);
 
@@ -921,7 +930,9 @@ public sealed class DrawingCanvas : FrameworkElement
             }
             else
             {
-                Session.SelectMany(Session.ObjectsInside(Rect2D.FromPoints(start, _cursorWorld)), _rubberAdditive);
+                var area = Rect2D.FromPoints(start, _cursorWorld);
+                // AutoCAD/EPLAN: soldan sağa pencere (tamamen içindekiler), sağdan sola kesişme (değen her şey)
+                Session.SelectMany(IsCrossing(start) ? Session.ObjectsTouching(area) : Session.ObjectsInside(area), _rubberAdditive);
             }
             _rubberStart = null;
             RedrawOverlay();

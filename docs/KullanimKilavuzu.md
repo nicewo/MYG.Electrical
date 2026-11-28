@@ -64,6 +64,9 @@ Kapak sayfası serbestçe tasarlanır; içindeki her şey seçilebilir, taşına
 - **Çizgi / dikdörtgen:** Aracı seçin, başlangıç ve bitiş noktasına tıklayın.
 - **Metin:** T ile tıklayın; içeriği ve yüksekliği sağ panelden düzenleyin.
 - **Seçme ve taşıma:** Tıklayın veya alan seçin; sürükleyin ya da ok tuşlarını kullanın.
+- **Alan seçimi (AutoCAD/EPLAN gibi):** soldan sağa sürüklerseniz yalnızca tamamen alanın içinde kalanlar seçilir
+  (turuncu çerçeve); sağdan sola sürüklerseniz alana değen her şey seçilir (yeşil kesikli çerçeve). Ctrl ile
+  seçime eklenir.
 - **Döndürme:** R (90° adımlar). Sağ tık menüsünde de vardır.
 - **Kopyala / yapıştır:** Yapıştırılan cihazlar yeni tanım numarası alır (-K1 → -K2).
 

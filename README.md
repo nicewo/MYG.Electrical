@@ -67,7 +67,7 @@ Aşağıdaki görüntüler programın kendi ürettiği PDF çıktısıdır (`sam
 ### Çizim
 - Gerçek ölçü birimi **milimetre**; A4, A3, A2, A1 — yatay ve dikey
 - 5 mm grid ve snap, imlece göre zoom, orta tuşla kaydırma
-- Çizgi, dikdörtgen, metin; seçim, çoklu seçim, alan seçimi, sürükle-taşı, 90° döndürme
+- Çizgi, dikdörtgen, metin; seçim, çoklu seçim, alan seçimi (soldan sağa pencere, sağdan sola kesişme — AutoCAD/EPLAN gibi), sürükle-taşı, 90° döndürme
 - Kes / kopyala / yapıştır, ok tuşlarıyla hassas kaydırma, sağ tık menüsü
 - Sayfa işlemleri dahil **tam geri al / ileri al**
 
