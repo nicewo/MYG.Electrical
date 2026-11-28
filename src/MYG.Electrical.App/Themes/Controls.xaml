@@ -140,6 +140,8 @@
         <Setter Property="Background" Value="{StaticResource PanelHeaderBrush}" />
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
         <Setter Property="Margin" Value="2,2,0,2" />
+        <!-- Dar pencerede grup tamamen kaybolmasın: en az tutamak + » taşma düğmesi görünür -->
+        <Setter Property="MinWidth" Value="34" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToolBar">
