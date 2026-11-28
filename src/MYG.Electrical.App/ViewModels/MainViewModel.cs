@@ -103,6 +103,9 @@ public sealed class MainViewModel : ObservableObject
         NumberWiresCommand = new RelayCommand(p => NumberWires(string.Equals(p as string, "all", StringComparison.Ordinal)));
         RenumberDevicesCommand = new RelayCommand(RenumberDevices);
         ArrangeLabelsCommand = new RelayCommand(p => ArrangeLabels(string.Equals(p as string, "all", StringComparison.Ordinal)));
+        PlaceTerminalCommand = new RelayCommand(p => PlaceTerminal(p as string ?? "iec.terminal"));
+        BridgeTerminalsCommand = new RelayCommand(BridgeTerminals, () => SelectedTerminalCount() >= 2);
+        RemoveBridgesCommand = new RelayCommand(RemoveBridges, () => SelectedTerminalCount() >= 1);
         CycleLabelCommand = new RelayCommand(CycleLabel, () => Session.SelectedObjects.OfType<DeviceObject>().Any());
         PlaceDevicePinCommand = new RelayCommand(p => StartPinTool(p as string));
         DrawDeviceBoxCommand = new RelayCommand(() => ActiveTool = EditorTool.DeviceBox);
@@ -241,6 +244,42 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand NumberWiresCommand { get; }
     public RelayCommand ArrangeLabelsCommand { get; }
     public RelayCommand CycleLabelCommand { get; }
+    public RelayCommand BridgeTerminalsCommand { get; }
+    public RelayCommand PlaceTerminalCommand { get; }
+
+    /// <summary>Klemens aracı: sağa doğru tıkladıkça aynı blokta numara artar (-X1:1, 2, 3...).</summary>
+    private void PlaceTerminal(string symbolId)
+    {
+        if (_catalog.Find(symbolId) is not { } symbol)
+        {
+            return;
+        }
+        PendingDevice = null;
+        if (ReferenceEquals(_selectedSymbol, symbol))
+        {
+            ActiveTool = EditorTool.Symbol;
+        }
+        else
+        {
+            SelectedSymbol = symbol;
+        }
+        StatusMessage = "Klemens: aynı hizada sağa doğru tıklayın, numara artar · aynı potansiyeldeki komşu kendiliğinden köprülenir · Esc: bitir";
+    }
+    public RelayCommand RemoveBridgesCommand { get; }
+
+    private int SelectedTerminalCount() => Session.SelectedObjects.Count(Core.Devices.TerminalStrips.IsTerminal);
+
+    private void BridgeTerminals()
+    {
+        var n = Session.BridgeSelectedTerminals();
+        StatusMessage = n == 0 ? "Köprülenecek klemens yok: aynı sıradaki klemensleri seçin (zaten köprülü olabilir)." : $"{n} köprü eklendi.";
+    }
+
+    private void RemoveBridges()
+    {
+        var n = Session.RemoveSelectedBridges();
+        StatusMessage = n == 0 ? "Seçili klemenslerde köprü yok." : $"{n} köprü kaldırıldı.";
+    }
     public RelayCommand RenumberDevicesCommand { get; }
 
     // ---------- Cihaz tasarımı (EPLAN tarzı PLC / cihaz kutusu) ----------

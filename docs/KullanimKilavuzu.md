@@ -148,6 +148,23 @@ Ana parçanın etiketinin altında diğer parçaların, ek parçanın altında a
 - **Araçlar → Renk ayarları:** potansiyel, sembol, çerçeve, metin, seçim ve hata renkleri. Renk yalnızca görsel
   yardımdır. **Dosya → PDF'i siyah-beyaz aktar** baskı için.
 
+## 5b-1. Klemensler ve köprüler
+
+- **Klemens aracı** (Bağlantı araç çubuğu veya kütüphaneden klemens): ilk klemens yeni bir blok açar (-X1:1).
+  Aynı hizada (aynı satırda) eklenen her klemens o bloğa katılır ve sıradaki numarayı alır: 2, 3, 4…
+  Başka bir satıra konan klemens yeni blok açar (-X2). Blok adı sırada yalnızca ilk klemensin yanında yazar,
+  diğerlerinde yalnız numara görünür.
+- Numara sağ panelde **Klemens no** alanından değiştirilir; blok **Tanım** alanından (-X1). Aynı numara iki
+  klemenste olursa DRC hata verir (DRC-TERM-02).
+- **Köprü:** yan yana eklenen klemens komşusuyla aynı potansiyeldeyse (ör. ikisi de +24V) kendiliğinden
+  köprülenir. Farklı ya da belli olmayan potansiyelde köprü atılmaz (L1, L2, L3 yan yana durur). Elle köprü:
+  klemensleri seçin → sağ tık → **Klemensleri köprüle**; kaldırmak için **Köprüyü kaldır**.
+- Köprü klemenslere bağlıdır: klemensleri ayırsanız, kaydırsanız da köprülü kalır ve aradaki mesafe ne olursa
+  olsun çizilir. Köprü elektriksel bağlantıdır: potansiyel geçer, DRC kısa devreyi denetler, klemens planında
+  **Köprü** sütununda görünür. Malzeme listesinde blok adedi klemens sayısıdır.
+
+<img src="images/klemens-koprusu.png" alt="Klemens bloğu ve köprü" width="420">
+
 ## 5c. Etiketlerin yeri ve yazılar
 
 - **Cihaz etiketi** (etiket, işlev metni, çapraz referans): cihaz seçiliyken etiketin çevresinde noktalı çerçeve

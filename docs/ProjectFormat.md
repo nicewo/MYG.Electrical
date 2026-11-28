@@ -4,7 +4,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 
 ```json
 {
-  "formatVersion": 10,
+  "formatVersion": 11,
   "project": {
     "name": "Machine01",
     "company": "MYG TECH",
@@ -44,7 +44,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
           "description": "",
           "pinDesignations": { "13": "23" },
           "labelPlacement": "auto", "labelOffsetX": 0, "labelOffsetY": 0, "labelManual": false,
-          "pinLabelsVisible": true, "pinLabelsFlipped": false,
+          "pinLabelsVisible": true, "pinLabelsFlipped": false, "terminalNumber": "",
           "connectionPoints": [ { "id": "1", "x": -10, "y": -10, "direction": "up" } ]
         },
         { "kind": "junction", "id": "…", "x": 50, "y": 40, "shape": "tee", "rotation": 270, "size": 1.2, "visible": true },
@@ -61,6 +61,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
           "transparencyEnabled": true, "transparentColor": 4294967295, "tolerance": 12
         }
       ],
+      "terminalBridges": [ { "a": "<klemens id>", "b": "<klemens id>" } ],
       "wireData": [
         {
           "a": { "ownerId": "3f1c…", "pinId": "2" }, "b": { "ownerId": "8a0d…", "pinId": "U1" },
@@ -129,6 +130,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 | 8 | Gömülü sembolde `referencePosition` (etiket, işlev metni ve çapraz referansın yeri: `right` varsayılan, `left`, `top`). v7 dosyalar değişiklik gerektirmeden açılır. |
 | 9 | Tasarlanabilir kapak: bilgi alanı nesnesi (`field`: `field` anahtarı, `label`, `showLabel`, `height`, `align`, `bold`, `visible`), metinde `align` ve `bold`. Kapak artık otomatik çizilmez; v8 ve öncesindeki boş kapak sayfalarına açılışta Standart şablon yerleştirilir. Kapak şablonu dosyası `.mygk`: aynı nesne biçimiyle `formatVersion`, `name`, `format`, `orientation`, `objects`, `resources`. |
 | 10 | Etiket ve yazı yerleşimi. Cihaz yerleşiminde `labelPlacement` (`auto` = sembolün varsayılanı, `right`, `left`, `top`, `bottom`, `hidden`), `labelOffsetX/Y` (mm kaydırma), `labelManual` (otomatik düzen dokunmaz), `pinLabelsVisible`, `pinLabelsFlipped`. Kablo verisinde `numberAt` (numaranın A ucundan oranı, 0–1), `numberFlipped`, `numberPlacementManual`. `projectSettings.text`: proje yazı tipi (`fontFamily`) ve tanımlayıcı metin boyları (mm). v9 dosyalar değişiklik gerektirmeden açılır; eksik alanlar varsayılanı alır (görünüm aynı kalır). |
+| 11 | Klemens blokları: cihaz yerleşiminde `terminalNumber` (blok içi numara, `-X1:3`), sayfada `terminalBridges` (köprülenen iki klemensin kimliği `a`, `b`; klemensler ayrılsa da köprü kalır, ağda iletken bağlantı sayılır). v10 dosyalar değişiklik gerektirmeden açılır. |
 
 > **Bilinen hata (37afe6e):** Bu commit'teki derleme, sürüm sabiti 2'de kaldığı için resim içeren dosyaları
 > `"formatVersion": 2` olarak yazdı. Bu dosyalar güncel sürümde sorunsuz açılır ve bir sonraki kayıtta 3 olur.

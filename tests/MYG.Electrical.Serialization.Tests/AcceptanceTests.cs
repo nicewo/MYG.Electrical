@@ -314,7 +314,7 @@ public class AcceptanceTests
         var before = CrossReferences.Parts(m.Session.Network, Lib, m.Coil.Reference).Count;
         m.Session.RenumberDevices();
         var tags = m.Doc.Pages.SelectMany(p => p.Objects.OfType<DeviceObject>())
-            .Where(d => Lib.Find(d.SymbolId)?.Role is SymbolRole.Main or SymbolRole.Standalone && d.Reference.Length > 0)
+            .Where(d => Lib.Find(d.SymbolId)?.Role is SymbolRole.Main or SymbolRole.Standalone && d.Reference.Length > 0 && !TerminalStrips.IsTerminal(d))
             .Select(d => d.Reference).ToList();
         Assert.Equal(tags.Count, tags.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.Equal(before, CrossReferences.Parts(m.Session.Network, Lib, m.Coil.Reference).Count);

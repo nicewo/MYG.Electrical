@@ -25,7 +25,7 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
     private static readonly Pages.TextSettings DefaultText = new();
 
     /// <summary>Tanımlayıcı metinlerin yerleşimi (çizim ve fareyle tutma aynı hesabı kullanır).</summary>
-    public AnnotationLayout Layout => new(catalog, Network, Text);
+    public AnnotationLayout Layout => new(catalog, Network, Text, Document);
 
     /// <summary>Bilgi alanı: proje bilgisinden değer; logo alanında resim. Gizli alan yalnızca editörde, soluk.</summary>
     private void ComposeField(FieldObject f, ISceneSink sink, SceneComposerOptions options)
@@ -155,6 +155,10 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
     public void ComposeWires(Pages.Page? page, IEnumerable<WireConnection> wires, ISceneSink sink)
     {
         var layout = Layout;
+        if (page is not null)
+        {
+            ComposeBridges(page, sink);
+        }
         foreach (var w in wires)
         {
             var color = Colors.ForPotential(Network?.PotentialOf(w)?.Kind);
@@ -164,6 +168,26 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
                 var t = layout.WireNumber(w, data);
                 sink.DrawText(t.Text, t.Position, t.Height, Colors.Text, t.Align);
             }
+        }
+    }
+
+    /// <summary>Klemens köprüleri: iki klemensin alt ucunda nokta, aralarında çizgi (potansiyel rengiyle).</summary>
+    public void ComposeBridges(Pages.Page page, ISceneSink sink)
+    {
+        foreach (var b in page.TerminalBridges)
+        {
+            if (page.Find(b.A) is not DeviceObject a || page.Find(b.B) is not DeviceObject c)
+            {
+                continue;
+            }
+            var color = a.ConnectionPoints.Count > 0
+                ? Colors.ForPotential(Network?.PotentialOf(new PinRef(a.Id, a.ConnectionPoints[0].Id))?.Kind)
+                : Colors.Symbol;
+            var p = Devices.TerminalStrips.BridgePoint(a);
+            var q = Devices.TerminalStrips.BridgePoint(c);
+            sink.DrawLine(p, q, new StrokeStyle(color, DrawingStyles.WireLine));
+            sink.DrawEllipse(p, 0.6, 0.6, null, color);
+            sink.DrawEllipse(q, 0.6, 0.6, null, color);
         }
     }
 

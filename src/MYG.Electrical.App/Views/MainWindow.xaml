@@ -213,6 +213,9 @@
                 <MenuItem Header="Etiketleri düzenle (aktif sayfa)" Command="{Binding ArrangeLabelsCommand}" CommandParameter="page" />
                 <MenuItem Header="Etiketleri düzenle (tüm proje)" Command="{Binding ArrangeLabelsCommand}" CommandParameter="all" />
                 <MenuItem Header="Seçili etiketi sıradaki konuma al" Command="{Binding CycleLabelCommand}" InputGestureText="Shift+R" />
+                <Separator />
+                <MenuItem Header="Seçili klemensleri köprüle" Command="{Binding BridgeTerminalsCommand}" />
+                <MenuItem Header="Seçili klemenslerin köprüsünü kaldır" Command="{Binding RemoveBridgesCommand}" />
             </MenuItem>
             <MenuItem Header="_Raporlar">
                 <MenuItem Header="Tüm raporlar (Excel .xlsx)…" Command="{Binding ExportReportsCommand}" />
@@ -286,6 +289,9 @@
                 <ToggleButton Style="{StaticResource TbToggle}" ToolTip="Çapraz düğüm — 4 yollu, kesişen hatları birleştirir" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Cross}"><Path Style="{StaticResource TbIcon}" Fill="{Binding Stroke, RelativeSource={RelativeSource Self}}" Data="M0,7 H14 M7,0 V14 M5.5,7 A1.5,1.5 0 1 1 8.5,7 A1.5,1.5 0 1 1 5.5,7 Z" /></ToggleButton>
                 <Button Style="{StaticResource TbButton}" ToolTip="Potansiyel — L1, L2, L3, N, PE, +24V, 0V ya da kendi adınız" Click="OnToolbarDropDown"><StackPanel Orientation="Horizontal"><Path Style="{StaticResource TbIcon}" Data="M7,14 V5 M3,5 H11 M5,2.5 H9 M7,0.5 V4.5" /><Path Style="{StaticResource TbArrow}" /></StackPanel><Button.ContextMenu><ContextMenu><MenuItem Header="L1" Command="{Binding PlacePotentialCommand}" CommandParameter="L1" /><MenuItem Header="L2" Command="{Binding PlacePotentialCommand}" CommandParameter="L2" /><MenuItem Header="L3" Command="{Binding PlacePotentialCommand}" CommandParameter="L3" /><MenuItem Header="N" Command="{Binding PlacePotentialCommand}" CommandParameter="N" /><MenuItem Header="PE" Command="{Binding PlacePotentialCommand}" CommandParameter="PE" /><Separator /><MenuItem Header="+24V" Command="{Binding PlacePotentialCommand}" CommandParameter="+24V" /><MenuItem Header="0V" Command="{Binding PlacePotentialCommand}" CommandParameter="0V" /><Separator /><MenuItem Header="Diğer (adı sonra girin)" Command="{Binding PlacePotentialCommand}" /></ContextMenu></Button.ContextMenu></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Sayfa bağlantısı (kesme noktası) — aynı adlılar sayfalar arasında birleşir" Command="{Binding PlacePageLinkCommand}"><Path Style="{StaticResource TbIcon}" Data="M0,7 H5 M5,4 H10 L13,7 L10,10 H5 Z" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Klemens — aynı hizada sağa doğru ekledikçe blok numarası artar (-X1:1, 2, 3...)" Command="{Binding PlaceTerminalCommand}" CommandParameter="iec.terminal"><Path Style="{StaticResource TbIcon}" Data="M7,0 V5 M7,9 V14 M5,7 A2,2 0 1 1 9,7 A2,2 0 1 1 5,7" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Seçili klemensleri köprüle" Command="{Binding BridgeTerminalsCommand}"><Path Style="{StaticResource TbIcon}" Data="M3,0 V14 M11,0 V14 M3,9 H11 M2,9 A1,1 0 1 1 4,9 A1,1 0 1 1 2,9 M10,9 A1,1 0 1 1 12,9 A1,1 0 1 1 10,9" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Seçili klemenslerin köprüsünü kaldır" Command="{Binding RemoveBridgesCommand}"><Path Style="{StaticResource TbIcon}" Data="M3,0 V14 M11,0 V14 M3,9 H6 M8,9 H11 M5,6 L9,12" /></Button>
             </ToolBar>
             <ToolBar Style="{StaticResource DarkToolBar}" Tag="device" Header="Cihaz / PLC" Band="0" BandIndex="4">
                 <Button Style="{StaticResource TbButton}" ToolTip="Cihaz / PLC kutusu (kesikli dikdörtgen)" Command="{Binding DrawDeviceBoxCommand}"><Rectangle Width="15" Height="11" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" StrokeDashArray="3 2" /></Button>
@@ -479,6 +485,8 @@
                                             <Separator />
                                             <MenuItem Header="Döndür 90°" Command="{Binding RotateCommand}" InputGestureText="R" />
                                             <MenuItem Header="Etiketi sıradaki konuma al" Command="{Binding CycleLabelCommand}" InputGestureText="Shift+R" />
+                                            <MenuItem Header="Klemensleri köprüle" Command="{Binding BridgeTerminalsCommand}" />
+                                            <MenuItem Header="Köprüyü kaldır" Command="{Binding RemoveBridgesCommand}" />
                                             <Separator />
                                             <MenuItem Header="Tümünü seç" Command="{Binding SelectAllCommand}" InputGestureText="Ctrl+A" />
                                             <MenuItem Header="Sayfaya sığdır" Command="{Binding ZoomFitCommand}" InputGestureText="F" />

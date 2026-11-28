@@ -270,6 +270,10 @@ public sealed class EditorSession
         var reference = ReferenceGenerator.Next(symbol, Document, ActivePageNumber);
         var device = symbol.CreateDevice(position.X, position.Y, reference);
         device.Rotation = rotation;
+        if (Devices.TerminalStrips.IsTerminal(device))
+        {
+            Devices.TerminalStrips.Assign(Document, _activePage, device, () => reference);
+        }
         AddPlacements([device]);
         Select(device);
         return device;
@@ -319,7 +323,14 @@ public sealed class EditorSession
         var reference = ReferenceGenerator.Next(symbol, Document, ActivePageNumber);
         var device = symbol.CreateDevice(position.X, position.Y, reference);
         device.Rotation = rotation;
-        var records = string.IsNullOrEmpty(reference) ? [] : new[] { template.CreateRecord(reference, symbol) };
+        if (Devices.TerminalStrips.IsTerminal(device))
+        {
+            Devices.TerminalStrips.Assign(Document, _activePage, device, () => reference);
+            reference = device.Reference;
+        }
+        // Klemens bloğuna katılan klemens: blok kaydı zaten var
+        var records = string.IsNullOrEmpty(reference) || Devices.DeviceRegistry.Find(Document, reference) is not null
+            ? [] : new[] { template.CreateRecord(reference, symbol) };
         AddPlacements([device], records);
         Select(device);
         return device;
@@ -445,6 +456,7 @@ public sealed class EditorSession
             ? add
             : new PageCompositeCommand(add.Description, _activePage, [add, new AddDeviceRecordsCommand(Document, records)]);
         Execute(command, objects.Select(o => o.Id).ToList());
+        AutoBridge(objects.OfType<DeviceObject>().Where(Devices.TerminalStrips.IsTerminal).ToList());
         ArrangeNewLabels(objects.OfType<DeviceObject>().Select(d => d.Id).ToHashSet());
     }
 
@@ -563,9 +575,20 @@ public sealed class EditorSession
         foreach (var c in copies)
         {
             c.Move(Settings.PasteOffset, Settings.PasteOffset);
+        }
+        // Klemensler sıra boyunca soldan sağa: ilki yeni blok açar (ya da sırasındaki bloğa katılır), sonrakiler devam eder
+        foreach (var c in copies.OrderBy(o => o.Anchor.X).ThenBy(o => o.Anchor.Y))
+        {
             if (c is DeviceObject d && Catalog.Find(d.SymbolId) is { } def)
             {
-                d.Reference = ReferenceGenerator.Next(def, Document, ActivePageNumber);
+                if (Devices.TerminalStrips.IsTerminal(d))
+                {
+                    Devices.TerminalStrips.Assign(Document, _activePage, d, () => ReferenceGenerator.Next(def, Document, ActivePageNumber));
+                }
+                else
+                {
+                    d.Reference = ReferenceGenerator.Next(def, Document, ActivePageNumber);
+                }
                 _activePage.Objects.Add(d); // geçici: sonraki tanım numarası doğru artsın
             }
         }
@@ -734,13 +757,26 @@ public sealed class EditorSession
         {
             RecomputeWires();
         }
-        SceneChanged?.Invoke(this, affected is null ? SceneChangedEventArgs.All : new SceneChangedEventArgs(affected));
+        SceneChanged?.Invoke(this, affected is null ? SceneChangedEventArgs.All : new SceneChangedEventArgs(WithTerminalRows(affected)));
+    }
+
+    /// <summary>
+    /// Klemens eklenince/silinince/taşınınca sıradaki diğer klemenslerin blok adı görünürlüğü değişebilir:
+    /// sayfanın bütün klemensleri yeniden çizilir.
+    /// </summary>
+    private IReadOnlyCollection<Guid> WithTerminalRows(IReadOnlyCollection<Guid> affected)
+    {
+        if (!affected.Any(id => _activePage.Find(id) is not { } o || Devices.TerminalStrips.IsTerminal(o)))
+        {
+            return affected;
+        }
+        return affected.Concat(_activePage.Objects.Where(Devices.TerminalStrips.IsTerminal).Select(o => o.Id)).Distinct().ToList();
     }
 
     // ---------- Etiket ve kablo numarası yerleşimi ----------
 
     /// <summary>Tanımlayıcı metinlerin güncel yerleşim hesabı (proje yazı ayarlarıyla).</summary>
-    public Rendering.AnnotationLayout Annotations => new(Catalog, Network, Document.Settings.Text);
+    public Rendering.AnnotationLayout Annotations => new(Catalog, Network, Document.Settings.Text, Document);
 
     /// <summary>Etiket bloğunun durumu: konum, kaydırma, elle mi, pin numarası yanı.</summary>
     public readonly record struct LabelState(LabelPlacement Placement, double OffsetX, double OffsetY, bool Manual, bool PinsFlipped)
@@ -936,5 +972,94 @@ public sealed class EditorSession
         {
             SceneChanged?.Invoke(this, new SceneChangedEventArgs(plan.Devices.Select(c => c.Device.Id).ToList()));
         }
+    }
+
+    // ---------- Klemens köprüleri ----------
+
+    /// <summary>
+    /// Yeni klemens, sırasındaki komşusuyla aynı bloktaysa ve ikisi de aynı (bilinen) potansiyeldeyse köprülenir.
+    /// Farklı ya da bilinmeyen potansiyelde köprü atılmaz (L1/L2/L3 yan yana durur, kısa devre olmasın).
+    /// </summary>
+    private void AutoBridge(IReadOnlyList<DeviceObject> terminals)
+    {
+        var added = false;
+        foreach (var t in terminals)
+        {
+            var (previous, next) = Devices.TerminalStrips.Neighbours(_activePage, t);
+            foreach (var n in new[] { previous, next }.OfType<DeviceObject>())
+            {
+                if (Devices.DeviceRegistry.ReferenceComparer.Equals(n.Reference, t.Reference)
+                    && SamePotential(t, n) && !_activePage.TerminalBridges.Any(b => b.Connects(t.Id, n.Id)))
+                {
+                    _activePage.TerminalBridges.Add(new Devices.TerminalBridge { A = n.Id, B = t.Id });
+                    added = true;
+                }
+            }
+        }
+        if (added)
+        {
+            RecomputeWires();
+        }
+    }
+
+    private bool SamePotential(DeviceObject a, DeviceObject b)
+    {
+        if (a.ConnectionPoints.Count == 0 || b.ConnectionPoints.Count == 0)
+        {
+            return false;
+        }
+        var pa = Network.PotentialOf(new PinRef(a.Id, a.ConnectionPoints[0].Id));
+        var pb = Network.PotentialOf(new PinRef(b.Id, b.ConnectionPoints[0].Id));
+        return pa is not null && pb is not null && string.Equals(pa.Name, pb.Name, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Seçili klemenslerden sırası aynı olan ardışık çiftleri köprüler (tek geri alma adımı). Eklenen köprü sayısı.</summary>
+    public int BridgeSelectedTerminals()
+    {
+        var terminals = SelectedObjects.OfType<DeviceObject>().Where(Devices.TerminalStrips.IsTerminal)
+            .OrderBy(t => Math.Round(t.Y, 1)).ThenBy(t => t.X).ThenBy(t => t.Y).ToList();
+        var list = _activePage.TerminalBridges.Select(b => b.Clone()).ToList();
+        var added = 0;
+        for (var i = 1; i < terminals.Count; i++)
+        {
+            var (a, b) = (terminals[i - 1], terminals[i]);
+            if (Devices.TerminalStrips.SameRow(a, b) && !list.Any(x => x.Connects(a.Id, b.Id)))
+            {
+                list.Add(new Devices.TerminalBridge { A = a.Id, B = b.Id });
+                added++;
+            }
+        }
+        if (added > 0)
+        {
+            SetBridges(list, "Klemens köprüsü");
+        }
+        return added;
+    }
+
+    /// <summary>
+    /// Köprüleri kaldırır: birden çok klemens seçiliyse aralarındaki köprüler, tek klemens seçiliyse onun bütün köprüleri.
+    /// </summary>
+    public int RemoveSelectedBridges()
+    {
+        var ids = SelectedObjects.Where(Devices.TerminalStrips.IsTerminal).Select(o => o.Id).ToHashSet();
+        if (ids.Count == 0)
+        {
+            return 0;
+        }
+        var list = _activePage.TerminalBridges.Select(b => b.Clone()).ToList();
+        var removed = ids.Count == 1
+            ? list.RemoveAll(b => ids.Contains(b.A) || ids.Contains(b.B))
+            : list.RemoveAll(b => ids.Contains(b.A) && ids.Contains(b.B));
+        if (removed > 0)
+        {
+            SetBridges(list, "Köprüyü kaldır");
+        }
+        return removed;
+    }
+
+    private void SetBridges(List<Devices.TerminalBridge> list, string description)
+    {
+        var page = _activePage;
+        Execute(new SetPropertyCommand<List<Devices.TerminalBridge>>(description, v => page.TerminalBridges = v, page.TerminalBridges, list, page: page), null);
     }
 }

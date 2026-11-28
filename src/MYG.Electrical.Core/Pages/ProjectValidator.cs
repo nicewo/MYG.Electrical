@@ -126,6 +126,7 @@ public static class ProjectValidator
                         d.Reference ??= string.Empty;
                         d.Description ??= string.Empty;
                         d.PinDesignations ??= [];
+                        d.TerminalNumber ??= string.Empty;
                         break;
                     case TextObject t:
                         t.Text ??= string.Empty;
@@ -139,6 +140,11 @@ public static class ProjectValidator
                         break;
                 }
             }
+            // Köprü: iki ucu da bu sayfada klemens olmalı; silinmiş klemense bağlı köprüler atılır
+            page.TerminalBridges ??= [];
+            page.TerminalBridges.RemoveAll(b => b is null || b.A == b.B
+                || !Devices.TerminalStrips.IsTerminal(page.Find(b.A) ?? new LineObject())
+                || !Devices.TerminalStrips.IsTerminal(page.Find(b.B) ?? new LineObject()));
         }
 
         if (doc.Pages.Count == 0)

@@ -23,6 +23,9 @@ public sealed class DeviceObject : SymbolObject
     public string PinLabel(string pinId) =>
         PinDesignations.TryGetValue(pinId, out var label) && !string.IsNullOrWhiteSpace(label) ? label : pinId;
 
+    /// <summary>Klemensin blok içindeki numarası (-X1:<b>3</b>); klemens değilse boş.</summary>
+    public string TerminalNumber { get; set; } = string.Empty;
+
     /// <summary>Etiket bloğunun (etiket, işlev metni, çapraz referans) sembole göre konumu.</summary>
     public LabelPlacement LabelPlacement { get; set; }
 
@@ -73,6 +76,7 @@ public sealed class DeviceObject : SymbolObject
         Reference = Reference,
         Description = Description,
         PinDesignations = new Dictionary<string, string>(PinDesignations),
+        TerminalNumber = TerminalNumber,
         LabelPlacement = LabelPlacement,
         LabelOffsetX = LabelOffsetX,
         LabelOffsetY = LabelOffsetY,

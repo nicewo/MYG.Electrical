@@ -150,7 +150,18 @@ public static class DrcEngine
         {
             var parts = CrossReferences.Parts(network, catalog, g.Key);
             var first = parts.FirstOrDefault();
-            var mains = parts.Where(p => p.Role is SymbolRole.Main or SymbolRole.Standalone).ToList();
+            // Klemens bloğu: aynı etiket birçok klemenste kullanılır (-X1:1, -X1:2...)
+            var mains = parts.Where(p => p.Role is SymbolRole.Main or SymbolRole.Standalone && !TerminalStrips.IsTerminal(p.Placement)).ToList();
+            var terminalNumbers = parts.Where(p => TerminalStrips.IsTerminal(p.Placement) && p.Placement.TerminalNumber.Length > 0)
+                .GroupBy(p => p.Placement.TerminalNumber, StringComparer.OrdinalIgnoreCase)
+                .Where(x => x.Count() > 1);
+            foreach (var dup in terminalNumbers)
+            {
+                var ps = dup.ToList();
+                f.Add(new(DrcSeverity.Error, "DRC-TERM-02",
+                    $"{g.Key}:{dup.Key} klemens numarası {ps.Count} klemenste kullanılmış ({string.Join(", ", ps.Select(p => p.Location))}).",
+                    ps[0].Page, ps.Select(p => p.Placement.Id).ToList(), ps[0].Location.ToString()));
+            }
             if (mains.Count > 1)
             {
                 f.Add(new(DrcSeverity.Error, "DRC-TAG-01",
@@ -165,7 +176,7 @@ public static class DrcEngine
             }
 
             // Aynı bağlantı tanımı (ör. 13) aynı cihazın iki parçasında: yanlış klemens / kontak numarası
-            var labels = parts.SelectMany(p => p.Placement.ConnectionPoints.Select(cp => (Part: p, Label: p.Placement.PinLabel(cp.Id))))
+            var labels = parts.Where(p => !TerminalStrips.IsTerminal(p.Placement)).SelectMany(p => p.Placement.ConnectionPoints.Select(cp => (Part: p, Label: p.Placement.PinLabel(cp.Id))))
                 .GroupBy(x => x.Label, StringComparer.OrdinalIgnoreCase)
                 .Where(x => x.Select(y => y.Part.Placement.Id).Distinct().Count() > 1)
                 .ToList();

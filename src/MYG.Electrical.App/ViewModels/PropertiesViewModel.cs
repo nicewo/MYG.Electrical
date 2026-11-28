@@ -121,6 +121,10 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 Rows.Add(new TextRow("Tanım", () => d.Reference, v => s.RenameReference(d, v)));
                 Rows.Add(new TextRow("Sembol", () => def?.Name ?? d.SymbolId, null));
                 Rows.Add(new TextRow("İşlev metni", () => d.Description, v => Set("İşlev metni", () => d.Description, x => d.Description = x, v.Trim())));
+                if (Core.Devices.TerminalStrips.IsTerminal(d))
+                {
+                    AddTerminalRows(d);
+                }
                 AddSymbolTransformRows(d, Num);
                 AddLabelRows(d);
                 AddDeviceRecordRows(d);
@@ -260,6 +264,19 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         [LabelPlacement.Bottom] = "Alt",
         [LabelPlacement.Hidden] = "Gizli",
     };
+
+    /// <summary>Klemens: blok içi numara ve köprüler.</summary>
+    private void AddTerminalRows(DeviceObject d)
+    {
+        var s = _session!;
+        Rows.Add(new SectionRow($"Klemens {Core.Devices.TerminalStrips.Designation(d)}"));
+        Rows.Add(new TextRow("Klemens no", () => d.TerminalNumber,
+            v => s.SetProperty(d, "Klemens no", () => d.TerminalNumber, x => d.TerminalNumber = x, v.Trim())));
+        Rows.Add(new TextRow("Köprülü", () =>
+            string.Join(" ", Core.Devices.TerminalStrips.BridgedWith(s.ActivePage, d).Select(Core.Devices.TerminalStrips.Designation)) is { Length: > 0 } t ? t : "Yok", null));
+        Rows.Add(new ButtonRow("Köprüleri kaldır", () => s.RemoveSelectedBridges()));
+        Rows.Add(new TextRow("İpucu", () => "Blok: Tanım alanı (-X1). Köprü: klemensleri seçip sağ tık → Klemensleri köprüle.", null));
+    }
 
     /// <summary>Etiket bloğu ve pin numaralarının yerleşimi.</summary>
     private void AddLabelRows(DeviceObject d)

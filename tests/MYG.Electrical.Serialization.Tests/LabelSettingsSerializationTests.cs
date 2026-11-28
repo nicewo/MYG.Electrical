@@ -83,3 +83,30 @@ public class LabelSettingsSerializationTests
         Assert.True(ms.Length > 1000);
     }
 }
+
+/// <summary>Format 11: klemens numarası ve köprüler.</summary>
+public class TerminalSerializationTests
+{
+    [Fact]
+    public void Terminal_number_and_bridges_round_trip()
+    {
+        var doc = ProjectSerializerTests.SampleProject();
+        var page = doc.Pages[1];
+        var lib = BuiltInSymbolLibrary.Instance;
+        var a = lib.Find(SymbolIds.Terminal)!.CreateDevice(300, 200, "-X1");
+        var b = lib.Find(SymbolIds.Terminal)!.CreateDevice(310, 200, "-X1");
+        a.TerminalNumber = "1";
+        b.TerminalNumber = "2";
+        page.Objects.Add(a);
+        page.Objects.Add(b);
+        page.TerminalBridges.Add(new TerminalBridge { A = a.Id, B = b.Id });
+
+        var json = ProjectSerializer.Serialize(doc);
+        Assert.Contains("\"terminalBridges\"", json);
+        var loaded = ProjectSerializer.Deserialize(json);
+
+        var lp = loaded.Pages[1];
+        Assert.Equal(["1", "2"], lp.Objects.OfType<DeviceObject>().Where(d => d.Reference == "-X1").Select(d => d.TerminalNumber));
+        Assert.True(Assert.Single(lp.TerminalBridges).Connects(a.Id, b.Id));
+    }
+}

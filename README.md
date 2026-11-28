@@ -146,6 +146,8 @@ Ayrıntı: [docs/AutoWiring.md](docs/AutoWiring.md)
   sayfa `n / N`, 0–9 kolon numaraları
 - Etiket yerleşimi: cihaz etiketi sürüklenir veya hazır konum (sağ/sol/üst/alt, Shift+R); **Etiketleri düzenle**
   komutu etiket, pin ve kablo numaralarını çakışmayacak yere alır; kablo numarası kablo boyunca sürüklenir
+- Klemens blokları: aynı satıra eklenen klemens bloğa katılır, numara artar (-X1:1, 2, 3…); aynı potansiyeldeki
+  komşular kendiliğinden köprülenir, köprü klemensler ayrılsa da kalır
 - Proje geneli yazı tipi ve tanımlayıcı metin boyları (etiket, işlev, çapraz referans, pin, kablo no...)
 - `.myge` JSON proje dosyası; güvenli kayıt (doğrulama + `.bak` yedeği), açılışta onarım
 

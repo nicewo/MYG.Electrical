@@ -20,7 +20,7 @@ public sealed record DeviceLabelLayout(IReadOnlyList<PlacedText> Lines, Rect2D B
 /// Tanımlayıcı metinlerin (cihaz etiketi, pin numaraları, kablo numarası) yerleşimi. Çizim, fareyle tutma ve otomatik
 /// etiket düzeni aynı hesabı kullanır; böylece ekranda görülen yer ile tutulan/çakışma için ölçülen yer aynıdır.
 /// </summary>
-public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetwork? network, TextSettings? text = null)
+public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetwork? network, TextSettings? text = null, ProjectDocument? document = null)
 {
     /// <summary>Etiket bloğu ile sembol arası boşluk; pin numaralarına yer bırakır.</summary>
     public const double ReferenceGap = 5.0;
@@ -56,7 +56,7 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         : DefaultPlacement(d);
 
     /// <summary>Sembolün tanımladığı varsayılan konum (sembol içinde gösteriliyorsa Gizli).</summary>
-    public LabelPlacement DefaultPlacement(DeviceObject d) => (catalog.Find(d.SymbolId)?.ReferencePosition ?? ReferencePosition.Right) switch
+    public LabelPlacement DefaultPlacement(DeviceObject d) => TerminalStrips.IsTerminal(d) ? LabelPlacement.Left : (catalog.Find(d.SymbolId)?.ReferencePosition ?? ReferencePosition.Right) switch
     {
         ReferencePosition.Left => LabelPlacement.Left,
         ReferencePosition.Top => LabelPlacement.Top,
@@ -79,13 +79,21 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         {
             return null;
         }
+        var terminal = TerminalStrips.IsTerminal(d);
+        if (terminal && !TerminalStrips.IsRowStart(PageOf(d), d))
+        {
+            return null; // blok adı sırada yalnızca ilk klemensin yanında
+        }
         var lines = new List<(string Text, double Height, bool Bold)> { (d.Reference, Text.ReferenceHeight, true) };
-        if (!string.IsNullOrWhiteSpace(d.Description))
+        if (!terminal && !string.IsNullOrWhiteSpace(d.Description))
         {
             // İşlev metni (EPLAN "işlev tanımı"): PLC kanalının görevi, cihazın adı...
             lines.Add((d.Description, Text.DescriptionHeight, false));
         }
-        lines.AddRange(CrossReferenceLines(d).Select(t => (t, Text.CrossReferenceHeight, false)));
+        if (!terminal)
+        {
+            lines.AddRange(CrossReferenceLines(d).Select(t => (t, Text.CrossReferenceHeight, false)));
+        }
 
         var bounds = Editing.ObjectBounds.SymbolBounds(d, catalog);
         // Satır aralığı: etiketten sonra yarım mm, küçük satırlar arasında yazı boyunun %30'u
@@ -127,6 +135,9 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         return new DeviceLabelLayout(placed, box, where);
     }
 
+    /// <summary>Nesnenin bulunduğu sayfa (proje verilmediyse null).</summary>
+    private Page? PageOf(DrawingObject o) => document?.Pages.FirstOrDefault(p => p.Objects.Contains(o));
+
     /// <summary>
     /// Çapraz referans: ana fonksiyonun (bobin, PLC CPU...) etiketi altında parçalarının listesi (kontak aynası),
     /// kontak/parçanın etiketinin altında ana fonksiyonun sayfa.kolon konumu.
@@ -160,6 +171,17 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
             yield break;
         }
         var flip = flipped ?? d.PinLabelsFlipped;
+        if (TerminalStrips.IsTerminal(d))
+        {
+            // Klemenste bağlantı ucu adları yerine klemens numarası: dairenin üst yanında
+            if (d.TerminalNumber.Length > 0)
+            {
+                yield return flip
+                    ? new PlacedText(d.TerminalNumber, d.LocalToGlobal(new Point2D(-2, -2.5)), Text.PinHeight, TextAlign.Right, false)
+                    : new PlacedText(d.TerminalNumber, d.LocalToGlobal(new Point2D(2, -2.5)), Text.PinHeight, TextAlign.Left, false);
+            }
+            yield break;
+        }
         foreach (var pin in d.GetGlobalPins())
         {
             if (!string.IsNullOrEmpty(pin.PinId))

@@ -125,6 +125,15 @@ public sealed class ProjectNetwork
                         break;
                 }
             }
+            // Klemens köprüleri: köprülenen klemensler aynı iletken
+            foreach (var bridge in page.TerminalBridges)
+            {
+                if (page.Find(bridge.A) is DeviceObject { ConnectionPoints: [var pa, ..] } ta
+                    && page.Find(bridge.B) is DeviceObject { ConnectionPoints: [var pb, ..] } tb)
+                {
+                    permanent.Add((Node(new PinRef(ta.Id, pa.Id)), Node(new PinRef(tb.Id, pb.Id))));
+                }
+            }
             if (Wires.TryGetValue(page, out var pageWires))
             {
                 foreach (var w in pageWires)

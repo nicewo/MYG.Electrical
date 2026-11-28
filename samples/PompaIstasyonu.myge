@@ -1,5 +1,5 @@
 {
-  "formatVersion": 10,
+  "formatVersion": 11,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -296,7 +296,8 @@
           "id": "ddf678d8-620d-497b-9c5f-135848d6cfd8"
         }
       ],
-      "wireData": []
+      "wireData": [],
+      "terminalBridges": []
     },
     {
       "id": "page-ed3eb9ce",
@@ -357,6 +358,7 @@
           "reference": "-F1",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -419,6 +421,7 @@
           "reference": "-T1",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -495,6 +498,7 @@
           "reference": "-M1",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -576,6 +580,7 @@
           "reference": "-F2",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -624,6 +629,7 @@
           "reference": "-T2",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -693,6 +699,7 @@
           "reference": "-M2",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -774,6 +781,7 @@
           "reference": "-K1",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -856,6 +864,7 @@
           "reference": "-T3",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -904,6 +913,7 @@
           "reference": "-X1",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -949,6 +959,7 @@
           "reference": "-T4",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -997,6 +1008,7 @@
           "reference": "-X2",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -1042,6 +1054,7 @@
           "reference": "-T5",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -1090,6 +1103,7 @@
           "reference": "-X3",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -1168,6 +1182,7 @@
           "reference": "-P1",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -1929,7 +1944,8 @@
           "numberFlipped": false,
           "numberPlacementManual": false
         }
-      ]
+      ],
+      "terminalBridges": []
     },
     {
       "id": "page-29e44cf8",
@@ -1990,6 +2006,7 @@
           "reference": "-Q1",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -2052,6 +2069,7 @@
           "reference": "-K3",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -2114,6 +2132,7 @@
           "reference": "-F3",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -2176,6 +2195,7 @@
           "reference": "-M3",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -2468,7 +2488,8 @@
           "numberFlipped": false,
           "numberPlacementManual": false
         }
-      ]
+      ],
+      "terminalBridges": []
     },
     {
       "id": "page-5de9f992",
@@ -2518,6 +2539,7 @@
           "reference": "-T6",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -2587,6 +2609,7 @@
           "reference": "-F4",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -2831,7 +2854,8 @@
           "numberFlipped": false,
           "numberPlacementManual": false
         }
-      ]
+      ],
+      "terminalBridges": []
     },
     {
       "id": "page-5610443e",
@@ -2857,6 +2881,7 @@
           "reference": "-F5",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -2891,6 +2916,7 @@
           "reference": "-S1",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -2925,6 +2951,7 @@
           "reference": "-S2",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -2959,6 +2986,7 @@
           "reference": "-F3",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -2993,6 +3021,7 @@
           "reference": "-S3",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -3027,6 +3056,7 @@
           "reference": "-K3",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -3081,6 +3111,7 @@
           "reference": "-K3",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -3115,6 +3146,7 @@
           "reference": "-P2",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -3345,7 +3377,8 @@
           "numberFlipped": false,
           "numberPlacementManual": false
         }
-      ]
+      ],
+      "terminalBridges": []
     },
     {
       "id": "page-e283b285",
@@ -3362,6 +3395,7 @@
           "reference": "-A1",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -3457,6 +3491,7 @@
           "reference": "-A2",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -3551,6 +3586,7 @@
           "reference": "-B1",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -3596,6 +3632,7 @@
           "reference": "-B2",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -3641,6 +3678,7 @@
           "reference": "-B3",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -3728,6 +3766,7 @@
           "pinDesignations": {
             "1": "I1.0"
           },
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -3999,7 +4038,8 @@
           "numberFlipped": false,
           "numberPlacementManual": false
         }
-      ]
+      ],
+      "terminalBridges": []
     },
     {
       "id": "page-540d68f1",
@@ -4016,6 +4056,7 @@
           "reference": "-A3",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -4128,6 +4169,7 @@
           "reference": "-K4",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -4173,6 +4215,7 @@
           "reference": "-Y1",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -4218,6 +4261,7 @@
           "reference": "-A4",
           "description": "",
           "pinDesignations": {},
+          "terminalNumber": "",
           "labelPlacement": "auto",
           "labelOffsetX": 0,
           "labelOffsetY": 0,
@@ -4481,7 +4525,8 @@
           "numberFlipped": false,
           "numberPlacementManual": false
         }
-      ]
+      ],
+      "terminalBridges": []
     }
   ],
   "devices": [

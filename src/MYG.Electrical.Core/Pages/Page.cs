@@ -23,6 +23,9 @@ public sealed class Page
     /// <summary>Bu sayfadaki kablolara girilen bilgiler (numara, renk, kesit...).</summary>
     public List<Devices.WireData> WireData { get; set; } = [];
 
+    /// <summary>Klemens köprüleri (klemens kimliklerine bağlı).</summary>
+    public List<Devices.TerminalBridge> TerminalBridges { get; set; } = [];
+
     public Devices.WireData? FindWireData(PinRef a, PinRef b) => WireData.FirstOrDefault(w => w.Connects(a, b));
 
     [JsonIgnore]

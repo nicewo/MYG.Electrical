@@ -60,6 +60,10 @@ public static class ProjectReports
         return new("Cihaz listesi", ["Etiket", "Açıklama", "Kategori", "Üretici", "Model", "Sipariş no", "Yer", "Teknik veri", "Konumlar"], rows);
     }
 
+    /// <summary>Adet: klemens bloğunda klemens sayısı, diğer cihazlarda 1.</summary>
+    private static int Quantity(ProjectDocument doc, DeviceRecord r) =>
+        TerminalStrips.Terminals(doc, r.Reference).Count() is > 0 and var n ? n : 1;
+
     /// <summary>Malzeme listesi: aynı üretici + sipariş no/model + açıklama satırları adetle birleşir.</summary>
     public static ReportTable BillOfMaterials(ProjectDocument doc)
     {
@@ -72,7 +76,7 @@ public static class ProjectReports
                 var r = g.First();
                 return (IReadOnlyList<string>)
                 [
-                    (i + 1).ToString(CultureInfo.InvariantCulture), g.Count().ToString(CultureInfo.InvariantCulture), r.Description,
+                    (i + 1).ToString(CultureInfo.InvariantCulture), g.Sum(x => Quantity(doc, x)).ToString(CultureInfo.InvariantCulture), r.Description,
                     r.Manufacturer, r.Model, r.OrderNumber, string.Join(", ", g.Select(x => x.Reference).Order(NaturalComparer.Instance)),
                 ];
             }).ToList();
@@ -88,6 +92,7 @@ public static class ProjectReports
         var terminals = doc.Pages.SelectMany(p => p.Objects.OfType<DeviceObject>().Select(d => (Page: p, Device: d)))
             .Where(x => x.Device.SymbolId.StartsWith("iec.terminal", StringComparison.Ordinal))
             .OrderBy(x => x.Device.Reference, NaturalComparer.Instance)
+            .ThenBy(x => x.Device.TerminalNumber, NaturalComparer.Instance)
             .ThenBy(x => doc.Pages.IndexOf(x.Page)).ThenBy(x => x.Device.X);
         foreach (var (page, d) in terminals)
         {
@@ -95,13 +100,15 @@ public static class ProjectReports
             var pinA = new PinRef(d.Id, d.ConnectionPoints.ElementAtOrDefault(0)?.Id ?? "");
             rows.Add(
             [
-                d.Reference, string.Join("/", d.ConnectionPoints.Select(cp => d.PinLabel(cp.Id))),
+                TerminalStrips.Designation(d), string.Join("/", d.ConnectionPoints.Select(cp => d.PinLabel(cp.Id))),
                 targets.ElementAtOrDefault(0) ?? "", targets.ElementAtOrDefault(1) ?? "",
                 network.PotentialOf(pinA)?.Name ?? "", WireNumbers(page, network, d.Id),
-                network.LocationOf(page, d.X).ToString(), d.Description,
+                network.LocationOf(page, d.X).ToString(),
+                string.Join(" ", TerminalStrips.BridgedWith(page, d).Select(TerminalStrips.Designation).Order(NaturalComparer.Instance)),
+                d.Description,
             ]);
         }
-        return new("Klemens planı", ["Klemens", "Uçlar", "Üst / iç hedef", "Alt / dış hedef", "Potansiyel", "Kablo no", "Konum", "Açıklama"], rows);
+        return new("Klemens planı", ["Klemens", "Uçlar", "Üst / iç hedef", "Alt / dış hedef", "Potansiyel", "Kablo no", "Konum", "Köprü", "Açıklama"], rows);
     }
 
     /// <summary>Kablo listesi: her kablo bir satır (numara, kaynak, hedef, potansiyel, renk, kesit, tip).</summary>
