@@ -23,6 +23,8 @@
   <ItemGroup>
     <Resource Include="Assets\myg-electrical.ico" />
     <Resource Include="Assets\myg-electrical.png" />
+    <!-- .myge dosyalarının Gezgin simgesi (kayıt bu dosyayı gösterir) -->
+    <Content Include="Assets\myge-file.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\samples\Demo.myge" Link="Samples\Demo.myge" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\samples\PompaIstasyonu.myge" Link="Samples\PompaIstasyonu.myge" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\samples\KamaraFirin.myge" Link="Samples\KamaraFirin.myge" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

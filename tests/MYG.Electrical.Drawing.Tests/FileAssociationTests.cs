@@ -1,3 +1,4 @@
+using System.IO;
 using Microsoft.Win32;
 using MYG.Electrical.App.Services;
 
@@ -25,6 +26,25 @@ public sealed class FileAssociationTests : IDisposable
         const string moved = @"D:\Apps\MYG.Electrical.exe";
         Assert.True(FileAssociation.Register(moved, classesKey: _root));
         Assert.Equal($"\"{moved}\" \"%1\"", FileAssociation.OpenCommand(classesKey: _root));
+    }
+
+    [Fact]
+    public void Document_icon_file_next_to_program_is_preferred()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "myg-ico-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(dir, "Assets"));
+        try
+        {
+            var exe = Path.Combine(dir, "MYG.Electrical.exe");
+            Assert.Equal($"\"{exe}\",0", FileAssociation.IconFor(exe));
+            var ico = Path.Combine(dir, "Assets", "myge-file.ico");
+            File.WriteAllBytes(ico, [0, 0, 1, 0]);
+            Assert.Equal($"\"{ico}\"", FileAssociation.IconFor(exe));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
     }
 
     [Fact]

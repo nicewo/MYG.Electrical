@@ -27,7 +27,7 @@ public static partial class FileAssociation
         var changed = false;
         changed |= Set(classes, progId, string.Empty, typeName);
         changed |= Set(classes, progId, "FriendlyTypeName", typeName);
-        changed |= Set(classes, progId + @"\DefaultIcon", string.Empty, $"\"{exePath}\",0");
+        changed |= Set(classes, progId + @"\DefaultIcon", string.Empty, IconFor(exePath));
         changed |= Set(classes, progId + @"\shell\open", "FriendlyAppName", "MYG Electrical");
         changed |= Set(classes, progId + @"\shell\open\command", string.Empty, open);
         changed |= Set(classes, extension, string.Empty, progId);
@@ -78,6 +78,13 @@ public static partial class FileAssociation
             }
         }
         NotifyShell();
+    }
+
+    /// <summary>Belge simgesi: programın yanındaki Assets\myge-file.ico; yoksa programın kendi simgesi.</summary>
+    public static string IconFor(string exePath)
+    {
+        var ico = Path.Combine(Path.GetDirectoryName(exePath) ?? string.Empty, "Assets", "myge-file.ico");
+        return File.Exists(ico) ? $"\"{ico}\"" : $"\"{exePath}\",0";
     }
 
     /// <summary>Uzantı şu an bu programa mı bağlı (sınama ve tanı için).</summary>
