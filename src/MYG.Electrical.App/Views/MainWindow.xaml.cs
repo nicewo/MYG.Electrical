@@ -35,6 +35,7 @@ public partial class MainWindow : Window, ICanvasController
         Loaded += (_, _) =>
         {
             InitializeDocking();
+            InitializeToolbars();
             Canvas.Focus();
         };
     }
@@ -61,6 +62,7 @@ public partial class MainWindow : Window, ICanvasController
         else
         {
             SaveLayout();
+            SaveToolbars();
         }
         base.OnClosing(e);
     }

@@ -1,0 +1,60 @@
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Markup;
+
+namespace MYG.Electrical.Drawing.Tests;
+
+/// <summary>
+/// Ana penceredeki gruplu araç çubukları (MainWindow.xaml) uygulama temasıyla birlikte gerçekten yüklenip
+/// çizilebiliyor mu: koyu araç çubuğu şablonu, simge stilleri, açılır menüler. XAML hatası açılışta değil burada yakalanır.
+/// </summary>
+public class ToolbarXamlTests
+{
+    private static readonly string AppDir =
+        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "MYG.Electrical.App"));
+
+    [Fact]
+    public void Grouped_toolbars_load_with_theme_and_render() => Sta.Run(() =>
+    {
+        var xaml = File.ReadAllText(Path.Combine(AppDir, "Views", "MainWindow.xaml"));
+        var tray = Regex.Match(xaml, @"<ToolBarTray .*?</ToolBarTray>", RegexOptions.Singleline).Value;
+        Assert.NotEmpty(tray);
+        // Olay bağlantıları x:Class gerektirir; dönüştürücü uygulama derlemesinde: sınamada çıkarılır
+        tray = Regex.Replace(tray, @"\s(Click|ContextMenuOpening)=""[^""]*""", string.Empty);
+        tray = tray.Replace(", Converter={StaticResource EnumEquals}", string.Empty);
+        tray = tray.Replace("<ToolBarTray ", "<ToolBarTray xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" ");
+
+        var resources = new ResourceDictionary();
+        foreach (var file in new[] { "Colors.xaml", "Controls.xaml" })
+        {
+            var text = File.ReadAllText(Path.Combine(AppDir, "Themes", file))
+                .Replace("<ResourceDictionary Source=\"Colors.xaml\" />", string.Empty);
+            resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Parse(text));
+        }
+        var window = new Window { Resources = resources, Width = 1800, Height = 200, ShowInTaskbar = false, Left = -3000, Top = -3000 };
+        var parsed = (ToolBarTray)XamlReader.Parse(tray, new ParserContext { XamlTypeMapper = XamlTypeMapper.DefaultMapper }) ;
+        window.Content = parsed;
+        window.Show();
+        window.UpdateLayout();
+        try
+        {
+            Assert.Equal(["file", "edit", "draw", "wire", "device", "page", "project", "view"], parsed.ToolBars.Select(t => (string)t.Tag));
+            foreach (var bar in parsed.ToolBars)
+            {
+                Assert.True(bar.ApplyTemplate() || bar.Template is not null);
+                Assert.NotNull(bar.Template.FindName("PART_ToolBarPanel", bar));
+                Assert.True(bar.ActualWidth > 20, $"{bar.Header} çizilmedi");
+            }
+            // Potansiyel ve bilgi alanı açılır menüleri
+            var dropDowns = parsed.ToolBars.SelectMany(t => t.Items.OfType<Button>()).Where(b => b.ContextMenu is not null).ToList();
+            Assert.Equal(2, dropDowns.Count);
+            Assert.Contains(dropDowns, b => b.ContextMenu!.Items.Count >= 8);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+}

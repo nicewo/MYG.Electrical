@@ -241,110 +241,83 @@
             </MenuItem>
         </Menu>
 
-        <!-- ===== Araç çubuğu ===== -->
-        <Border DockPanel.Dock="Top" Background="{StaticResource PanelHeaderBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1">
-            <StackPanel Orientation="Horizontal" Margin="6,3">
-                <ToggleButton Style="{StaticResource ToolToggle}" ToolTip="Seç (S)"
-                              IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Select}">
-                    <Path Style="{StaticResource ToolIcon}" Fill="{Binding Stroke, RelativeSource={RelativeSource Self}}" Data="M0,0 L0,12 L3.5,9 L6,14 L8,13 L5.5,8 L10,8 Z" />
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ToolToggle}" ToolTip="Çizgi (L)"
-                              IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Line}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M1,13 L13,1" />
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ToolToggle}" ToolTip="Dikdörtgen"
-                              IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Rectangle}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M1,3 H13 V11 H1 Z" />
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ToolToggle}" ToolTip="Metin (T)"
-                              IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Text}">
-                    <TextBlock Text="A" FontWeight="Bold" FontSize="15" Width="16" TextAlignment="Center" />
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ToolToggle}" ToolTip="Sembol ekle (kütüphaneden seçili sembol)"
-                              IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Symbol}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M7,0 V4 M3,4 H11 V10 H3 Z M7,10 V14" />
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ToolToggle}" ToolTip="Dirsek — 90° dönüş noktası (D) · R: yön"
-                              IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Angle}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M7,14 V7 H14" />
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ToolToggle}" ToolTip="T bağlantı — 3 yollu düğüm (J) · R: yön"
-                              IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Tee}">
-                    <Path Style="{StaticResource ToolIcon}" Fill="{Binding Stroke, RelativeSource={RelativeSource Self}}"
-                          Data="M0,5 H14 M7,5 V14 M5.5,5 A1.5,1.5 0 1 1 8.5,5 A1.5,1.5 0 1 1 5.5,5 Z" />
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ToolToggle}" ToolTip="Çapraz düğüm — 4 yollu, kesişen hatları birleştirir"
-                              IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Cross}">
-                    <Path Style="{StaticResource ToolIcon}" Fill="{Binding Stroke, RelativeSource={RelativeSource Self}}"
-                          Data="M0,7 H14 M7,0 V14 M5.5,7 A1.5,1.5 0 1 1 8.5,7 A1.5,1.5 0 1 1 5.5,7 Z" />
-                </ToggleButton>
+        <!-- ===== Araç çubukları: gruplar sürüklenerek taşınır / sıralanır, sağ tık: göster-gizle, kilitle ===== -->
+        <ToolBarTray x:Name="Toolbars" DockPanel.Dock="Top" Style="{StaticResource DarkToolBarTray}" ContextMenuOpening="OnToolbarsContextMenu">
+            <ToolBarTray.ContextMenu><ContextMenu /></ToolBarTray.ContextMenu>
+            <ToolBar Style="{StaticResource DarkToolBar}" Tag="file" Header="Dosya" Band="0" BandIndex="0">
+                <Button Style="{StaticResource TbButton}" ToolTip="Yeni proje (Ctrl+N) — varsayılan kapak şablonuyla" Command="{Binding NewCommand}"><Path Style="{StaticResource TbIcon}" Data="M3,1 H9 L13,5 V15 H3 Z M9,1 V5 H13" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Aç (Ctrl+O)" Command="{Binding OpenCommand}"><Path Style="{StaticResource TbIcon}" Data="M1,4 H6 L7.5,5.5 H14 V13 H1 Z M1,7 H14" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Kaydet (Ctrl+S)" Command="{Binding SaveCommand}"><Path Style="{StaticResource TbIcon}" Data="M2,2 H12 L14,4 V14 H2 Z M5,2 V6 H11 V2 M5,14 V9 H11 V14" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Tüm projeyi PDF&#x27;e aktar (Ctrl+P)" Command="{Binding ExportPdfCommand}"><TextBlock Style="{StaticResource TbText}" Text="PDF" /></Button>
+            </ToolBar>
+            <ToolBar Style="{StaticResource DarkToolBar}" Tag="edit" Header="Düzen" Band="0" BandIndex="1">
+                <Button Style="{StaticResource TbButton}" ToolTip="Geri al (Ctrl+Z)" Command="{Binding UndoCommand}"><Path Style="{StaticResource TbIcon}" Data="M4,2 L1,5 L4,8 M1,5 H9 A4,4 0 0 1 9,13 H5" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="İleri al (Ctrl+Y)" Command="{Binding RedoCommand}"><Path Style="{StaticResource TbIcon}" Data="M10,2 L13,5 L10,8 M13,5 H5 A4,4 0 0 0 5,13 H9" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Kes (Ctrl+X)" Command="{Binding CutCommand}"><Path Style="{StaticResource TbIcon}" Data="M4,12 m-2.2,0 a2.2,2.2 0 1 0 4.4,0 a2.2,2.2 0 1 0 -4.4,0 M12,12 m-2.2,0 a2.2,2.2 0 1 0 4.4,0 a2.2,2.2 0 1 0 -4.4,0 M5.3,10.3 L12,1 M10.7,10.3 L4,1" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Kopyala (Ctrl+C)" Command="{Binding CopyCommand}"><Path Style="{StaticResource TbIcon}" Data="M5,5 H14 V14 H5 Z M2,11 V2 H11" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Yapıştır (Ctrl+V)" Command="{Binding PasteCommand}"><Path Style="{StaticResource TbIcon}" Data="M3,3 H13 V15 H3 Z M6,1 H10 V4 H6 Z" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Sil (Del)" Command="{Binding DeleteCommand}"><Path Style="{StaticResource TbIcon}" Data="M2,2 L12,12 M12,2 L2,12" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Döndür 90° (R) — seçimi ya da yerleştirme önizlemesini" Command="{Binding RotateCommand}"><Path Style="{StaticResource TbIcon}" Data="M12,7 A5,5 0 1 1 7,2 M7,2 L10,0 M7,2 L9,5" /></Button>
+            </ToolBar>
+            <ToolBar Style="{StaticResource DarkToolBar}" Tag="draw" Header="Çizim" Band="0" BandIndex="2">
+                <ToggleButton Style="{StaticResource TbToggle}" ToolTip="Seç (S)" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Select}"><Path Style="{StaticResource TbIcon}" Fill="{Binding Stroke, RelativeSource={RelativeSource Self}}" Data="M0,0 L0,12 L3.5,9 L6,14 L8,13 L5.5,8 L10,8 Z" /></ToggleButton>
+                <ToggleButton Style="{StaticResource TbToggle}" ToolTip="Çizgi (L)" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Line}"><Path Style="{StaticResource TbIcon}" Data="M1,13 L13,1" /></ToggleButton>
+                <ToggleButton Style="{StaticResource TbToggle}" ToolTip="Dikdörtgen" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Rectangle}"><Path Style="{StaticResource TbIcon}" Data="M1,3 H13 V11 H1 Z" /></ToggleButton>
+                <ToggleButton Style="{StaticResource TbToggle}" ToolTip="Metin (T)" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Text}"><TextBlock Style="{StaticResource TbText}" Text="A" /></ToggleButton>
+                <Button Style="{StaticResource TbButton}" ToolTip="Resim ekle (saydamlık ayarlı)" Command="{Binding InsertImageCommand}"><Path Style="{StaticResource TbIcon}" Data="M1,2 H13 V12 H1 Z M1,10 L5,6 L8,9 L10,7 L13,10 M9.5,4.5 A1,1 0 1 1 9.5,4.6" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Bilgi alanı — değeri proje bilgisinden (firma, müşteri, tarih, logo...)" Click="OnToolbarDropDown"><StackPanel Orientation="Horizontal"><Path Style="{StaticResource TbIcon}" Data="M1,3 H15 V13 H1 Z M3.5,6.5 H8 M3.5,9.5 H12" /><Path Style="{StaticResource TbArrow}" /></StackPanel><Button.ContextMenu><ContextMenu ItemsSource="{Binding PlaceableFields}">
+                    <ContextMenu.ItemContainerStyle>
+                        <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                            <Setter Property="Header" Value="{Binding Header}" />
+                            <Setter Property="Command" Value="{Binding Command}" />
+                            <Setter Property="CommandParameter" Value="{Binding Parameter}" />
+                        </Style>
+                    </ContextMenu.ItemContainerStyle>
+                </ContextMenu></Button.ContextMenu></Button>
+            </ToolBar>
+            <ToolBar Style="{StaticResource DarkToolBar}" Tag="wire" Header="Bağlantı" Band="0" BandIndex="3">
+                <ToggleButton Style="{StaticResource TbToggle}" ToolTip="Sembol ekle (kütüphanede seçili sembol)" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Symbol}"><Path Style="{StaticResource TbIcon}" Data="M7,0 V4 M3,4 H11 V10 H3 Z M7,10 V14" /></ToggleButton>
+                <ToggleButton Style="{StaticResource TbToggle}" ToolTip="Dirsek — 90° köşe (D) · R: yön" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Angle}"><Path Style="{StaticResource TbIcon}" Data="M7,14 V7 H14" /></ToggleButton>
+                <ToggleButton Style="{StaticResource TbToggle}" ToolTip="T bağlantı — 3 yollu düğüm (J) · R: yön" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Tee}"><Path Style="{StaticResource TbIcon}" Fill="{Binding Stroke, RelativeSource={RelativeSource Self}}" Data="M0,5 H14 M7,5 V14 M5.5,5 A1.5,1.5 0 1 1 8.5,5 A1.5,1.5 0 1 1 5.5,5 Z" /></ToggleButton>
+                <ToggleButton Style="{StaticResource TbToggle}" ToolTip="Çapraz düğüm — 4 yollu, kesişen hatları birleştirir" IsChecked="{Binding ActiveTool, Converter={StaticResource EnumEquals}, ConverterParameter=Cross}"><Path Style="{StaticResource TbIcon}" Fill="{Binding Stroke, RelativeSource={RelativeSource Self}}" Data="M0,7 H14 M7,0 V14 M5.5,7 A1.5,1.5 0 1 1 8.5,7 A1.5,1.5 0 1 1 5.5,7 Z" /></ToggleButton>
+                <Button Style="{StaticResource TbButton}" ToolTip="Potansiyel — L1, L2, L3, N, PE, +24V, 0V ya da kendi adınız" Click="OnToolbarDropDown"><StackPanel Orientation="Horizontal"><Path Style="{StaticResource TbIcon}" Data="M7,14 V5 M3,5 H11 M5,2.5 H9 M7,0.5 V4.5" /><Path Style="{StaticResource TbArrow}" /></StackPanel><Button.ContextMenu><ContextMenu><MenuItem Header="L1" Command="{Binding PlacePotentialCommand}" CommandParameter="L1" /><MenuItem Header="L2" Command="{Binding PlacePotentialCommand}" CommandParameter="L2" /><MenuItem Header="L3" Command="{Binding PlacePotentialCommand}" CommandParameter="L3" /><MenuItem Header="N" Command="{Binding PlacePotentialCommand}" CommandParameter="N" /><MenuItem Header="PE" Command="{Binding PlacePotentialCommand}" CommandParameter="PE" /><Separator /><MenuItem Header="+24V" Command="{Binding PlacePotentialCommand}" CommandParameter="+24V" /><MenuItem Header="0V" Command="{Binding PlacePotentialCommand}" CommandParameter="0V" /><Separator /><MenuItem Header="Diğer (adı sonra girin)" Command="{Binding PlacePotentialCommand}" /></ContextMenu></Button.ContextMenu></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Sayfa bağlantısı (kesme noktası) — aynı adlılar sayfalar arasında birleşir" Command="{Binding PlacePageLinkCommand}"><Path Style="{StaticResource TbIcon}" Data="M0,7 H5 M5,4 H10 L13,7 L10,10 H5 Z" /></Button>
+            </ToolBar>
+            <ToolBar Style="{StaticResource DarkToolBar}" Tag="device" Header="Cihaz / PLC" Band="0" BandIndex="4">
+                <Button Style="{StaticResource TbButton}" ToolTip="Cihaz / PLC kutusu (kesikli dikdörtgen)" Command="{Binding DrawDeviceBoxCommand}"><Rectangle Width="15" Height="11" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" StrokeDashArray="3 2" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Giriş pini — X0.0, I0.0 ... sağa doğru kendiliğinden devam eder" Command="{Binding PlaceDevicePinCommand}" CommandParameter="input"><Path Style="{StaticResource TbIcon}" Data="M7,1 V12 M4,12 H10 M5.5,2.5 A1.5,1.5 0 1 1 8.5,2.5 A1.5,1.5 0 1 1 5.5,2.5" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Çıkış pini — Y0.0, Q0.0 ..." Command="{Binding PlaceDevicePinCommand}" CommandParameter="output"><Path Style="{StaticResource TbIcon}" Data="M7,2 V13 M4,2 H10 M5.5,11.5 A1.5,1.5 0 1 1 8.5,11.5 A1.5,1.5 0 1 1 5.5,11.5" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Güç + pini (L+, 24V)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="plus"><Path Style="{StaticResource TbIcon}" Data="M5,1 V12 M2,12 H8 M10,3 H15 M12.5,0.5 V5.5" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Güç − pini (M, 0V)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="minus"><Path Style="{StaticResource TbIcon}" Data="M5,1 V12 M2,12 H8 M10,3 H15" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="PE pini" Command="{Binding PlaceDevicePinCommand}" CommandParameter="pe"><Path Style="{StaticResource TbIcon}" Data="M7,1 V8 M2,8 H12 M4,10.5 H10 M6,13 H8" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Haberleşme pini (A, B, RS485...)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="comm"><Path Style="{StaticResource TbIcon}" Data="M5,1 V12 M2,12 H8 M9,5 Q10.5,2 12,5 T15,5" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Diğer pin" Command="{Binding PlaceDevicePinCommand}"><Path Style="{StaticResource TbIcon}" Data="M7,1 V12 M4,12 H10" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Seçimden cihaz oluştur — kutu ve pinleri seçin, ad verin (ör. Delta AS228T); kütüphaneye eklenir" Command="{Binding CreateDeviceCommand}"><TextBlock Style="{StaticResource TbText}" Text="+C" /></Button>
+            </ToolBar>
+            <ToolBar Style="{StaticResource DarkToolBar}" Tag="page" Header="Sayfa" Band="0" BandIndex="5">
+                <Button Style="{StaticResource TbButton}" ToolTip="Yeni şema sayfası" Command="{Binding AddSchematicPageCommand}"><Path Style="{StaticResource TbIcon}" Data="M3,1 H9 L13,5 V15 H3 Z M9,1 V5 H13 M8,8 V13 M5.5,10.5 H10.5" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Yeni kapak sayfası (varsayılan kapak şablonuyla)" Command="{Binding AddCoverPageCommand}"><Path Style="{StaticResource TbIcon}" Data="M3,1 H13 V15 H3 Z M5.5,5 H10.5 M5.5,8 H10.5 M5.5,11 H8.5" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Kapak şablonları — kaydet, uygula, varsayılan seç" Command="{Binding CoverTemplatesCommand}"><Path Style="{StaticResource TbIcon}" Data="M3,1 H13 V15 H3 Z M8,4 L9.2,6.6 L12,6.9 L9.9,8.8 L10.5,11.5 L8,10.1 L5.5,11.5 L6.1,8.8 L4,6.9 L6.8,6.6 Z" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Önceki sayfa (PgUp)" Command="{Binding PreviousPageCommand}"><Path Style="{StaticResource TbIcon}" Data="M10,2 L4,8 L10,14" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Sonraki sayfa (PgDn)" Command="{Binding NextPageCommand}"><Path Style="{StaticResource TbIcon}" Data="M6,2 L12,8 L6,14" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Aktif sayfayı sil" Command="{Binding DeletePageCommand}"><Path Style="{StaticResource TbIcon}" Data="M3,1 H9 L13,5 V15 H3 Z M5.5,8 L10.5,13 M10.5,8 L5.5,13" /></Button>
+            </ToolBar>
+            <ToolBar Style="{StaticResource DarkToolBar}" Tag="project" Header="Proje" Band="0" BandIndex="6">
+                <Button Style="{StaticResource TbButton}" ToolTip="Tasarım kuralları denetimi — DRC (F7)" Command="{Binding RunDrcCommand}"><Path Style="{StaticResource TbIcon}" Data="M8,1 L14,3.5 V8 C14,11.5 11,14 8,15 C5,14 2,11.5 2,8 V3.5 Z M5,8 L7.3,10.3 L11,6" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Kabloları numaralandır (eksikler)" Command="{Binding NumberWiresCommand}" CommandParameter="missing"><TextBlock Style="{StaticResource TbText}" Text="#" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Cihazları yeniden numaralandır (IEC 81346)" Command="{Binding RenumberDevicesCommand}"><TextBlock Style="{StaticResource TbText}" Text="K1" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Tüm raporlar — Excel (cihaz, BOM, klemens, kablo, PLC G/Ç)" Command="{Binding ExportReportsCommand}"><Path Style="{StaticResource TbIcon}" Data="M1,2 H15 V14 H1 Z M1,6 H15 M1,10 H15 M6,2 V14" /></Button>
+            </ToolBar>
+            <ToolBar Style="{StaticResource DarkToolBar}" Tag="view" Header="Görünüm" Band="0" BandIndex="7">
+                <Button Style="{StaticResource TbButton}" ToolTip="Yakınlaştır (Ctrl++)" Command="{Binding ZoomInCommand}"><Path Style="{StaticResource TbIcon}" Data="M6,1 A5,5 0 1 1 6,11 A5,5 0 1 1 6,1 Z M9.5,9.5 L14,14 M3.5,6 H8.5 M6,3.5 V8.5" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Uzaklaştır (Ctrl+-)" Command="{Binding ZoomOutCommand}"><Path Style="{StaticResource TbIcon}" Data="M6,1 A5,5 0 1 1 6,11 A5,5 0 1 1 6,1 Z M9.5,9.5 L14,14 M3.5,6 H8.5" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Sayfaya sığdır (F)" Command="{Binding ZoomFitCommand}"><Path Style="{StaticResource TbIcon}" Data="M1,5 V1 H5 M9,1 H13 V5 M13,9 V13 H9 M5,13 H1 V9" /></Button>
+                <ToggleButton Style="{StaticResource TbToggle}" ToolTip="Izgarayı göster/gizle" IsChecked="{Binding GridVisible}"><Path Style="{StaticResource TbIcon}" StrokeThickness="1" Data="M1,1 H13 V13 H1 Z M5,1 V13 M9,1 V13 M1,5 H13 M1,9 H13" /></ToggleButton>
+                <ToggleButton Style="{StaticResource TbToggle}" ToolTip="Izgaraya yakala" IsChecked="{Binding SnapEnabled}"><Path Style="{StaticResource TbIcon}" Data="M3,1 V8 A4,4 0 0 0 11,8 V1 M3,4 H6 M8,4 H11" /></ToggleButton>
+                <ToggleButton Style="{StaticResource TbToggle}" ToolTip="Bağlantı noktası işaretleri" IsChecked="{Binding ShowConnectionPoints}"><Path Style="{StaticResource TbIcon}" Data="M1,7 H5 M9,7 H13 M5,7 A2,2 0 1 1 9,7 A2,2 0 1 1 5,7" /></ToggleButton>
+            </ToolBar>
+        </ToolBarTray>
 
-                <Button Style="{StaticResource ToolButton}" ToolTip="Potansiyel +24V (diğerleri: Ekle → Potansiyel)" Command="{Binding PlacePotentialCommand}" CommandParameter="+24V">
-                    <Path Style="{StaticResource ToolIcon}" Data="M7,14 V5 M3,5 H11 M5,2.5 H9 M7,0.5 V4.5" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" ToolTip="Sayfa bağlantısı — aynı adlı bağlantılar sayfalar arasında birleşir" Command="{Binding PlacePageLinkCommand}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M0,7 H5 M5,4 H10 L13,7 L10,10 H5 Z" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" ToolTip="Cihaz / PLC kutusu (kesikli dikdörtgen)" Command="{Binding DrawDeviceBoxCommand}">
-                    <Rectangle Width="15" Height="11" Stroke="{StaticResource TextBrush}" StrokeThickness="1.3" StrokeDashArray="3 2" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" ToolTip="Giriş pini — X0.0, X0.1 ... kendiliğinden devam eder (Çıkış/Güç pinleri: Ekle → Cihaz / PLC tasarımı)" Command="{Binding PlaceDevicePinCommand}" CommandParameter="input">
-                    <Path Style="{StaticResource ToolIcon}" Data="M7,1 V12 M4,12 H10 M5.5,2.5 A1.5,1.5 0 1 1 8.5,2.5 A1.5,1.5 0 1 1 5.5,2.5" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" ToolTip="Çıkış pini — Y0.0, Y0.1 ..." Command="{Binding PlaceDevicePinCommand}" CommandParameter="output">
-                    <Path Style="{StaticResource ToolIcon}" Data="M7,2 V13 M4,2 H10 M5.5,11.5 A1.5,1.5 0 1 1 8.5,11.5 A1.5,1.5 0 1 1 5.5,11.5" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" ToolTip="Seçimden cihaz oluştur — kutu ve pinleri seçin, ad verin (ör. Delta AS228T); sol listeye eklenir" Command="{Binding CreateDeviceCommand}">
-                    <TextBlock Text="+C" FontWeight="Bold" FontSize="12" Width="18" TextAlignment="Center" />
-                </Button>
-
-                <Button Style="{StaticResource ToolButton}" ToolTip="Kabloları numaralandır (eksikler)" Command="{Binding NumberWiresCommand}" CommandParameter="missing">
-                    <TextBlock Text="#" FontWeight="Bold" FontSize="14" Width="16" TextAlignment="Center" />
-                </Button>
-
-                <Button Style="{StaticResource ToolButton}" ToolTip="Resim ekle (saydamlık ayarlı)" Command="{Binding InsertImageCommand}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M1,2 H13 V12 H1 Z M1,10 L5,6 L8,9 L10,7 L13,10 M9.5,4.5 A1,1 0 1 1 9.5,4.6" />
-                </Button>
-
-                <Rectangle Width="1" Margin="6,4" Fill="{StaticResource BorderBrush}" />
-
-                <Button Style="{StaticResource ToolButton}" ToolTip="Sil (Del)" Command="{Binding DeleteCommand}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M2,2 L12,12 M12,2 L2,12" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" ToolTip="Döndür 90° (R)" Command="{Binding RotateCommand}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M12,7 A5,5 0 1 1 7,2 M7,2 L10,0 M7,2 L9,5" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" ToolTip="Geri al (Ctrl+Z)" Command="{Binding UndoCommand}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M4,2 L1,5 L4,8 M1,5 H9 A4,4 0 0 1 9,13 H5" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" ToolTip="İleri al (Ctrl+Y)" Command="{Binding RedoCommand}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M10,2 L13,5 L10,8 M13,5 H5 A4,4 0 0 0 5,13 H9" />
-                </Button>
-
-                <Rectangle Width="1" Margin="6,4" Fill="{StaticResource BorderBrush}" />
-
-                <Button Style="{StaticResource ToolButton}" ToolTip="Yakınlaştır" Command="{Binding ZoomInCommand}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M6,1 A5,5 0 1 1 6,11 A5,5 0 1 1 6,1 Z M9.5,9.5 L14,14 M3.5,6 H8.5 M6,3.5 V8.5" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" ToolTip="Uzaklaştır" Command="{Binding ZoomOutCommand}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M6,1 A5,5 0 1 1 6,11 A5,5 0 1 1 6,1 Z M9.5,9.5 L14,14 M3.5,6 H8.5" />
-                </Button>
-                <Button Style="{StaticResource ToolButton}" ToolTip="Sayfaya sığdır (F)" Command="{Binding ZoomFitCommand}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M1,5 V1 H5 M9,1 H13 V5 M13,9 V13 H9 M5,13 H1 V9" />
-                </Button>
-
-                <Rectangle Width="1" Margin="6,4" Fill="{StaticResource BorderBrush}" />
-
-                <ToggleButton Style="{StaticResource ToolToggle}" ToolTip="Izgarayı göster/gizle" IsChecked="{Binding GridVisible}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M1,1 H13 V13 H1 Z M5,1 V13 M9,1 V13 M1,5 H13 M1,9 H13" StrokeThickness="1" />
-                </ToggleButton>
-                <ToggleButton Style="{StaticResource ToolToggle}" ToolTip="Izgaraya yakalamayı aç/kapat" IsChecked="{Binding SnapEnabled}">
-                    <Path Style="{StaticResource ToolIcon}" Data="M3,1 V8 A4,4 0 0 0 11,8 V1 M3,4 H6 M8,4 H11" />
-                </ToggleButton>
-
-                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource StatusText}" Margin="16,0,0,0" />
-            </StackPanel>
-        </Border>
 
         <!-- ===== Alt durum çubuğu ===== -->
         <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelHeaderBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Height="26">
@@ -352,6 +325,8 @@
                 <TextBlock DockPanel.Dock="Right" Text="{Binding VersionText}" Style="{StaticResource StatusText}" />
                 <TextBlock DockPanel.Dock="Right" Text="{Binding ActivePageText}" Style="{StaticResource StatusText}" />
                 <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource StatusText}" Foreground="{StaticResource TextBrush}" MinWidth="260" MaxWidth="560" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusMessage}" />
+                    <TextBlock Text="│" Style="{StaticResource StatusText}" />
                     <TextBlock Text="{Binding CursorText}" Style="{StaticResource StatusText}" MinWidth="170" />
                     <TextBlock Text="│" Style="{StaticResource StatusText}" />
                     <TextBlock Text="{Binding ZoomText}" Style="{StaticResource StatusText}" MinWidth="60" />

@@ -96,4 +96,93 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="VerticalAlignment" Value="Stretch" />
     </Style>
+
+    <!-- ===== Araç çubukları (gruplu, sürüklenebilir): küçük simgeler ===== -->
+    <Style x:Key="TbIcon" TargetType="Path" BasedOn="{StaticResource ToolIcon}">
+        <Setter Property="Width" Value="15" />
+        <Setter Property="Height" Value="15" />
+        <Setter Property="StrokeThickness" Value="1.35" />
+    </Style>
+    <Style x:Key="TbButton" TargetType="Button" BasedOn="{StaticResource ToolButton}">
+        <Setter Property="Padding" Value="4,3" />
+        <Setter Property="MinWidth" Value="24" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <Style x:Key="TbToggle" TargetType="ToggleButton" BasedOn="{StaticResource ToolToggle}">
+        <Setter Property="Padding" Value="4,3" />
+        <Setter Property="MinWidth" Value="24" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Cursor" Value="Arrow" />
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+    </Style>
+    <Style x:Key="TbText" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="MinWidth" Value="15" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Açılır listeli düğmenin küçük oku -->
+    <Style x:Key="TbArrow" TargetType="Path">
+        <Setter Property="Data" Value="M0,0 L3,3 L6,0 Z" />
+        <Setter Property="Fill" Value="{StaticResource MutedTextBrush}" />
+        <Setter Property="Margin" Value="2,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="DarkToolBarTray" TargetType="ToolBarTray">
+        <Setter Property="Background" Value="{StaticResource PanelHeaderBrush}" />
+    </Style>
+
+    <!-- Koyu tema araç çubuğu: tutamak (sürükle), simgeler, sığmayanlar için » taşma menüsü -->
+    <Style x:Key="DarkToolBar" TargetType="ToolBar">
+        <Setter Property="Background" Value="{StaticResource PanelHeaderBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        <Setter Property="Margin" Value="2,2,0,2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolBar">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="3" Padding="1">
+                        <DockPanel>
+                            <Thumb x:Name="ToolBarThumb" DockPanel.Dock="Left" Width="9" Cursor="SizeAll" Margin="0,1,2,1"
+                                   ToolTip="{TemplateBinding Header}">
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="Thumb">
+                                        <Border Background="Transparent">
+                                            <Path HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{StaticResource MutedTextBrush}"
+                                                  Data="M0,0 h2 v2 h-2 Z M0,4 h2 v2 h-2 Z M0,8 h2 v2 h-2 Z M0,12 h2 v2 h-2 Z M3,2 h2 v2 h-2 Z M3,6 h2 v2 h-2 Z M3,10 h2 v2 h-2 Z" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                            <Grid DockPanel.Dock="Right">
+                                <ToggleButton x:Name="OverflowButton" Style="{StaticResource TbToggle}" MinWidth="14" Padding="2,3" ClickMode="Press"
+                                              ToolTip="Sığmayan düğmeler"
+                                              IsChecked="{Binding IsOverflowOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <TextBlock Text="»" FontWeight="Bold" />
+                                </ToggleButton>
+                                <Popup x:Name="OverflowPopup" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" Focusable="False"
+                                       PopupAnimation="Fade" IsOpen="{Binding IsOverflowOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="2">
+                                        <ToolBarOverflowPanel x:Name="PART_ToolBarOverflowPanel" WrapWidth="220" Focusable="True"
+                                                              KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                            <ToolBarPanel x:Name="PART_ToolBarPanel" IsItemsHost="True" Margin="0,0,1,0" />
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasOverflowItems" Value="False">
+                            <Setter TargetName="OverflowButton" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="ToolBarTray.IsLocked" Value="True">
+                            <Setter TargetName="ToolBarThumb" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

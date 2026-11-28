@@ -11,6 +11,10 @@ public sealed class AppSettings
     /// <summary>Arayüz dili ("tr" varsayılan; "en" = İngilizce).</summary>
     public string Language { get; set; } = "tr";
 
+    /// <summary>Araç çubuğu gruplarının yeri ve görünürlüğü (boş = varsayılan düzen).</summary>
+    public List<ToolbarLayout> Toolbars { get; set; } = [];
+    public bool ToolbarsLocked { get; set; }
+
     /// <summary>Yeni projelerin kapak şablonu (boş = yerleşik Standart).</summary>
     public string DefaultCoverTemplate { get; set; } = string.Empty;
 
@@ -52,6 +56,7 @@ public sealed class AppSettingsService
                 s.Recent ??= [];
                 s.Colors ??= [];
                 s.DefaultCoverTemplate ??= string.Empty;
+                s.Toolbars ??= [];
                 return s;
             }
         }
@@ -116,4 +121,13 @@ public sealed class AppSettingsService
         Settings.Colors = ColorSchemeProperties.All.ToDictionary(p => p.Name, p => ColorScheme.ToHex(p.Get(scheme)));
         Save();
     }
+}
+
+/// <summary>Bir araç çubuğu grubunun yeri: satır (band), satırdaki sırası, görünürlüğü.</summary>
+public sealed class ToolbarLayout
+{
+    public string Id { get; set; } = string.Empty;
+    public int Band { get; set; }
+    public int BandIndex { get; set; }
+    public bool Visible { get; set; } = true;
 }

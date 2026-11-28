@@ -18,7 +18,7 @@ Bu kılavuz programın **şu anki sürümünde çalışan** özelliklerini anlat
 | Bölüm | İçerik |
 |---|---|
 | Üst menü | Dosya, Düzen, Görünüm, Ekle, Çizim, Sayfa, Araçlar, Yardım |
-| Araç çubuğu | Seç, çizgi, dikdörtgen, metin, sembol, dirsek, T, çapraz, resim, sil, döndür, geri/ileri al, yakınlaştırma, grid, snap |
+| Araç çubukları | Gruplu küçük simgeler: **Dosya**, **Düzen**, **Çizim** (seç, çizgi, dikdörtgen, metin, resim, bilgi alanı ▾), **Bağlantı** (sembol, dirsek, T, çapraz, potansiyel ▾, sayfa bağlantısı), **Cihaz / PLC** (kutu, giriş/çıkış/güç/PE/haberleşme pinleri, cihaz oluştur), **Sayfa**, **Proje** (DRC, numaralandırma, raporlar), **Görünüm**. Menüdeki her iş buradan da yapılır. Grubu sol kenarındaki noktalı tutamaktan sürükleyerek sırasını ya da satırını değiştirin; sağ tık: grup göster/gizle, kilitle, varsayılan düzen. Düzen kapanışta kaydedilir. |
 | Sol panel | Proje ağacı, sayfalar, IEC sembol kütüphanesi (aranabilir) |
 | Orta | Çizim alanı: beyaz sayfa, grid, antet |
 | Sağ panel | Seçili nesnenin özellikleri; seçim yoksa sayfa ve proje (kapak/antet) bilgileri |
