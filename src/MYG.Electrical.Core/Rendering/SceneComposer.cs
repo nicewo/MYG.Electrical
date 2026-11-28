@@ -11,11 +11,6 @@ namespace MYG.Electrical.Core.Rendering;
 /// </summary>
 public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources.ProjectResource?>? resources = null)
 {
-    private const double PinLabelOffset = 1.0;
-    private const double PinLabelAlong = 2.2;
-    /// <summary>Tanım etiketi ile sembol arası boşluk; pin numaralarına yer bırakır.</summary>
-    private const double ReferenceGap = 5.0;
-
     /// <summary>Proje ağı: kablo/potansiyel renkleri ve sayfa bağlantısı çapraz referansları için. Yoksa varsayılan renk.</summary>
     public Network.ProjectNetwork? Network { get; set; }
 
@@ -23,6 +18,14 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
 
     /// <summary>Bilgi alanlarının değerleri için proje. Yoksa alan anahtarı yazılır.</summary>
     public Pages.ProjectDocument? Document { get; set; }
+
+    /// <summary>Projenin yazı ayarları (yoksa varsayılan).</summary>
+    public Pages.TextSettings Text => Document?.Settings?.Text ?? DefaultText;
+
+    private static readonly Pages.TextSettings DefaultText = new();
+
+    /// <summary>Tanımlayıcı metinlerin yerleşimi (çizim ve fareyle tutma aynı hesabı kullanır).</summary>
+    public AnnotationLayout Layout => new(catalog, Network, Text);
 
     /// <summary>Bilgi alanı: proje bilgisinden değer; logo alanında resim. Gizli alan yalnızca editörde, soluk.</summary>
     private void ComposeField(FieldObject f, ISceneSink sink, SceneComposerOptions options)
@@ -151,21 +154,15 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
     /// <summary>Kabloları potansiyel rengine göre çizer; kabloya numara girilmişse yanına yazar.</summary>
     public void ComposeWires(Pages.Page? page, IEnumerable<WireConnection> wires, ISceneSink sink)
     {
+        var layout = Layout;
         foreach (var w in wires)
         {
             var color = Colors.ForPotential(Network?.PotentialOf(w)?.Kind);
             sink.DrawLine(w.Start, w.End, new StrokeStyle(color, DrawingStyles.WireLine));
             if (page?.FindWireData(w.From, w.To) is { Number.Length: > 0 } data)
             {
-                var mid = new Point2D((w.Start.X + w.End.X) / 2, (w.Start.Y + w.End.Y) / 2);
-                if (w.IsHorizontal)
-                {
-                    sink.DrawText(data.Number, mid + new Point2D(0, -1.6), ConnectorGeometry.WireNumberHeight, Colors.Text, TextAlign.Center);
-                }
-                else
-                {
-                    sink.DrawText(data.Number, mid + new Point2D(0.8, 0), ConnectorGeometry.WireNumberHeight, Colors.Text);
-                }
+                var t = layout.WireNumber(w, data);
+                sink.DrawText(t.Text, t.Position, t.Height, Colors.Text, t.Align);
             }
         }
     }
@@ -183,8 +180,9 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
         sink.DrawLine(p.LocalToGlobal(new(-ConnectorGeometry.PotentialBarHalf, -ConnectorGeometry.PotentialHeight)),
             p.LocalToGlobal(new(ConnectorGeometry.PotentialBarHalf, -ConnectorGeometry.PotentialHeight)), stroke);
         // Ad her zaman yatay ve işaretin dış tarafında okunur
-        var outward = p.LocalToGlobal(new(0, -ConnectorGeometry.PotentialHeight - ConnectorGeometry.NameHeight * 0.8));
-        sink.DrawText(p.Name, outward, ConnectorGeometry.NameHeight, color, TextAlign.Center, bold: true);
+        var h = Text.PotentialNameHeight;
+        var outward = p.LocalToGlobal(new(0, -ConnectorGeometry.PotentialHeight - h * 0.8));
+        sink.DrawText(p.Name, outward, h, color, TextAlign.Center, bold: true);
         if (options.ShowConnectionPoints)
         {
             var m = DrawingStyles.PinMarkerSize;
@@ -206,7 +204,8 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
         };
         sink.DrawLine(p.Anchor, p.InnerEnd, new StrokeStyle(Colors.Symbol, DrawingStyles.SymbolLine));
         sink.DrawEllipse(p.Anchor, 0.7, 0.7, new StrokeStyle(color, DrawingStyles.ThinLine), DrawingStyles.White);
-        sink.DrawText(string.IsNullOrEmpty(p.Name) ? "?" : p.Name, PinLabelPosition(p.Pin), DrawingStyles.PinTextHeight, color, TextAlign.Left, bold: true);
+        var label = AnnotationLayout.PinLabel(string.IsNullOrEmpty(p.Name) ? "?" : p.Name, p.Pin, Text.PinHeight, flipped: false, bold: true);
+        sink.DrawText(label.Text, label.Position, label.Height, color, label.Align, label.Bold);
         _ = options;
     }
 
@@ -233,7 +232,7 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
         {
             textPos += new Point2D(1.5, 0);
         }
-        sink.DrawText(text, textPos, ConnectorGeometry.CrossReferenceHeight, Colors.Text, align);
+        sink.DrawText(text, textPos, Text.LinkHeight, Colors.Text, align);
         if (options.ShowConnectionPoints)
         {
             var m = DrawingStyles.PinMarkerSize;
@@ -283,71 +282,28 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
 
     private void ComposeDeviceAnnotations(DeviceObject d, ISceneSink sink, SceneComposerOptions options)
     {
-        var bounds = Editing.ObjectBounds.SymbolBounds(d, catalog);
-        if (!string.IsNullOrWhiteSpace(d.Reference))
+        var layout = Layout;
+        if (layout.DeviceLabel(d) is { } label)
         {
-            ComposeReferenceBlock(d, bounds, sink);
-        }
-
-        foreach (var pin in d.GetGlobalPins())
-        {
-            if (options.ShowConnectionPoints)
+            foreach (var line in label.Lines)
             {
-                var m = DrawingStyles.PinMarkerSize;
+                sink.DrawText(line.Text, line.Position, line.Height, Colors.Text, line.Align, line.Bold);
+            }
+        }
+        if (options.ShowConnectionPoints)
+        {
+            var m = DrawingStyles.PinMarkerSize;
+            foreach (var pin in d.GetGlobalPins())
+            {
                 sink.DrawEllipse(pin.Position, m, m, new StrokeStyle(DrawingStyles.PinMarker, DrawingStyles.ThinLine));
             }
-            if (options.ShowPinLabels && !string.IsNullOrEmpty(pin.PinId))
+        }
+        if (options.ShowPinLabels)
+        {
+            foreach (var t in layout.PinLabels(d))
             {
-                sink.DrawText(d.PinLabel(pin.PinId), PinLabelPosition(pin), DrawingStyles.PinTextHeight, DrawingStyles.DarkGray);
+                sink.DrawText(t.Text, t.Position, t.Height, DrawingStyles.DarkGray, t.Align);
             }
-        }
-    }
-
-    /// <summary>
-    /// Etiket bloğu: etiket (kalın), işlev metni ve çapraz referanslar alt alta. Sembolün tanımladığı konuma yazılır:
-    /// sağda (varsayılan), solda (EPLAN'daki gibi dikey bobin/kontak) veya üstte (dar ve uzun PLC modülleri).
-    /// </summary>
-    private void ComposeReferenceBlock(DeviceObject d, Rect2D bounds, ISceneSink sink)
-    {
-        const double h = ConnectorGeometry.CrossReferenceHeight;
-        var lines = new List<(string Text, double Height, bool Bold)> { (d.Reference, DrawingStyles.ReferenceTextHeight, true) };
-        if (!string.IsNullOrWhiteSpace(d.Description))
-        {
-            // İşlev metni (EPLAN "işlev tanımı"): PLC kanalının görevi, cihazın adı...
-            lines.Add((d.Description, h, false));
-        }
-        lines.AddRange(CrossReferenceLines(d).Select(t => (t, h, false)));
-
-        var position = catalog.Find(d.SymbolId)?.ReferencePosition ?? ReferencePosition.Right;
-        if (position == ReferencePosition.InSymbol)
-        {
-            return; // sembolün metin alanları gösteriyor
-        }
-        // Satır aralığı: etiketten sonra yarım mm, küçük satırlar arasında yazı boyunun %30'u
-        static double Step((string Text, double Height, bool Bold) line) => line.Bold ? line.Height + 0.5 : line.Height * 1.3;
-        Point2D start;
-        TextAlign align;
-        switch (position)
-        {
-            case ReferencePosition.Left:
-                start = new Point2D(bounds.Left - ReferenceGap, bounds.Center.Y);
-                align = TextAlign.Right;
-                break;
-            case ReferencePosition.Top:
-                var total = lines.Take(lines.Count - 1).Sum(Step);
-                start = new Point2D(bounds.Center.X, bounds.Top - 2.0 - total);
-                align = TextAlign.Center;
-                break;
-            default:
-                start = new Point2D(bounds.Right + ReferenceGap, bounds.Center.Y);
-                align = TextAlign.Left;
-                break;
-        }
-        var y = start.Y;
-        foreach (var line in lines)
-        {
-            sink.DrawText(line.Text, new Point2D(start.X, y), line.Height, Colors.Text, align, bold: line.Bold);
-            y += Step(line);
         }
     }
 
@@ -365,34 +321,5 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
     private static readonly System.Text.RegularExpressions.Regex FieldPattern =
         new(@"\{(Reference|Description|Pin|CrossReference)(?::([^}]+))?\}", System.Text.RegularExpressions.RegexOptions.Compiled);
 
-    /// <summary>
-    /// Çapraz referans: ana fonksiyonun (bobin, PLC CPU...) etiketi altında parçalarının listesi (kontak aynası),
-    /// kontak/parçanın etiketinin altında ana fonksiyonun sayfa.kolon konumu.
-    /// </summary>
-    private IReadOnlyList<string> CrossReferenceLines(DeviceObject d)
-    {
-        if (Network is null || catalog.Find(d.SymbolId) is not { } def)
-        {
-            return [];
-        }
-        if (def.Role == SymbolRole.Main)
-        {
-            return Core.Network.CrossReferences.ContactMirror(Network, catalog, d);
-        }
-        if (def.Role == SymbolRole.Contact)
-        {
-            var main = Core.Network.CrossReferences.MainLocation(Network, catalog, d);
-            return main.Length > 0 ? [main] : [];
-        }
-        return [];
-    }
-
-    /// <summary>Pin numarasını, pinin baktığı yönün tersine (sembolün içine doğru) ve yanına yerleştirir.</summary>
-    private static Point2D PinLabelPosition(GlobalPin pin) => pin.Direction switch
-    {
-        PinDirection.Up => pin.Position + new Point2D(PinLabelOffset, PinLabelAlong),
-        PinDirection.Down => pin.Position + new Point2D(PinLabelOffset, -PinLabelAlong),
-        PinDirection.Left => pin.Position + new Point2D(PinLabelOffset, -PinLabelAlong),
-        _ => pin.Position + new Point2D(-PinLabelAlong - PinLabelOffset, -PinLabelAlong),
-    };
+    private IReadOnlyList<string> CrossReferenceLines(DeviceObject d) => Layout.CrossReferenceLines(d);
 }

@@ -23,6 +23,30 @@ public sealed class DeviceObject : SymbolObject
     public string PinLabel(string pinId) =>
         PinDesignations.TryGetValue(pinId, out var label) && !string.IsNullOrWhiteSpace(label) ? label : pinId;
 
+    /// <summary>Etiket bloğunun (etiket, işlev metni, çapraz referans) sembole göre konumu.</summary>
+    public LabelPlacement LabelPlacement { get; set; }
+
+    /// <summary>Etiket bloğunun seçilen konumdan kaydırması (mm, sayfa yönünde); sürükleyerek verilir, cihazla birlikte taşınır.</summary>
+    public double LabelOffsetX { get; set; }
+
+    public double LabelOffsetY { get; set; }
+
+    /// <summary>Etiket konumu elle verildi: otomatik etiket düzeni bu cihaza dokunmaz.</summary>
+    public bool LabelManual { get; set; }
+
+    /// <summary>Pin numaraları görünsün mü (bu yerleşim için).</summary>
+    public bool PinLabelsVisible { get; set; } = true;
+
+    /// <summary>Pin numaraları bağlantı ucunun öbür yanına yazılır (çakışmayı önlemek için).</summary>
+    public bool PinLabelsFlipped { get; set; }
+
+    [JsonIgnore]
+    public Point2D LabelOffset
+    {
+        get => new(LabelOffsetX, LabelOffsetY);
+        set => (LabelOffsetX, LabelOffsetY) = (value.X, value.Y);
+    }
+
     /// <summary>Sembolün lokal koordinatlarındaki bağlantı noktaları.</summary>
     public List<ConnectionPoint> ConnectionPoints { get; set; } = [];
 
@@ -49,6 +73,23 @@ public sealed class DeviceObject : SymbolObject
         Reference = Reference,
         Description = Description,
         PinDesignations = new Dictionary<string, string>(PinDesignations),
+        LabelPlacement = LabelPlacement,
+        LabelOffsetX = LabelOffsetX,
+        LabelOffsetY = LabelOffsetY,
+        LabelManual = LabelManual,
+        PinLabelsVisible = PinLabelsVisible,
+        PinLabelsFlipped = PinLabelsFlipped,
         ConnectionPoints = ConnectionPoints.Select(c => c.Clone()).ToList(),
     };
+}
+
+/// <summary>Cihaz etiket bloğunun konumu. Otomatik: sembolün tanımladığı varsayılan (çoğunlukla sağ).</summary>
+public enum LabelPlacement
+{
+    Auto,
+    Right,
+    Left,
+    Top,
+    Bottom,
+    Hidden,
 }

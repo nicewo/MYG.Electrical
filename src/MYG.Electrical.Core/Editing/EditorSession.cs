@@ -445,6 +445,7 @@ public sealed class EditorSession
             ? add
             : new PageCompositeCommand(add.Description, _activePage, [add, new AddDeviceRecordsCommand(Document, records)]);
         Execute(command, objects.Select(o => o.Id).ToList());
+        ArrangeNewLabels(objects.OfType<DeviceObject>().Select(d => d.Id).ToHashSet());
     }
 
     /// <summary>Etkin sayfanın 1 tabanlı sırası.</summary>
@@ -734,5 +735,206 @@ public sealed class EditorSession
             RecomputeWires();
         }
         SceneChanged?.Invoke(this, affected is null ? SceneChangedEventArgs.All : new SceneChangedEventArgs(affected));
+    }
+
+    // ---------- Etiket ve kablo numarası yerleşimi ----------
+
+    /// <summary>Tanımlayıcı metinlerin güncel yerleşim hesabı (proje yazı ayarlarıyla).</summary>
+    public Rendering.AnnotationLayout Annotations => new(Catalog, Network, Document.Settings.Text);
+
+    /// <summary>Etiket bloğunun durumu: konum, kaydırma, elle mi, pin numarası yanı.</summary>
+    public readonly record struct LabelState(LabelPlacement Placement, double OffsetX, double OffsetY, bool Manual, bool PinsFlipped)
+    {
+        public static LabelState Of(DeviceObject d) => new(d.LabelPlacement, d.LabelOffsetX, d.LabelOffsetY, d.LabelManual, d.PinLabelsFlipped);
+
+        public void ApplyTo(DeviceObject d)
+        {
+            d.LabelPlacement = Placement;
+            d.LabelOffsetX = OffsetX;
+            d.LabelOffsetY = OffsetY;
+            d.LabelManual = Manual;
+            d.PinLabelsFlipped = PinsFlipped;
+        }
+    }
+
+    /// <summary>Fare noktasındaki cihaz etiketi (en üstteki).</summary>
+    public DeviceObject? HitTestLabel(Point2D world, double toleranceMm)
+    {
+        var layout = Annotations;
+        for (var i = _activePage.Objects.Count - 1; i >= 0; i--)
+        {
+            if (_activePage.Objects[i] is DeviceObject d && layout.DeviceLabel(d) is { } label
+                && label.Bounds.Inflate(toleranceMm).Contains(world))
+            {
+                return d;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Etiket sürüklenirken canlı önizleme (geçmişe yazılmaz, kablolar yeniden hesaplanmaz).</summary>
+    public void PreviewLabelOffset(DeviceObject d, Point2D offset)
+    {
+        d.LabelOffset = offset;
+        SceneChanged?.Invoke(this, new SceneChangedEventArgs([d.Id]));
+    }
+
+    /// <summary>Sürükleme bitince etiket konumunu tek geri alma adımı olarak kaydeder; etiket artık elle konumlu.</summary>
+    public void CommitLabelOffset(DeviceObject d, LabelState before)
+    {
+        if (d.LabelOffsetX == before.OffsetX && d.LabelOffsetY == before.OffsetY)
+        {
+            return; // yalnızca tıklandı
+        }
+        var after = LabelState.Of(d) with { Manual = true };
+        after.ApplyTo(d);
+        History.Push(new SetPropertyCommand<LabelState>("Etiketi taşı", v => v.ApplyTo(d), before, after, d, _activePage));
+        IsDirty = true;
+        SceneChanged?.Invoke(this, new SceneChangedEventArgs([d.Id]));
+    }
+
+    /// <summary>Etiket konumunu seçer (kaydırma sıfırlanır). Otomatik: sembolün varsayılanı, otomatik düzen yeniden yerleştirebilir.</summary>
+    public void SetLabelPlacement(DeviceObject d, LabelPlacement placement)
+    {
+        var before = LabelState.Of(d);
+        var after = before with { Placement = placement, OffsetX = 0, OffsetY = 0, Manual = placement != LabelPlacement.Auto };
+        if (after != before)
+        {
+            Execute(new SetPropertyCommand<LabelState>("Etiket konumu", v => v.ApplyTo(d), before, after, d, _activePage), [d.Id]);
+        }
+    }
+
+    /// <summary>Seçili cihazların etiketini saat yönünde sıradaki konuma alır: sağ → alt → sol → üst (Shift+R).</summary>
+    public int CycleLabelPlacement()
+    {
+        var layout = Annotations;
+        var commands = new List<IEditCommand>();
+        foreach (var d in SelectedObjects.OfType<DeviceObject>().Where(d => !string.IsNullOrWhiteSpace(d.Reference)))
+        {
+            var next = layout.EffectivePlacement(d) switch
+            {
+                LabelPlacement.Right => LabelPlacement.Bottom,
+                LabelPlacement.Bottom => LabelPlacement.Left,
+                LabelPlacement.Left => LabelPlacement.Top,
+                _ => LabelPlacement.Right,
+            };
+            var before = LabelState.Of(d);
+            var after = before with { Placement = next, OffsetX = 0, OffsetY = 0, Manual = true };
+            var device = d;
+            commands.Add(new SetPropertyCommand<LabelState>("Etiket konumu", v => v.ApplyTo(device), before, after, d, _activePage));
+        }
+        if (commands.Count > 0)
+        {
+            Execute(new PageCompositeCommand("Etiket konumu", _activePage, commands), SelectedObjects.Select(o => o.Id).ToList());
+        }
+        return commands.Count;
+    }
+
+    /// <summary>Fare noktasındaki kablo numarası.</summary>
+    public (WireConnection Wire, Devices.WireData Data)? HitTestWireNumber(Point2D world, double toleranceMm)
+    {
+        var layout = Annotations;
+        foreach (var w in _wires)
+        {
+            if (_activePage.FindWireData(w.From, w.To) is { Number.Length: > 0 } data
+                && layout.WireNumber(w, data).Bounds.Inflate(toleranceMm).Contains(world))
+            {
+                return (w, data);
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Kablo numarası sürüklenirken canlı önizleme: sayfadaki veri doğrudan değişir, yalnız kablolar yeniden çizilir.</summary>
+    public void PreviewWireNumber(Devices.WireData live, double at, bool flipped)
+    {
+        live.NumberAt = at;
+        live.NumberFlipped = flipped;
+        WiresChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Kablo numarasının yeni yerini geri alınabilir şekilde kaydeder (elle konumlu olur).</summary>
+    public void CommitWireNumber(WireConnection wire, Devices.WireData live, double beforeAt, bool beforeFlipped, bool beforeManual)
+    {
+        var (at, flipped) = (live.NumberAt, live.NumberFlipped);
+        live.NumberAt = beforeAt;
+        live.NumberFlipped = beforeFlipped;
+        live.NumberPlacementManual = beforeManual;
+        if (at == beforeAt && flipped == beforeFlipped)
+        {
+            WiresChanged?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+        var copy = live.Clone();
+        copy.NumberAt = at;
+        copy.NumberFlipped = flipped;
+        copy.NumberPlacementManual = true;
+        SetWireData(wire, copy);
+    }
+
+    /// <summary>
+    /// Otomatik etiket düzeni: cihaz etiketleri, pin numaraları ve kablo numaraları çakışmayacak yere alınır
+    /// (tek geri alma adımı). Elle konumlananlara dokunulmaz. Değişen sayfa sayısını döndürür.
+    /// </summary>
+    public int ArrangeLabels(bool allPages)
+    {
+        var pages = allPages ? Document.Pages.Where(p => p.Type == PageType.Schematic).ToList() : [_activePage];
+        var commands = new List<IEditCommand>();
+        var wireLists = new Dictionary<Page, List<Devices.WireData>>();
+        var changedPages = 0;
+        var layout = Annotations;
+        foreach (var page in pages)
+        {
+            var wires = _pageWires.TryGetValue(page, out var w) ? w : _wireEngine.Compute(page.Objects);
+            var plan = LabelArranger.Plan(page, wires, layout);
+            if (plan.IsEmpty)
+            {
+                continue;
+            }
+            changedPages++;
+            foreach (var choice in plan.Devices)
+            {
+                var d = choice.Device;
+                var before = LabelState.Of(d);
+                var after = before with { Placement = choice.Placement, OffsetX = choice.Offset.X, OffsetY = choice.Offset.Y, PinsFlipped = choice.PinLabelsFlipped };
+                commands.Add(new SetPropertyCommand<LabelState>("Etiket", v => v.ApplyTo(d), before, after, d, page));
+            }
+            if (plan.WireData is { } list)
+            {
+                wireLists[page] = list;
+            }
+        }
+        if (wireLists.Count > 0)
+        {
+            commands.Add(new SetWireDataCommand("Kablo numarası yeri", wireLists));
+        }
+        if (commands.Count > 0)
+        {
+            IEditCommand command = pages.Count == 1
+                ? new PageCompositeCommand("Etiketleri düzenle", pages[0], commands)
+                : new CompositeCommand("Etiketleri düzenle", commands);
+            Execute(command, null);
+        }
+        return changedPages;
+    }
+
+    /// <summary>Yeni yerleştirilen cihazların etiketleri boş yere alınır (ayrı geri alma adımı oluşturmaz).</summary>
+    private void ArrangeNewLabels(IReadOnlySet<Guid> ids)
+    {
+        if (ids.Count == 0)
+        {
+            return;
+        }
+        var plan = LabelArranger.Plan(_activePage, _wires, Annotations, ids, includeWireNumbers: false);
+        foreach (var choice in plan.Devices)
+        {
+            choice.Device.LabelPlacement = choice.Placement;
+            choice.Device.LabelOffset = choice.Offset;
+            choice.Device.PinLabelsFlipped = choice.PinLabelsFlipped;
+        }
+        if (plan.Devices.Count > 0)
+        {
+            SceneChanged?.Invoke(this, new SceneChangedEventArgs(plan.Devices.Select(c => c.Device.Id).ToList()));
+        }
     }
 }

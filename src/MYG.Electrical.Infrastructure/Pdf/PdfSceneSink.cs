@@ -6,7 +6,7 @@ using Serilog;
 namespace MYG.Electrical.Infrastructure.Pdf;
 
 /// <summary>Sahne şekillerini PDFsharp XGraphics üzerine vektörel olarak çizer. Koordinatlar mm.</summary>
-internal sealed class PdfSceneSink(XGraphics gfx, ILogger logger) : ISceneSink
+internal sealed class PdfSceneSink(XGraphics gfx, ILogger logger, string? fontFamily = null) : ISceneSink
 {
     private static readonly double[] DashPattern = [4, 3];
     private readonly Dictionary<(double Size, bool Bold), XFont> _fonts = [];
@@ -129,7 +129,7 @@ internal sealed class PdfSceneSink(XGraphics gfx, ILogger logger) : ISceneSink
         var key = (Math.Round(height, 3), bold);
         if (!_fonts.TryGetValue(key, out var font))
         {
-            font = new XFont(PdfFontResolver.FamilyName, height, bold ? XFontStyleEx.Bold : XFontStyleEx.Regular);
+            font = new XFont(PdfFontResolver.FamilyFor(fontFamily), height, bold ? XFontStyleEx.Bold : XFontStyleEx.Regular);
             _fonts[key] = font;
         }
         return font;

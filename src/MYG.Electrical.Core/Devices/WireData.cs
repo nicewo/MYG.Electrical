@@ -28,6 +28,19 @@ public sealed class WireData
     /// <summary>Numara elle mi girildi (otomatik numaralandırma bunu değiştirmez).</summary>
     public bool NumberLocked { get; set; }
 
+    /// <summary>Numaranın kablo boyunca konumu: A ucundan oran (0–1), varsayılan orta.</summary>
+    public double NumberAt { get; set; } = 0.5;
+
+    /// <summary>Numara kablonun öbür yanında (yatayda altta, dikeyde solda).</summary>
+    public bool NumberFlipped { get; set; }
+
+    /// <summary>Numaranın yeri elle verildi: otomatik etiket düzeni değiştirmez.</summary>
+    public bool NumberPlacementManual { get; set; }
+
+    /// <summary>Varsayılan dışında bir numara yerleşimi var mı.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HasNumberPlacement => NumberAt != 0.5 || NumberFlipped || NumberPlacementManual;
+
     public bool Connects(PinRef x, PinRef y) => (A == x && B == y) || (A == y && B == x);
 
     public bool IsEmpty => Number.Length == 0 && Color.Length == 0 && CrossSection.Length == 0
@@ -37,5 +50,6 @@ public sealed class WireData
     {
         A = A, B = B, Number = Number, Color = Color, CrossSection = CrossSection, CableType = CableType,
         Description = Description, NumberLocked = NumberLocked,
+        NumberAt = NumberAt, NumberFlipped = NumberFlipped, NumberPlacementManual = NumberPlacementManual,
     };
 }

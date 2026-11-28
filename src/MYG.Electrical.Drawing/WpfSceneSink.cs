@@ -11,12 +11,11 @@ namespace MYG.Electrical.Drawing;
 /// Sahne şekillerini WPF DrawingContext'e çizer. Koordinatlar mm'dir; ekran dönüşümü
 /// görselin üst katmanındaki matris ile render aşamasında uygulanır.
 /// </summary>
-public sealed class WpfSceneSink(DrawingContext dc) : ISceneSink
+/// <param name="fontFamily">Projenin yazı tipi (proje ayarı); boşsa Arial. PDF aynı fontu gömer, genişlikler aynı olur.</param>
+public sealed class WpfSceneSink(DrawingContext dc, string? fontFamily = null) : ISceneSink
 {
-    // PDF ile aynı yazı tipi (PdfFontResolver önce Arial'i kullanır): metin genişlikleri ekranda ve çıktıda aynı olur.
-    private static readonly FontFamily DrawingFont = new("Arial, Liberation Sans, Segoe UI");
-    private static readonly Typeface Regular = new(DrawingFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
-    private static readonly Typeface Bold = new(DrawingFont, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+    private static readonly Dictionary<string, (Typeface Regular, Typeface Bold)> Typefaces = new(StringComparer.OrdinalIgnoreCase);
+    private readonly (Typeface Regular, Typeface Bold) _faces = FacesFor(fontFamily);
     private static readonly DashStyle Dash = CreateDash();
     private static readonly Dictionary<StrokeStyle, Pen> Pens = [];
     private static readonly Dictionary<uint, Brush> Brushes = [];
@@ -81,7 +80,7 @@ public sealed class WpfSceneSink(DrawingContext dc) : ISceneSink
             return;
         }
         var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-            bold ? Bold : Regular, height, GetBrush(color), PixelsPerDip);
+            bold ? _faces.Bold : _faces.Regular, height, GetBrush(color), PixelsPerDip);
         var x = align switch
         {
             TextAlign.Center => position.X - ft.WidthIncludingTrailingWhitespace / 2,
@@ -89,6 +88,20 @@ public sealed class WpfSceneSink(DrawingContext dc) : ISceneSink
             _ => position.X,
         };
         dc.DrawText(ft, new Point(x, position.Y - ft.Height / 2));
+    }
+
+    /// <summary>Font bulunamazsa Arial / Liberation Sans / Segoe UI ile devam eder.</summary>
+    private static (Typeface Regular, Typeface Bold) FacesFor(string? family)
+    {
+        var name = string.IsNullOrWhiteSpace(family) ? Core.Pages.TextSettings.DefaultFontFamily : family.Trim();
+        if (!Typefaces.TryGetValue(name, out var faces))
+        {
+            var ff = new FontFamily($"{name}, Arial, Liberation Sans, Segoe UI");
+            faces = (new Typeface(ff, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
+                new Typeface(ff, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal));
+            Typefaces[name] = faces;
+        }
+        return faces;
     }
 
     public void DrawImage(string path, Rect2D rect)

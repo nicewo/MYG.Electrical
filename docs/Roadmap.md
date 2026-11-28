@@ -38,6 +38,7 @@
 - [ ] Klemens şeridi, çok damarlı kablo nesnesi ve kablo planı
 - [x] Kayan/ayrılabilir paneller (VS tarzı, v0.2.17)
 - [x] Tamamen Türkçe arayüz: panel menüleri dahil, tr-TR kültürü (v0.2.18)
+- [x] Etiket yerleşimi: sürükleme, hazır konumlar, otomatik çakışma önleme, proje yazı tipi ve boyları (format v10)
 - [ ] Çok dilli arayüz (aşağıya bakın)
 - [ ] Sayfa şablonları, özelleştirilebilir antet düzeni
 - [ ] Ayna (flip) ve serbest açılı döndürme

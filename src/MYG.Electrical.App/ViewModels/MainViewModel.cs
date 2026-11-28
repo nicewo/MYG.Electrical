@@ -102,6 +102,8 @@ public sealed class MainViewModel : ObservableObject
         PlacePageLinkCommand = new RelayCommand(PlacePageLink);
         NumberWiresCommand = new RelayCommand(p => NumberWires(string.Equals(p as string, "all", StringComparison.Ordinal)));
         RenumberDevicesCommand = new RelayCommand(RenumberDevices);
+        ArrangeLabelsCommand = new RelayCommand(p => ArrangeLabels(string.Equals(p as string, "all", StringComparison.Ordinal)));
+        CycleLabelCommand = new RelayCommand(CycleLabel, () => Session.SelectedObjects.OfType<DeviceObject>().Any());
         PlaceDevicePinCommand = new RelayCommand(p => StartPinTool(p as string));
         DrawDeviceBoxCommand = new RelayCommand(() => ActiveTool = EditorTool.DeviceBox);
         CreateDeviceCommand = new RelayCommand(CreateDeviceFromSelection);
@@ -237,6 +239,8 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand PlacePotentialCommand { get; }
     public RelayCommand PlacePageLinkCommand { get; }
     public RelayCommand NumberWiresCommand { get; }
+    public RelayCommand ArrangeLabelsCommand { get; }
+    public RelayCommand CycleLabelCommand { get; }
     public RelayCommand RenumberDevicesCommand { get; }
 
     // ---------- Cihaz tasarımı (EPLAN tarzı PLC / cihaz kutusu) ----------
@@ -517,6 +521,22 @@ public sealed class MainViewModel : ObservableObject
     {
         var count = Session.NumberWires(renumberAll: all);
         StatusMessage = count == 0 ? "Kablo numaraları zaten güncel." : $"{count} kabloya numara verildi (geri almak için Ctrl+Z).";
+    }
+
+    private void ArrangeLabels(bool all)
+    {
+        var pages = Session.ArrangeLabels(allPages: all);
+        StatusMessage = pages == 0
+            ? "Etiketler zaten düzenli."
+            : all ? $"{pages} sayfada etiketler düzenlendi (geri almak için Ctrl+Z)." : "Etiketler düzenlendi (geri almak için Ctrl+Z).";
+    }
+
+    private void CycleLabel()
+    {
+        if (Session.CycleLabelPlacement() == 0)
+        {
+            StatusMessage = "Etiketli bir cihaz seçin.";
+        }
     }
 
     // ---------- Durum ----------

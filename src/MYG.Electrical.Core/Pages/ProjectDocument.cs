@@ -21,12 +21,12 @@ public sealed class ProjectDocument
     /// Yeni bir alan veya nesne türü eklendiğinde bu değer artırılmalı ve
     /// ProjectSerializer.Migrate içine dönüşüm adımı yazılmalıdır.
     /// </summary>
-    public const int CurrentFormatVersion = 9;
+    public const int CurrentFormatVersion = 10;
     public const string FileExtension = ".myge";
 
     public int FormatVersion { get; set; } = CurrentFormatVersion;
     public ProjectInfo Project { get; set; } = new();
-    /// <summary>Numaralandırma şablonları. JSON adı editör ayarlarıyla karışmasın diye "projectSettings".</summary>
+    /// <summary>Numaralandırma şablonları ve yazı ayarları. JSON adı editör ayarlarıyla karışmasın diye "projectSettings".</summary>
     [System.Text.Json.Serialization.JsonPropertyName("projectSettings")]
     public ProjectSettings Settings { get; set; } = new();
     public List<Page> Pages { get; set; } = [];

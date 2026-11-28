@@ -1,5 +1,5 @@
 {
-  "formatVersion": 9,
+  "formatVersion": 10,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -14,7 +14,17 @@
   },
   "projectSettings": {
     "referenceFormat": "-{prefix}{n}",
-    "wireNumberFormat": "{n}"
+    "wireNumberFormat": "{n}",
+    "text": {
+      "fontFamily": "Arial",
+      "referenceHeight": 3,
+      "descriptionHeight": 2.5,
+      "crossReferenceHeight": 2.5,
+      "pinHeight": 2,
+      "wireNumberHeight": 2.2,
+      "potentialNameHeight": 3,
+      "linkHeight": 2.5
+    }
   },
   "pages": [
     {
@@ -347,6 +357,12 @@
           "reference": "-F1",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "1",
@@ -403,6 +419,12 @@
           "reference": "-T1",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "L1",
@@ -473,6 +495,12 @@
           "reference": "-M1",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "U1",
@@ -548,6 +576,12 @@
           "reference": "-F2",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "1",
@@ -590,6 +624,12 @@
           "reference": "-T2",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "L",
@@ -653,6 +693,12 @@
           "reference": "-M2",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "U1",
@@ -728,6 +774,12 @@
           "reference": "-K1",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "L1",
@@ -804,6 +856,12 @@
           "reference": "-T3",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "P1",
@@ -846,6 +904,12 @@
           "reference": "-X1",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "1",
@@ -885,6 +949,12 @@
           "reference": "-T4",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "P1",
@@ -927,6 +997,12 @@
           "reference": "-X2",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "1",
@@ -966,6 +1042,12 @@
           "reference": "-T5",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "P1",
@@ -1008,6 +1090,12 @@
           "reference": "-X3",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "1",
@@ -1080,6 +1168,12 @@
           "reference": "-P1",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "V1",
@@ -1203,7 +1297,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1219,7 +1316,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1235,7 +1335,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1251,7 +1354,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1267,7 +1373,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1283,7 +1392,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1299,7 +1411,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1315,7 +1430,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1331,7 +1449,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1347,7 +1468,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1363,7 +1487,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1379,7 +1506,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1395,7 +1525,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1411,7 +1544,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1427,7 +1563,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1443,7 +1582,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1459,7 +1601,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1475,7 +1620,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1491,7 +1639,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1507,7 +1658,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1523,7 +1677,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1539,7 +1696,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1555,7 +1715,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1571,7 +1734,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1587,7 +1753,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1603,7 +1772,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1619,7 +1791,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1635,7 +1810,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1651,7 +1829,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1667,7 +1848,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1683,7 +1867,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1699,7 +1886,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1715,7 +1905,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -1731,7 +1924,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         }
       ]
     },
@@ -1794,6 +1990,12 @@
           "reference": "-Q1",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "1",
@@ -1850,6 +2052,12 @@
           "reference": "-K3",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "1",
@@ -1906,6 +2114,12 @@
           "reference": "-F3",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "1",
@@ -1962,6 +2176,12 @@
           "reference": "-M3",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "U1",
@@ -2015,7 +2235,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2031,7 +2254,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2047,7 +2273,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2063,7 +2292,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2079,7 +2311,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2095,7 +2330,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2111,7 +2349,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2127,7 +2368,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2143,7 +2387,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2159,7 +2406,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2175,7 +2425,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2191,7 +2444,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2207,7 +2463,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         }
       ]
     },
@@ -2259,6 +2518,12 @@
           "reference": "-T6",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "L",
@@ -2322,6 +2587,12 @@
           "reference": "-F4",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "+IN",
@@ -2422,7 +2693,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2438,7 +2712,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2454,7 +2731,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2470,7 +2750,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2486,7 +2769,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2502,7 +2788,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2518,7 +2807,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2534,7 +2826,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         }
       ]
     },
@@ -2562,6 +2857,12 @@
           "reference": "-F5",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "1",
@@ -2590,6 +2891,12 @@
           "reference": "-S1",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "11",
@@ -2618,6 +2925,12 @@
           "reference": "-S2",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "11",
@@ -2646,6 +2959,12 @@
           "reference": "-F3",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "95",
@@ -2674,6 +2993,12 @@
           "reference": "-S3",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "13",
@@ -2702,6 +3027,12 @@
           "reference": "-K3",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "A1",
@@ -2750,6 +3081,12 @@
           "reference": "-K3",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "13",
@@ -2778,6 +3115,12 @@
           "reference": "-P2",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "X1",
@@ -2826,7 +3169,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2842,7 +3188,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2858,7 +3207,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2874,7 +3226,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2890,7 +3245,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2906,7 +3264,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2922,7 +3283,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2938,7 +3302,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2954,7 +3321,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -2970,7 +3340,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         }
       ]
     },
@@ -2989,6 +3362,12 @@
           "reference": "-A1",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "L+",
@@ -3078,6 +3457,12 @@
           "reference": "-A2",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "DI0",
@@ -3166,6 +3551,12 @@
           "reference": "-B1",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "13",
@@ -3205,6 +3596,12 @@
           "reference": "-B2",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "13",
@@ -3244,6 +3641,12 @@
           "reference": "-B3",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "BN",
@@ -3325,6 +3728,12 @@
           "pinDesignations": {
             "1": "I1.0"
           },
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "1",
@@ -3357,7 +3766,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3373,7 +3785,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3389,7 +3804,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3405,7 +3823,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3421,7 +3842,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3437,7 +3861,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3453,7 +3880,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3469,7 +3899,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3485,7 +3918,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3501,7 +3937,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3517,7 +3956,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3533,7 +3975,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3549,7 +3994,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         }
       ]
     },
@@ -3568,6 +4016,12 @@
           "reference": "-A3",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "1L+",
@@ -3674,6 +4128,12 @@
           "reference": "-K4",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "A1",
@@ -3713,6 +4173,12 @@
           "reference": "-Y1",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "1",
@@ -3752,6 +4218,12 @@
           "reference": "-A4",
           "description": "",
           "pinDesignations": {},
+          "labelPlacement": "auto",
+          "labelOffsetX": 0,
+          "labelOffsetY": 0,
+          "labelManual": false,
+          "pinLabelsVisible": true,
+          "pinLabelsFlipped": false,
           "connectionPoints": [
             {
               "id": "+24V",
@@ -3852,7 +4324,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3868,7 +4343,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3884,7 +4362,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3900,7 +4381,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3916,7 +4400,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3932,7 +4419,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3948,7 +4438,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3964,7 +4457,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         },
         {
           "a": {
@@ -3980,7 +4476,10 @@
           "crossSection": "",
           "cableType": "",
           "description": "",
-          "numberLocked": false
+          "numberLocked": false,
+          "numberAt": 0.5,
+          "numberFlipped": false,
+          "numberPlacementManual": false
         }
       ]
     }

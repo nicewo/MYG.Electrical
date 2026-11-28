@@ -21,6 +21,15 @@ public static class ProjectValidator
             ? ProjectSettings.DefaultReferenceFormat : doc.Settings.ReferenceFormat;
         doc.Settings.WireNumberFormat = string.IsNullOrWhiteSpace(doc.Settings.WireNumberFormat)
             ? ProjectSettings.DefaultWireNumberFormat : doc.Settings.WireNumberFormat;
+        var text = doc.Settings.Text ??= new TextSettings();
+        text.FontFamily = string.IsNullOrWhiteSpace(text.FontFamily) ? TextSettings.DefaultFontFamily : text.FontFamily.Trim();
+        text.ReferenceHeight = TextSettings.Clamp(text.ReferenceHeight);
+        text.DescriptionHeight = TextSettings.Clamp(text.DescriptionHeight);
+        text.CrossReferenceHeight = TextSettings.Clamp(text.CrossReferenceHeight);
+        text.PinHeight = TextSettings.Clamp(text.PinHeight);
+        text.WireNumberHeight = TextSettings.Clamp(text.WireNumberHeight);
+        text.PotentialNameHeight = TextSettings.Clamp(text.PotentialNameHeight);
+        text.LinkHeight = TextSettings.Clamp(text.LinkHeight);
         doc.Devices ??= [];
         doc.Symbols ??= [];
         foreach (var bad in doc.Symbols.Where(s => s is null || Symbols.SymbolLibraryLoader.Validate(s) is not null).ToList())

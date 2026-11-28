@@ -144,6 +144,9 @@ Ayrıntı: [docs/AutoWiring.md](docs/AutoWiring.md)
   kapak şablonları ve yeni projeler için varsayılan şablon
 - Düzenlenebilir antet: firma, logo, makine adı, proje no, müşteri, hazırlayan, kontrol eden, tarih, revizyon,
   sayfa `n / N`, 0–9 kolon numaraları
+- Etiket yerleşimi: cihaz etiketi sürüklenir veya hazır konum (sağ/sol/üst/alt, Shift+R); **Etiketleri düzenle**
+  komutu etiket, pin ve kablo numaralarını çakışmayacak yere alır; kablo numarası kablo boyunca sürüklenir
+- Proje geneli yazı tipi ve tanımlayıcı metin boyları (etiket, işlev, çapraz referans, pin, kablo no...)
 - `.myge` JSON proje dosyası; güvenli kayıt (doğrulama + `.bak` yedeği), açılışta onarım
 
 ### Görsel ekleme

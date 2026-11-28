@@ -38,6 +38,7 @@ public sealed class DrawingCanvas : FrameworkElement
     private static readonly Pen RubberPen = Frozen(new Pen(SelectionBrush, 1));
     private static readonly Pen PreviewPen = Frozen(new Pen(ActiveToolBrush, 1.2) { DashStyle = DashStyles.Dash });
     private static readonly Pen SnapPen = Frozen(new Pen(ActiveToolBrush, 1));
+    private static readonly Pen LabelPen = Frozen(new Pen(SelectionBrush, 1) { DashStyle = DashStyles.Dot });
 
     private readonly VisualCollection _visuals;
     private readonly ContainerVisual _world = new();
@@ -66,6 +67,11 @@ public sealed class DrawingCanvas : FrameworkElement
     private Point2D _cursorWorld;
 
     // Boyutlandırma (seçim çerçevesinin sağ alt tutamacı)
+    private DeviceObject? _labelTarget;
+    private EditorSession.LabelState _labelBefore;
+    private (Core.AutoWire.WireConnection Wire, Core.Devices.WireData Data)? _numberTarget;
+    private (double At, bool Flipped, bool Manual) _numberBefore;
+    private bool _numberMoved;
     private DrawingObject? _resizeTarget;
     private double[] _resizeOriginal = [];
     private Rect2D _resizeBounds;
@@ -382,9 +388,12 @@ public sealed class DrawingCanvas : FrameworkElement
         {
             _composer.Network = Session.Network;
             _composer.Colors = Colors;
-            _composer.ComposeObject(obj, new WpfSceneSink(dc), EditorOptions);
+            _composer.ComposeObject(obj, new WpfSceneSink(dc, ProjectFont), EditorOptions);
         }
     }
+
+    /// <summary>Projenin yazı tipi (proje özellikleri → Yazılar).</summary>
+    private string? ProjectFont => Session?.Document.Settings.Text.FontFamily;
 
     private SceneComposerOptions EditorOptions =>
         Session?.Settings.ShowConnectionPoints == false ? EditorWithoutPins : SceneComposerOptions.Editor;
@@ -434,7 +443,7 @@ public sealed class DrawingCanvas : FrameworkElement
         }
         var doc = Session.Document;
         var page = Session.ActivePage;
-        PageFrameComposer.Compose(doc.Project, page, doc.Pages.IndexOf(page) + 1, doc.Pages.Count, new WpfSceneSink(dc), Colors);
+        PageFrameComposer.Compose(doc.Project, page, doc.Pages.IndexOf(page) + 1, doc.Pages.Count, new WpfSceneSink(dc, ProjectFont), Colors);
     }
 
     private void RedrawWires()
@@ -446,7 +455,7 @@ public sealed class DrawingCanvas : FrameworkElement
             {
                 _composer.Network = Session.Network;
                 _composer.Colors = Colors;
-                _composer.ComposeWires(Session.ActivePage, Session.Wires, new WpfSceneSink(dc));
+                _composer.ComposeWires(Session.ActivePage, Session.Wires, new WpfSceneSink(dc, ProjectFont));
             }
         }
     }
@@ -474,7 +483,7 @@ public sealed class DrawingCanvas : FrameworkElement
         }
         if (ghost is not null)
         {
-            _composer.ComposeObject(ghost, new WpfSceneSink(dc), SceneComposerOptions.Editor);
+            _composer.ComposeObject(ghost, new WpfSceneSink(dc, ProjectFont), SceneComposerOptions.Editor);
         }
     }
 
@@ -495,10 +504,16 @@ public sealed class DrawingCanvas : FrameworkElement
             }
         }
 
+        var annotations = Session.Annotations;
         foreach (var obj in Session.SelectedObjects)
         {
             var b = ObjectBounds.Get(obj, Session.Catalog);
             dc.DrawRectangle(SelectionFill, SelectionPen, ScreenRect(b, SelectionPaddingPixels));
+            if (obj is DeviceObject d && annotations.DeviceLabel(d) is { } label)
+            {
+                // Etiket ayrıca tutulup taşınabilir: noktalı çerçeve
+                dc.DrawRectangle(null, LabelPen, ScreenRect(label.Bounds, 1));
+            }
         }
         if (ResizeHandle() is { } handle)
         {
@@ -548,6 +563,8 @@ public sealed class DrawingCanvas : FrameworkElement
     }
 
     private bool IsOverResizeHandle(Point screen) => ResizeHandle() is { } h && Rect.Inflate(h, 2, 2).Contains(screen);
+
+    private double HitTolerance => View.ScreenLengthToWorld(GeometryConstants.HitTolerancePixels);
 
     private Point ToScreen(Point2D world) => WpfConvert.ToPoint(View.WorldToScreen(world));
 
@@ -631,6 +648,24 @@ public sealed class DrawingCanvas : FrameworkElement
                 _resizeTarget = target;
                 _resizeOriginal = ObjectResize.Capture(target);
                 _resizeBounds = ObjectBounds.Get(target, session.Catalog);
+                CaptureMouse();
+                break;
+
+            // Cihaz etiketi ve kablo numarası tutulup sürüklenir (cihaz/kablo yerinde kalır)
+            case EditorTool.Select when !ctrl && session.HitTestLabel(world, HitTolerance) is { } labelled:
+                session.Select(labelled);
+                _labelTarget = labelled;
+                _labelBefore = EditorSession.LabelState.Of(labelled);
+                _dragStart = world;
+                CaptureMouse();
+                break;
+
+            case EditorTool.Select when !ctrl && session.HitTestWireNumber(world, HitTolerance) is { } number:
+                session.SelectWire(number.Wire);
+                _numberTarget = number;
+                _numberBefore = (number.Data.NumberAt, number.Data.NumberFlipped, number.Data.NumberPlacementManual);
+                _numberMoved = false;
+                _dragStart = world;
                 CaptureMouse();
                 break;
 
@@ -787,9 +822,30 @@ public sealed class DrawingCanvas : FrameworkElement
             RedrawOverlay();
             return;
         }
-        if (ActiveTool == EditorTool.Select)
+        if (_labelTarget is not null && Session is not null)
         {
-            Cursor = IsOverResizeHandle(screen) ? Cursors.SizeNWSE : Cursors.Arrow;
+            var delta = _cursorWorld - _dragStart;
+            static double Half(double v) => Math.Round(v * 2, MidpointRounding.AwayFromZero) / 2; // 0,5 mm adım
+            Session.PreviewLabelOffset(_labelTarget, new Point2D(Half(_labelBefore.OffsetX + delta.X), Half(_labelBefore.OffsetY + delta.Y)));
+            RedrawOverlay();
+            return;
+        }
+        if (_numberTarget is { } n && Session is not null)
+        {
+            _numberMoved |= _cursorWorld.DistanceTo(_dragStart) > HitTolerance;
+            if (_numberMoved)
+            {
+                var (at, flipped) = AnnotationLayout.WireNumberFromPoint(n.Wire, n.Data, _cursorWorld);
+                Session.PreviewWireNumber(n.Data, at, flipped);
+            }
+            return;
+        }
+        if (ActiveTool == EditorTool.Select && Session is not null && _dragObjects is null && _rubberStart is null)
+        {
+            Cursor = IsOverResizeHandle(screen) ? Cursors.SizeNWSE
+                : Session.HitTestLabel(_cursorWorld, HitTolerance) is not null || Session.HitTestWireNumber(_cursorWorld, HitTolerance) is not null
+                    ? Cursors.SizeAll
+                    : Cursors.Arrow;
         }
 
         if (_dragObjects is not null && Session is not null)
@@ -831,7 +887,18 @@ public sealed class DrawingCanvas : FrameworkElement
             return;
         }
 
-        if (_resizeTarget is not null)
+        if (_labelTarget is not null)
+        {
+            Session.CommitLabelOffset(_labelTarget, _labelBefore);
+            _labelTarget = null;
+            RedrawOverlay();
+        }
+        else if (_numberTarget is { } number)
+        {
+            Session.CommitWireNumber(number.Wire, number.Data, _numberBefore.At, _numberBefore.Flipped, _numberBefore.Manual);
+            _numberTarget = null;
+        }
+        else if (_resizeTarget is not null)
         {
             Session.CommitResize(_resizeTarget, _resizeOriginal);
             _resizeTarget = null;
@@ -895,6 +962,17 @@ public sealed class DrawingCanvas : FrameworkElement
             Session.PreviewMove(_dragObjects, -_dragApplied.X, -_dragApplied.Y);
         }
         _dragObjects = null;
+        if (_labelTarget is not null && Session is not null)
+        {
+            _labelBefore.ApplyTo(_labelTarget);
+            Session.NotifyPageChanged();
+            _labelTarget = null;
+        }
+        if (_numberTarget is { } number && Session is not null)
+        {
+            Session.PreviewWireNumber(number.Data, _numberBefore.At, _numberBefore.Flipped);
+            _numberTarget = null;
+        }
         if (_resizeTarget is not null && Session is not null)
         {
             ObjectResize.Restore(_resizeTarget, _resizeOriginal);

@@ -148,7 +148,25 @@ Ana parçanın etiketinin altında diğer parçaların, ek parçanın altında a
 - **Araçlar → Renk ayarları:** potansiyel, sembol, çerçeve, metin, seçim ve hata renkleri. Renk yalnızca görsel
   yardımdır. **Dosya → PDF'i siyah-beyaz aktar** baskı için.
 
-## 5c. DRC ve raporlar
+## 5c. Etiketlerin yeri ve yazılar
+
+- **Cihaz etiketi** (etiket, işlev metni, çapraz referans): cihaz seçiliyken etiketin çevresinde noktalı çerçeve
+  görünür. Etiketi fareyle tutup sürükleyin; cihaz yerinde kalır, cihazı taşıyınca etiket de onunla gider.
+- **Hazır konumlar:** sağ panel → *Etiket ve pin numaraları* → **Etiket konumu** (Otomatik, Sağ, Sol, Üst, Alt,
+  Gizli) ya da **Shift+R** (sağ → alt → sol → üst). Elle verilen konum "Elle konumlu" olarak işaretlenir.
+- **Proje → Etiketleri düzenle** (aktif sayfa / tüm proje, araç çubuğunda da var): etiketler semboller, kablolar,
+  diğer etiketler ve metinlerle en az çakışacak yere alınır; gerekirse kablo demetinin dışına kaydırılır. Pin
+  numaraları bağlantı ucunun boş yanına, kablo numaraları kablonun boş bir noktasına geçer. Elle konumlananlara
+  dokunulmaz; tek adımda geri alınır. Yeni yerleştirilen cihazın etiketi de kendiliğinden boş yere konur.
+- **Pin numaraları:** cihaz başına gizlenebilir veya bağlantı ucunun öbür yanına alınabilir (sağ panel).
+- **Kablo numarası:** numarayı tutup kablo boyunca sürükleyin; kablonun karşı yanına geçirince öbür yana yazılır.
+  Sağ panelde konum (%) ve yan da girilebilir.
+- **Yazılar (tüm proje):** boş alana tıklayınca sağ panelin altında *Yazılar*: yazı tipi (Arial, Calibri,
+  Segoe UI, Tahoma, Verdana, Consolas, Times New Roman) ve cihaz etiketi, işlev metni, çapraz referans, pin
+  numarası, kablo numarası, potansiyel adı, sayfa bağlantısı yazı boyları (mm). Ekran ve PDF aynı fontu kullanır.
+  Boylar değişince *Etiketleri düzenle* ile çakışmaları giderin.
+
+## 5d. DRC ve raporlar
 
 - **Proje → DRC (F7):** sonuçlar alt paneldeki DRC sekmesinde; hatalar kırmızı, uyarılar turuncu. Satıra çift
   tıklayınca ilgili sayfa açılır ve nesneler seçilir; hatalı/uyarılı nesneler çizimde kırmızı çerçevelenir.

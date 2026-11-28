@@ -75,7 +75,7 @@ public sealed class PdfExporter(ISymbolCatalog catalog, ILogger logger)
             gfx.TranslateTransform((paperW - page.Width * scale) / 2, (paperH - page.Height * scale) / 2);
             gfx.ScaleTransform(scale);
 
-            var sink = new PdfSceneSink(gfx, logger);
+            var sink = new PdfSceneSink(gfx, logger, document.Settings.Text.FontFamily);
             PageFrameComposer.Compose(document.Project, page, index + 1, document.Pages.Count, sink, options.Colors);
             composer.ComposeWires(page, network.Wires[page], sink);
             composer.ComposeObjects(page.Objects, sink, SceneComposerOptions.Print);

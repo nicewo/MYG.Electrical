@@ -122,6 +122,7 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 Rows.Add(new TextRow("Sembol", () => def?.Name ?? d.SymbolId, null));
                 Rows.Add(new TextRow("İşlev metni", () => d.Description, v => Set("İşlev metni", () => d.Description, x => d.Description = x, v.Trim())));
                 AddSymbolTransformRows(d, Num);
+                AddLabelRows(d);
                 AddDeviceRecordRows(d);
                 Rows.Add(new SectionRow("Bağlantı noktaları"));
                 foreach (var pin in d.ConnectionPoints)
@@ -250,6 +251,32 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         }
     }
 
+    private static readonly Dictionary<LabelPlacement, string> PlacementNames = new()
+    {
+        [LabelPlacement.Auto] = "Otomatik",
+        [LabelPlacement.Right] = "Sağ",
+        [LabelPlacement.Left] = "Sol",
+        [LabelPlacement.Top] = "Üst",
+        [LabelPlacement.Bottom] = "Alt",
+        [LabelPlacement.Hidden] = "Gizli",
+    };
+
+    /// <summary>Etiket bloğu ve pin numaralarının yerleşimi.</summary>
+    private void AddLabelRows(DeviceObject d)
+    {
+        var s = _session!;
+        Rows.Add(new SectionRow("Etiket ve pin numaraları"));
+        Rows.Add(new ChoiceRow("Etiket konumu", PlacementNames.Values.ToList(), () => PlacementNames[d.LabelPlacement],
+            v => s.SetLabelPlacement(d, PlacementNames.First(k => k.Value == v).Key)));
+        Rows.Add(new BoolRow("Elle konumlu (otomatik düzen dokunmaz)", () => d.LabelManual,
+            v => s.SetProperty(d, "Etiket elle konumlu", () => d.LabelManual, x => d.LabelManual = x, v)));
+        Rows.Add(new BoolRow("Pin numaralarını göster", () => d.PinLabelsVisible,
+            v => s.SetProperty(d, "Pin numaraları", () => d.PinLabelsVisible, x => d.PinLabelsVisible = x, v)));
+        Rows.Add(new BoolRow("Pin numaraları öbür yanda", () => d.PinLabelsFlipped,
+            v => s.SetProperty(d, "Pin numarası yanı", () => d.PinLabelsFlipped, x => d.PinLabelsFlipped = x, v)));
+        Rows.Add(new TextRow("İpucu", () => "Etiketi fareyle tutup sürükleyin · Shift+R: sıradaki konum · Proje → Etiketleri düzenle", null));
+    }
+
     private static readonly Dictionary<PotentialKind, string> PotentialKindNames = new()
     {
         [PotentialKind.Other] = "Diğer",
@@ -359,7 +386,14 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         Rows.Add(new TextRow("Kesit", () => Data().CrossSection, v => Update(d => d.CrossSection = v.Trim())));
         Rows.Add(new TextRow("Kablo tipi", () => Data().CableType, v => Update(d => d.CableType = v.Trim())));
         Rows.Add(new TextRow("Açıklama", () => Data().Description, v => Update(d => d.Description = v.Trim())));
-        Rows.Add(new TextRow("Not", () => "Numara kilitliyse otomatik numaralandırma değiştirmez. Kablo verisi iki uç pine bağlıdır.", null));
+        Rows.Add(new SectionRow("Numara yeri"));
+        Rows.Add(new NumberRow("Konum (% A ucundan)", () => Data().NumberAt * 100,
+            v => Update(d => { d.NumberAt = Math.Clamp(v / 100, 0.05, 0.95); d.NumberPlacementManual = true; }), "0"));
+        Rows.Add(new BoolRow("Kablonun öbür yanında", () => Data().NumberFlipped,
+            v => Update(d => { d.NumberFlipped = v; d.NumberPlacementManual = true; })));
+        Rows.Add(new BoolRow("Elle konumlu (otomatik düzen dokunmaz)", () => Data().NumberPlacementManual, v => Update(d => d.NumberPlacementManual = v)));
+        Rows.Add(new TextRow("Not", () => "Numarayı fareyle tutup kablo boyunca sürükleyin; karşı yana geçirince öbür yana yazılır. "
+            + "Numara kilitliyse otomatik numaralandırma değiştirmez.", null));
     }
 
     private string DescribeEnd(PinRef pin)
@@ -508,5 +542,28 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
             v => s.SetDocumentProperty("Kablo numarası şablonu", () => settings.WireNumberFormat, x => settings.WireNumberFormat = x,
                 string.IsNullOrWhiteSpace(v) ? ProjectSettings.DefaultWireNumberFormat : v.Trim())));
         Rows.Add(new TextRow("Yer tutucular", () => "{prefix} sınıf harfi (K, F, Q...), {n} sıra, {page} sayfa, {column} kolon (kablo)", null));
+        BuildTextRows(settings.Text);
+    }
+
+    /// <summary>Proje geneli yazı tipi ve tanımlayıcı metin boyları (ekran ve PDF).</summary>
+    private void BuildTextRows(TextSettings text)
+    {
+        var s = _session!;
+        Rows.Add(new SectionRow("Yazılar (tüm proje)"));
+        var fonts = TextSettings.AvailableFonts.Contains(text.FontFamily, StringComparer.OrdinalIgnoreCase)
+            ? TextSettings.AvailableFonts
+            : [text.FontFamily, .. TextSettings.AvailableFonts];
+        Rows.Add(new ChoiceRow("Yazı tipi", fonts, () => text.FontFamily,
+            v => s.SetDocumentProperty("Yazı tipi", () => text.FontFamily, x => text.FontFamily = x, v)));
+        NumberRow Height(string label, Func<double> get, Action<double> set) =>
+            new(label, get, v => s.SetDocumentProperty(label, get, set, TextSettings.Clamp(v)));
+        Rows.Add(Height("Cihaz etiketi (mm)", () => text.ReferenceHeight, v => text.ReferenceHeight = v));
+        Rows.Add(Height("İşlev metni (mm)", () => text.DescriptionHeight, v => text.DescriptionHeight = v));
+        Rows.Add(Height("Çapraz referans (mm)", () => text.CrossReferenceHeight, v => text.CrossReferenceHeight = v));
+        Rows.Add(Height("Pin numarası (mm)", () => text.PinHeight, v => text.PinHeight = v));
+        Rows.Add(Height("Kablo numarası (mm)", () => text.WireNumberHeight, v => text.WireNumberHeight = v));
+        Rows.Add(Height("Potansiyel adı (mm)", () => text.PotentialNameHeight, v => text.PotentialNameHeight = v));
+        Rows.Add(Height("Sayfa bağlantısı (mm)", () => text.LinkHeight, v => text.LinkHeight = v));
+        Rows.Add(new TextRow("İpucu", () => "Boylar değişince Proje → Etiketleri düzenle ile çakışmaları giderin.", null));
     }
 }

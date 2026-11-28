@@ -23,6 +23,7 @@ yalnızca çizim alanı etkinken çalışır; özellik panelinde yazı yazarken 
 | Ctrl+A | Tümünü seç |
 | Del | Seçimi sil |
 | R | Seçimi 90° döndür; yerleştirme aracındayken önizlemeyi döndür |
+| Shift+R | Seçili cihazın etiketini sıradaki konuma al (sağ → alt → sol → üst) |
 | ← → ↑ ↓ | Seçimi bir grid adımı (5 mm) kaydır |
 | Shift + ok tuşları | Seçimi 1 mm kaydır |
 
@@ -58,6 +59,8 @@ yalnızca çizim alanı etkinken çalışır; özellik panelinde yazı yazarken 
 | Sağ tık (Seç aracında) | Bağlam menüsü: kes, kopyala, yapıştır, sil, döndür |
 | Sağ tık (diğer araçlarda) | İptal, seçim aracına dön |
 | Cihaza çift tık | Cihaz özellikleri penceresi |
+| Etiketi sürükle | Cihaz etiketini taşı (cihaz yerinde kalır; etiket cihazla birlikte taşınır) |
+| Kablo numarasını sürükle | Numarayı kablo boyunca kaydır; karşı yana geçince öbür yana yazılır |
 | Kabloya tık | Kablo bilgisi (numara, damar rengi, kesit, tip) sağ panelde |
 | Kütüphaneden sürükle-bırak | Sembol veya cihazı bırakılan noktaya yerleştir |
 | Kütüphanede çift tık | Sembol/cihaz aracını başlat |

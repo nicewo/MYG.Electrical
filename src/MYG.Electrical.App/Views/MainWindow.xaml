@@ -209,6 +209,10 @@
                 <Separator />
                 <MenuItem Header="Kabloları numaralandır (yalnızca eksikler)" Command="{Binding NumberWiresCommand}" CommandParameter="missing" />
                 <MenuItem Header="Tüm kabloları yeniden numaralandır" Command="{Binding NumberWiresCommand}" CommandParameter="all" />
+                <Separator />
+                <MenuItem Header="Etiketleri düzenle (aktif sayfa)" Command="{Binding ArrangeLabelsCommand}" CommandParameter="page" />
+                <MenuItem Header="Etiketleri düzenle (tüm proje)" Command="{Binding ArrangeLabelsCommand}" CommandParameter="all" />
+                <MenuItem Header="Seçili etiketi sıradaki konuma al" Command="{Binding CycleLabelCommand}" InputGestureText="Shift+R" />
             </MenuItem>
             <MenuItem Header="_Raporlar">
                 <MenuItem Header="Tüm raporlar (Excel .xlsx)…" Command="{Binding ExportReportsCommand}" />
@@ -306,6 +310,7 @@
                 <Button Style="{StaticResource TbButton}" ToolTip="Tasarım kuralları denetimi — DRC (F7)" Command="{Binding RunDrcCommand}"><Path Style="{StaticResource TbIcon}" Data="M8,1 L14,3.5 V8 C14,11.5 11,14 8,15 C5,14 2,11.5 2,8 V3.5 Z M5,8 L7.3,10.3 L11,6" /></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Kabloları numaralandır (eksikler)" Command="{Binding NumberWiresCommand}" CommandParameter="missing"><TextBlock Style="{StaticResource TbText}" Text="#" /></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Cihazları yeniden numaralandır (IEC 81346)" Command="{Binding RenumberDevicesCommand}"><TextBlock Style="{StaticResource TbText}" Text="K1" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Etiketleri düzenle — aktif sayfada cihaz etiketi, pin ve kablo numaralarını çakışmayacak yere al (elle konumlananlar kalır)" Command="{Binding ArrangeLabelsCommand}" CommandParameter="page"><Path Style="{StaticResource TbIcon}" Data="M2,2 H7 V7 H2 Z M9,3 H14 M9,6 H12 M2,10 H14 M2,13 H10" /></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Tüm raporlar — Excel (cihaz, BOM, klemens, kablo, PLC G/Ç)" Command="{Binding ExportReportsCommand}"><Path Style="{StaticResource TbIcon}" Data="M1,2 H15 V14 H1 Z M1,6 H15 M1,10 H15 M6,2 V14" /></Button>
             </ToolBar>
             <ToolBar Style="{StaticResource DarkToolBar}" Tag="view" Header="Görünüm" Band="0" BandIndex="7">
@@ -473,6 +478,7 @@
                                             <MenuItem Header="Sil" Command="{Binding DeleteCommand}" InputGestureText="Del" />
                                             <Separator />
                                             <MenuItem Header="Döndür 90°" Command="{Binding RotateCommand}" InputGestureText="R" />
+                                            <MenuItem Header="Etiketi sıradaki konuma al" Command="{Binding CycleLabelCommand}" InputGestureText="Shift+R" />
                                             <Separator />
                                             <MenuItem Header="Tümünü seç" Command="{Binding SelectAllCommand}" InputGestureText="Ctrl+A" />
                                             <MenuItem Header="Sayfaya sığdır" Command="{Binding ZoomFitCommand}" InputGestureText="F" />
@@ -489,6 +495,7 @@
                                         <KeyBinding Key="Down" Modifiers="Shift" Command="{Binding NudgeCommand}" CommandParameter="Down:fine" />
                                         <KeyBinding Key="Delete" Command="{Binding DeleteCommand}" />
                                         <KeyBinding Key="R" Command="{Binding RotateCommand}" />
+                                        <KeyBinding Key="R" Modifiers="Shift" Command="{Binding CycleLabelCommand}" />
                                         <KeyBinding Key="F" Command="{Binding ZoomFitCommand}" />
                                         <KeyBinding Key="PageDown" Command="{Binding NextPageCommand}" />
                                         <KeyBinding Key="PageUp" Command="{Binding PreviousPageCommand}" />

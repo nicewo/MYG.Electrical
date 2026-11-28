@@ -63,6 +63,7 @@ public sealed class KamaraFirin
         Records();
 
         Session.NumberWires(renumberAll: true);
+        Session.ArrangeLabels(allPages: true); // "Proje → Etiketleri düzenle"
         ProjectSymbols.Embed(doc, Catalog);
     }
 
