@@ -44,10 +44,13 @@ public class ToolbarXamlTests
             Assert.Equal(["file", "edit", "draw", "wire", "device", "page", "project", "view"], parsed.ToolBars.Select(t => (string)t.Tag));
             foreach (var bar in parsed.ToolBars)
             {
-                Assert.True(bar.ApplyTemplate() || bar.Template is not null);
+                // Dar ekranda (CI) sağdaki gruplar » taşma menüsüne geçebilir; şablon yine kurulmuş olmalı
                 Assert.NotNull(bar.Template.FindName("PART_ToolBarPanel", bar));
-                Assert.True(bar.ActualWidth > 20, $"{bar.Header} çizilmedi");
+                Assert.NotNull(bar.Template.FindName("PART_ToolBarOverflowPanel", bar));
+                Assert.True(bar.ActualWidth > 0, $"{bar.Header} çizilmedi");
             }
+            Assert.True(parsed.ToolBars[0].ActualWidth > 60);
+            Assert.True(parsed.ToolBars.Sum(t => t.Items.Count) >= 45);
             // Potansiyel ve bilgi alanı açılır menüleri
             var dropDowns = parsed.ToolBars.SelectMany(t => t.Items.OfType<Button>()).Where(b => b.ContextMenu is not null).ToList();
             Assert.Equal(2, dropDowns.Count);
