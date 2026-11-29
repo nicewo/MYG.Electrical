@@ -664,7 +664,17 @@ public sealed class DrawingCanvas : FrameworkElement
                 break;
 
             // Tasarım pininin adı / açıklaması ayrı tutulup taşınır
-            case EditorTool.Select when !ctrl && session.HitTestPinText(world, HitTolerance) is { } pinText:
+            // Çoklu seçim: seçimin herhangi bir yerinden (gövde, etiket, pin yazısı) tutunca hepsi birlikte taşınır;
+            // bu sırada yazıların tek başına taşınması kapalıdır
+            case EditorTool.Select when !ctrl && session.SelectedObjects.Count > 1 && session.SelectionGrabAt(world, HitTolerance) is { } grabbed:
+                _dragObjects = session.SelectedObjects;
+                _dragStart = world;
+                _dragSnapOrigin = grabbed.SnapPoint;
+                _dragApplied = Point2D.Zero;
+                CaptureMouse();
+                break;
+
+            case EditorTool.Select when !ctrl && session.SelectedObjects.Count <= 1 && session.HitTestPinText(world, HitTolerance) is { } pinText:
                 session.Select(pinText.Pin);
                 _pinTextTarget = pinText;
                 _pinTextBefore = pinText.Pin.TextStyle;
@@ -676,7 +686,7 @@ public sealed class DrawingCanvas : FrameworkElement
                 break;
 
             // Cihaz etiketi ve kablo numarası tutulup sürüklenir (cihaz/kablo yerinde kalır)
-            case EditorTool.Select when !ctrl && session.HitTestLabel(world, HitTolerance) is { } labelled:
+            case EditorTool.Select when !ctrl && session.SelectedObjects.Count <= 1 && session.HitTestLabel(world, HitTolerance) is { } labelled:
                 session.Select(labelled);
                 _labelTarget = labelled;
                 _labelBefore = EditorSession.LabelState.Of(labelled);
@@ -684,7 +694,7 @@ public sealed class DrawingCanvas : FrameworkElement
                 CaptureMouse();
                 break;
 
-            case EditorTool.Select when !ctrl && session.HitTestWireNumber(world, HitTolerance) is { } number:
+            case EditorTool.Select when !ctrl && session.SelectedObjects.Count <= 1 && session.HitTestWireNumber(world, HitTolerance) is { } number:
                 session.SelectWire(number.Wire);
                 _numberTarget = number;
                 _numberBefore = (number.Data.NumberAt, number.Data.NumberFlipped, number.Data.NumberPlacementManual);
@@ -875,6 +885,8 @@ public sealed class DrawingCanvas : FrameworkElement
         if (ActiveTool == EditorTool.Select && Session is not null && _dragObjects is null && _rubberStart is null)
         {
             Cursor = IsOverResizeHandle(screen) ? Cursors.SizeNWSE
+                : Session.SelectedObjects.Count > 1
+                    ? Session.SelectionGrabAt(_cursorWorld, HitTolerance) is not null ? Cursors.SizeAll : Cursors.Arrow
                 : Session.HitTestLabel(_cursorWorld, HitTolerance) is not null || Session.HitTestWireNumber(_cursorWorld, HitTolerance) is not null
                   || Session.HitTestPinText(_cursorWorld, HitTolerance) is not null
                     ? Cursors.SizeAll

@@ -1136,4 +1136,33 @@ public sealed class EditorSession
             pin.TextStyle = style;
         }
     }
+
+    /// <summary>
+    /// Çoklu seçimde tutma noktası: seçili nesnelerden birinin gövdesi, etiketi, pin numaraları veya pin yazıları
+    /// noktayı kapsıyorsa o nesne (seçim topluca taşınır). Yoksa null.
+    /// </summary>
+    public DrawingObject? SelectionGrabAt(Point2D world, double toleranceMm)
+    {
+        var layout = Annotations;
+        foreach (var o in SelectedObjects.Reverse())
+        {
+            if (ObjectBounds.Get(o, Catalog).Inflate(toleranceMm).Contains(world))
+            {
+                return o;
+            }
+            var hit = o switch
+            {
+                DeviceObject d => (layout.DeviceLabel(d)?.Bounds is { } b && b.Inflate(toleranceMm).Contains(world))
+                    || layout.PinLabels(d).Any(t => t.Bounds.Inflate(toleranceMm).Contains(world)),
+                DevicePinObject p => layout.DesignPinName(p).Bounds.Inflate(toleranceMm).Contains(world)
+                    || (layout.DesignPinDescription(p)?.Bounds is { } db && db.Inflate(toleranceMm).Contains(world)),
+                _ => false,
+            };
+            if (hit)
+            {
+                return o;
+            }
+        }
+        return null;
+    }
 }

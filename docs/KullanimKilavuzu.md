@@ -67,6 +67,9 @@ Kapak sayfası serbestçe tasarlanır; içindeki her şey seçilebilir, taşına
 - **Alan seçimi (AutoCAD/EPLAN gibi):** soldan sağa sürüklerseniz yalnızca tamamen alanın içinde kalanlar seçilir
   (turuncu çerçeve); sağdan sola sürüklerseniz alana değen her şey seçilir (yeşil kesikli çerçeve). Ctrl ile
   seçime eklenir.
+- **Çoklu seçimi taşıma:** birden fazla nesne seçiliyken seçimin herhangi bir yerinden (sembol, etiket, pin numarası,
+  pin yazısı) tutup sürükleyince hepsi birlikte taşınır. Bu sırada etiket ve yazılar tek başına taşınmaz; tek başına
+  taşımak için önce yalnız o nesneyi seçin.
 - **Döndürme:** R (90° adımlar). Sağ tık menüsünde de vardır.
 - **Kopyala / yapıştır:** Yapıştırılan cihazlar yeni tanım numarası alır (-K1 → -K2).
 

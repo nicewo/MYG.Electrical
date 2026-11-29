@@ -65,6 +65,22 @@ public class LabelPlacementTests
     }
 
     [Fact]
+    public void Multi_selection_is_grabbed_from_any_label_or_body()
+    {
+        var s = NewSession();
+        var k1 = Place(s, SymbolIds.Coil, 100, 100);
+        var k2 = Place(s, SymbolIds.Coil, 200, 100);
+        var labelPoint = s.Annotations.DeviceLabel(k1)!.Bounds.Center;
+        var pinPoint = s.Annotations.PinLabels(k2).First().Bounds.Center;
+
+        s.SelectMany([k1, k2]);
+        Assert.Same(k1, s.SelectionGrabAt(labelPoint, 0.2));
+        Assert.Same(k2, s.SelectionGrabAt(pinPoint, 0.2));
+        Assert.Same(k2, s.SelectionGrabAt(k2.Anchor, 0.2));
+        Assert.Null(s.SelectionGrabAt(new Point2D(10, 10), 0.2));
+    }
+
+    [Fact]
     public void Shift_r_cycles_clockwise_and_resets_offset()
     {
         var s = NewSession();
