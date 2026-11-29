@@ -62,6 +62,7 @@ public partial class MainWindow : Window, ICanvasController
         else
         {
             SaveLayout();
+            DockFloatingToolbars();
             SaveToolbars();
         }
         base.OnClosing(e);

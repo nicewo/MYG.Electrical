@@ -50,7 +50,8 @@ public class ToolbarXamlTests
                 Assert.True(bar.ActualWidth > 0, $"{bar.Header} çizilmedi");
             }
             Assert.True(parsed.ToolBars[0].ActualWidth > 60);
-            Assert.True(parsed.ToolBars.Sum(t => t.Items.Count) >= 45);
+            Assert.True(parsed.ToolBars.Sum(t => t.Items.Count) >= 40);
+            Assert.Equal(2, parsed.ToolBars.Select(t => t.Band).Distinct().Count()); // varsayılan iki satır
             // Potansiyel ve bilgi alanı açılır menüleri
             var dropDowns = parsed.ToolBars.SelectMany(t => t.Items.OfType<Button>()).Where(b => b.ContextMenu is not null).ToList();
             Assert.Equal(2, dropDowns.Count);

@@ -18,7 +18,7 @@ Bu kılavuz programın **şu anki sürümünde çalışan** özelliklerini anlat
 | Bölüm | İçerik |
 |---|---|
 | Üst menü | Dosya, Düzen, Görünüm, Ekle, Çizim, Sayfa, Araçlar, Yardım |
-| Araç çubukları | Gruplu küçük simgeler: **Dosya**, **Düzen**, **Çizim** (seç, çizgi, dikdörtgen, metin, resim, bilgi alanı ▾), **Bağlantı** (sembol, dirsek, T, çapraz, potansiyel ▾, sayfa bağlantısı), **Cihaz / PLC** (kutu, giriş/çıkış/güç/PE/haberleşme pinleri, cihaz oluştur), **Sayfa**, **Proje** (DRC, numaralandırma, raporlar), **Görünüm**. Menüdeki her iş buradan da yapılır. Grubu sol kenarındaki noktalı tutamaktan sürükleyerek sırasını ya da satırını değiştirin; sağ tık: grup göster/gizle, kilitle, varsayılan düzen. Düzen kapanışta kaydedilir. |
+| Araç çubukları | Gruplu küçük simgeler: **Dosya**, **Düzen**, **Çizim** (seç, çizgi, dikdörtgen, metin, resim, bilgi alanı ▾), **Bağlantı** (sembol, dirsek, T, çapraz, potansiyel ▾, sayfa bağlantısı), **Cihaz tasarımı** (kutu, güç/motor/DI/DO/AI/AO/PLC pinleri, cihaz oluştur), **Sayfa**, **Proje** (DRC, numaralandırma, raporlar), **Görünüm**. Varsayılan: iki satır, hepsi açık (yeni proje / yeni sayfa menüde). Grubu sol kenarındaki noktalı tutamaktan sürükleyerek sırasını ya da satırını değiştirin; alanın dışına çekerseniz ayrı küçük pencere olur, köşesindeki çarpıyla kapanır. Kapanan grubu **Görünüm → Araç çubukları**'ndan (veya araç alanında sağ tık) yeniden açınca varsayılan yerine döner. Düzen kapanışta kaydedilir. |
 | Sol panel | Proje ağacı, sayfalar, IEC sembol kütüphanesi (aranabilir) |
 | Orta | Çizim alanı: beyaz sayfa, grid, antet |
 | Sağ panel | Seçili nesnenin özellikleri; seçim yoksa sayfa ve proje (kapak/antet) bilgileri |
@@ -121,7 +121,7 @@ dosyası koyun ve programı yeniden açın (biçim: `docs/SymbolLibrary.md`).
 
 Kütüphanede olmayan bir PLC'yi (ör. **Delta AS228T**) sayfada çizip kütüphaneye ekleyebilirsiniz:
 
-1. **Ekle → Cihaz / PLC tasarımı → Cihaz kutusu** (veya araç çubuğundaki kesikli kutu): iki köşeye tıklayın.
+1. **Ekle → Cihaz tasarımı → Cihaz kutusu** (veya araç çubuğundaki kesikli kutu): iki köşeye tıklayın.
 2. **Giriş pini** aracını seçin, kutunun üst kenarının 5 mm üstüne tıklayın. Bağlantı adı penceresi açılır:
    `X0.0` yazın, Enter. Sonraki tıklamalarda pin adları **kendiliğinden artar**: X0.1, X0.2 … X0.15, X1.0
    (Delta AS: 16 bit). `I0.0` yazarsanız I0.7'den sonra I1.0 (Siemens), `X0` yazarsanız X1, X2, X3 gelir.

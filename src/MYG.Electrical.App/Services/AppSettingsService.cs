@@ -15,6 +15,9 @@ public sealed class AppSettings
     public List<ToolbarLayout> Toolbars { get; set; } = [];
     public bool ToolbarsLocked { get; set; }
 
+    /// <summary>Kayıtlı araç çubuğu düzeninin sürümü (varsayılan düzen değişince eski kayıt bırakılır).</summary>
+    public int ToolbarLayoutVersion { get; set; }
+
     /// <summary>Yeni projelerin kapak şablonu (boş = yerleşik Standart).</summary>
     public string DefaultCoverTemplate { get; set; } = string.Empty;
 
