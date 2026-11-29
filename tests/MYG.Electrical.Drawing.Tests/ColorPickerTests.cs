@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using MYG.Electrical.App.Controls;
 
@@ -21,22 +20,14 @@ public class ColorPickerTests
     }
 
     [Fact]
-    public void Clicking_the_swatch_opens_the_palette() => Sta.Run(() =>
+    public void Picker_builds_and_follows_bound_color() => Sta.Run(() =>
     {
+        // Açılır pencere sınamada açılmaz (CI'da masaüstü yok); yalnızca kurulum ve renk izleme
         var picker = new ColorPickerButton { Color = Color.FromRgb(0x8B, 0x4A, 0x2B) };
-        var window = new Window { Content = picker, Width = 300, Height = 200, ShowInTaskbar = false, Left = -3000, Top = -3000 };
-        window.Show();
-        try
-        {
-            picker.IsChecked = true;
-            Assert.True(picker.IsChecked);
-            Assert.Equal("#8B4A2B", ColorPickerButton.ToHex(picker.Color));
-            picker.Color = Colors.Gray;
-            Assert.Equal("#808080", ColorPickerButton.ToHex(picker.Color));
-        }
-        finally
-        {
-            window.Close();
-        }
+        picker.Measure(new Size(100, 50));
+        Assert.Equal("#8B4A2B", ColorPickerButton.ToHex(picker.Color));
+        picker.Color = Colors.Gray;
+        Assert.Equal("#808080", ColorPickerButton.ToHex(picker.Color));
+        Assert.Equal(Colors.Gray, ((SolidColorBrush)((System.Windows.Controls.Border)picker.Content).Background).Color);
     });
 }
