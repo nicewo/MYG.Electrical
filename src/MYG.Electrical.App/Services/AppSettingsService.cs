@@ -106,6 +106,15 @@ public sealed class AppSettingsService
     public ColorScheme GetColorScheme()
     {
         var scheme = ColorScheme.Default;
+        // Eski varsayılan faz renkleri (L1 kırmızı, L2 kahve, L3 siyah) kayıtlıysa yeni varsayılana (kahve, siyah, gri) geçer
+        if (Settings.Colors.TryGetValue("L1", out var l1) && Settings.Colors.TryGetValue("L2", out var l2) && Settings.Colors.TryGetValue("L3", out var l3)
+            && string.Equals(l1, "#E53935", StringComparison.OrdinalIgnoreCase) && string.Equals(l2, "#8D4B32", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(l3, "#242424", StringComparison.OrdinalIgnoreCase))
+        {
+            Settings.Colors.Remove("L1");
+            Settings.Colors.Remove("L2");
+            Settings.Colors.Remove("L3");
+        }
         foreach (var (name, hex) in Settings.Colors)
         {
             if (ColorScheme.TryParseHex(hex, out var c) && ColorSchemeProperties.TrySet(scheme, name, c, out var updated))

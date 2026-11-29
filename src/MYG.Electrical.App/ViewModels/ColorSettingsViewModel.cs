@@ -28,11 +28,23 @@ public sealed class ColorRow : ObservableObject
             {
                 OnPropertyChanged(nameof(Swatch));
                 OnPropertyChanged(nameof(IsValid));
+                OnPropertyChanged(nameof(Color));
             }
         }
     }
 
     public bool IsValid => ColorScheme.TryParseHex(_hex, out _);
+
+    /// <summary>Palet için renk (kod ile iki yönlü).</summary>
+    public Color Color
+    {
+        get => ColorScheme.TryParseHex(_hex, out var c) ? Color.FromArgb((byte)(c >> 24), (byte)(c >> 16), (byte)(c >> 8), (byte)c) : Colors.Black;
+        set
+        {
+            Hex = Controls.ColorPickerButton.ToHex(value);
+            OnPropertyChanged();
+        }
+    }
 
     public Brush Swatch
     {

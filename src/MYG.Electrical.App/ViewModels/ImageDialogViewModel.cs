@@ -89,10 +89,18 @@ public sealed class ImageDialogViewModel : ObservableObject
             if (SetField(ref _transparentColor, value))
             {
                 OnPropertyChanged(nameof(ColorBrush));
+                OnPropertyChanged(nameof(PickerColor));
                 OnPropertyChanged(nameof(ColorText));
                 UpdatePreview();
             }
         }
+    }
+
+    /// <summary>Palet için saydam renk (resimden tıklayarak da seçilir).</summary>
+    public Color PickerColor
+    {
+        get => WpfConvert.ToColor(_transparentColor | 0xFF000000);
+        set => TransparentColor = 0xFF000000 | ((uint)value.R << 16) | ((uint)value.G << 8) | value.B;
     }
 
     public Brush ColorBrush

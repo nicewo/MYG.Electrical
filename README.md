@@ -115,8 +115,8 @@ Ayrıntı: [docs/AutoWiring.md](docs/AutoWiring.md)
 ### Potansiyeller, renkli kablolar ve kablo numaraları
 - **Potansiyel** nesnesi (L1, L2, L3, N, PE, +24V, 0V, sinyal, haberleşme): adı, türü ve gerilimi kabloya geçer;
   sigorta ve klemenslerden, kontak ve kesicilerden (anahtarlı) ilerler, bobin ve yüklerde durur.
-- Kablolar potansiyel rengiyle çizilir (L1 kırmızı, L2 kahverengi, L3 siyah, N mavi, PE yeşil, +24V kırmızı,
-  0V koyu mavi, sinyal camgöbeği, haberleşme mor). Renkler **Araçlar → Renk ayarları**ndan değişir; renk tek
+- Kablolar potansiyel rengiyle çizilir (L1 kahverengi, L2 siyah, L3 gri — IEC 60445, N mavi, PE yeşil, +24V kırmızı,
+  0V koyu mavi, sinyal camgöbeği, haberleşme mor). Renkler **Araçlar → Renk ayarları**ndan değişir (renk kutusuna tıklayınca palet açılır); renk tek
   başına anlam taşımaz, ad her zaman yazılır. PDF isteğe göre siyah-beyaz.
 - **Sayfa bağlantısı** (kesme noktası): aynı adlı bağlantılar sayfalar arasında birleşir, karşı ucun
   `/sayfa.kolon` referansı yazılır.

@@ -165,7 +165,9 @@ pinlere de uygulanır. Cihaz oluşturulunca yazılar aynı yerde ve boyda kalır
   "Numara kilitli" işaretliyse otomatik numaralandırma dokunmaz.
 - **Proje → Kabloları numaralandır:** her iletkene (net) bir numara; potansiyele doğrudan bağlı hatlar
   potansiyelin adını alır. Şablon: proje özelliklerinde **Kablo no şablonu** (`{n}`, `{page}{column}`...).
-- **Araçlar → Renk ayarları:** potansiyel, sembol, çerçeve, metin, seçim ve hata renkleri. Renk yalnızca görsel
+- **Araçlar → Renk ayarları:** potansiyel, sembol, çerçeve, metin, seçim ve hata renkleri. Renk kutusuna tıklayınca
+  palet açılır: kablo renkleri (kahve, siyah, gri, mavi, yeşil-sarı…), hazır palet, özel renk alanı, kod (#RRGGBB) ve son
+  kullanılanlar. Varsayılan faz renkleri IEC 60445'e göre L1 kahverengi, L2 siyah, L3 gri. Renk yalnızca görsel
   yardımdır. **Dosya → PDF'i siyah-beyaz aktar** baskı için.
 
 ## 5b-1. Klemensler ve köprüler

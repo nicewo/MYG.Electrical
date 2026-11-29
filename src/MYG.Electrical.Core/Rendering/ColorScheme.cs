@@ -8,9 +8,10 @@ namespace MYG.Electrical.Core.Rendering;
 /// </summary>
 public sealed record ColorScheme
 {
-    public uint L1 { get; init; } = 0xFFE53935;
-    public uint L2 { get; init; } = 0xFF8D4B32;
-    public uint L3 { get; init; } = 0xFF242424;
+    /// <summary>Faz renkleri IEC 60445 / HD 308: L1 kahverengi, L2 siyah, L3 gri.</summary>
+    public uint L1 { get; init; } = 0xFF8B4A2B;
+    public uint L2 { get; init; } = 0xFF242424;
+    public uint L3 { get; init; } = 0xFF808080;
     public uint N { get; init; } = 0xFF1976D2;
     public uint PE { get; init; } = 0xFF159447;
     public uint DcPositive { get; init; } = 0xFFE53935;
