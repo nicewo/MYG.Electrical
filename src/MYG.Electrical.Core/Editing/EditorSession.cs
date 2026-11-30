@@ -879,8 +879,8 @@ public sealed partial class EditorSession
         var layout = Annotations;
         foreach (var w in _wires)
         {
-            if (_activePage.FindWireData(w.From, w.To) is { Number.Length: > 0 } data
-                && layout.WireNumber(w, data).Bounds.Inflate(toleranceMm).Contains(world))
+            if (_activePage.FindWireData(w.From, w.To) is { } data && layout.WireText(_activePage, w, data) is { Length: > 0 } text
+                && layout.WireNumber(w, data, text: text).Bounds.Inflate(toleranceMm).Contains(world))
             {
                 return (w, data);
             }

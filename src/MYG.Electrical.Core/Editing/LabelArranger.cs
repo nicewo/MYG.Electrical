@@ -187,13 +187,15 @@ public static class LabelArranger
         var changed = false;
         var placed = new List<Rect2D>();
         var numbered = wires.Select(w => (Wire: w, Data: list.FirstOrDefault(d => d.Connects(w.From, w.To))))
-            .Where(x => x.Data is { Number.Length: > 0 })
+            .Where(x => x.Data is not null)
+            .Select(x => (x.Wire, x.Data, Text: layout.WireText(page, x.Wire, x.Data)))
+            .Where(x => x.Text.Length > 0)
             .ToList();
-        foreach (var (w, data) in numbered.Where(x => x.Data!.NumberPlacementManual))
+        foreach (var (w, data, text) in numbered.Where(x => x.Data!.NumberPlacementManual))
         {
-            placed.Add(layout.WireNumber(w, data!).Bounds);
+            placed.Add(layout.WireNumber(w, data!, text: text).Bounds);
         }
-        foreach (var (w, data) in numbered.Where(x => !x.Data!.NumberPlacementManual)
+        foreach (var (w, data, text) in numbered.Where(x => !x.Data!.NumberPlacementManual)
                      .OrderBy(x => Math.Min(x.Wire.Start.X, x.Wire.End.X)).ThenBy(x => Math.Min(x.Wire.Start.Y, x.Wire.End.Y)))
         {
             var own = (w.Start, w.End);
@@ -203,7 +205,7 @@ public static class LabelArranger
             {
                 foreach (var at in WireNumberSpots)
                 {
-                    var t = layout.WireNumber(w, data!, at, flip);
+                    var t = layout.WireNumber(w, data!, at, flip, text);
                     var cost = RectCost(t.Bounds, symbols, rects.Concat(placed), others, area)
                         + (at == 0.5 ? 0 : MovePenalty * Math.Abs(at - 0.5)) + (flip ? MovePenalty : 0);
                     if (cost < best.Cost)

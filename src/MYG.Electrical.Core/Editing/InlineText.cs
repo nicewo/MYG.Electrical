@@ -93,9 +93,11 @@ public sealed partial class EditorSession
         }
         foreach (var w in _wires)
         {
-            if (_activePage.FindWireData(w.From, w.To) is { Number.Length: > 0 } data && layout.WireNumber(w, data) is var t && Hit(t.Bounds))
+            // Şemada tam etiket gösteriliyorsa da düzenlenen kablo numarasıdır (etiketin geri kalanı hesaplanır)
+            if (_activePage.FindWireData(w.From, w.To) is { } data && layout.WireText(_activePage, w, data) is { Length: > 0 } shown
+                && layout.WireNumber(w, data, text: shown) is var t && Hit(t.Bounds))
             {
-                return new(InlineTextKind.WireNumber, null, data.Number, t, Multiline: false, w);
+                return new(InlineTextKind.WireNumber, null, data.Number, t with { Text = data.Number }, Multiline: false, w);
             }
         }
         for (var i = objects.Count - 1; i >= 0; i--)

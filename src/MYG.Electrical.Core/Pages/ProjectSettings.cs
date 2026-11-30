@@ -17,6 +17,9 @@ public sealed class ProjectSettings
 
     /// <summary>Çizim gösterim tercihleri (EPLAN görünümü).</summary>
     public DisplaySettings Display { get; set; } = new();
+
+    /// <summary>Kablo etiketi formatı (şemada gösterim, etiket listesi / yazıcı çıktısı).</summary>
+    public Network.WireLabelSettings WireLabel { get; set; } = new();
 }
 
 /// <summary>

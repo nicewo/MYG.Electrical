@@ -19,6 +19,9 @@ public interface IDialogService
     /// <summary>Renk ayarları penceresi. Kaydet → true.</summary>
     bool ShowColorSettings(ViewModels.ColorSettingsViewModel vm);
 
+    /// <summary>Kablo etiketi tasarımı (Tamam → true).</summary>
+    bool ShowWireLabelDesigner(ViewModels.WireLabelDesignerViewModel vm);
+
     /// <summary>Resim ekle/ayarla penceresi. Tamam → true.</summary>
     bool ShowImageDialog(ViewModels.ImageDialogViewModel vm);
 

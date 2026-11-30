@@ -178,9 +178,12 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
                 end = ShortenAtTee(page!, w.To, end, start);
             }
             sink.DrawLine(start, end, new StrokeStyle(color, DrawingStyles.WireLine));
-            if (page?.FindWireData(w.From, w.To) is { Number.Length: > 0 } data)
+            var wireData = page?.FindWireData(w.From, w.To);
+            var label = page is null ? wireData?.Number ?? string.Empty : layout.WireText(page, w, wireData);
+            if (label.Length > 0)
             {
-                var t = layout.WireNumber(w, data);
+                var data = wireData ?? new Devices.WireData { A = w.From, B = w.To };
+                var t = layout.WireNumber(w, data, text: label);
                 sink.DrawText(t.Text, t.Position, t.Height, Colors.Text, t.Align);
                 if (layout.Display.WireNumberTick)
                 {

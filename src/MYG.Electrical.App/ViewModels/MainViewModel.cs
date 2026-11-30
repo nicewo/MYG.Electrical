@@ -102,6 +102,7 @@ public sealed class MainViewModel : ObservableObject
         PlacePageLinkCommand = new RelayCommand(PlacePageLink);
         NumberWiresCommand = new RelayCommand(p => NumberWires(string.Equals(p as string, "all", StringComparison.Ordinal)));
         RenumberDevicesCommand = new RelayCommand(RenumberDevices);
+        WireLabelFormatCommand = new RelayCommand(EditWireLabelFormat);
         ArrangeLabelsCommand = new RelayCommand(p => ArrangeLabels(string.Equals(p as string, "all", StringComparison.Ordinal)));
         PlaceTerminalCommand = new RelayCommand(p => PlaceTerminal(p as string ?? "iec.terminal"));
         BridgeTerminalsCommand = new RelayCommand(BridgeTerminals, () => SelectedTerminalCount() >= 2);
@@ -243,6 +244,20 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand PlacePageLinkCommand { get; }
     public RelayCommand NumberWiresCommand { get; }
     public RelayCommand ArrangeLabelsCommand { get; }
+    public RelayCommand WireLabelFormatCommand { get; }
+
+    /// <summary>Kablo etiketi tasarımı: format projeye kaydedilir (geri alınabilir).</summary>
+    private void EditWireLabelFormat()
+    {
+        var vm = new WireLabelDesignerViewModel(Session.Document, Session.Network);
+        if (!_dialogs.ShowWireLabelDesigner(vm))
+        {
+            return;
+        }
+        var settings = Session.Document.Settings;
+        Session.SetDocumentProperty("Kablo etiketi formatı", () => settings.WireLabel, v => settings.WireLabel = v, vm.ToSettings());
+        StatusMessage = $"Kablo etiketi: {vm.PresetName} · {vm.Example} (Raporlar → Kablo etiketleri ile yazıcı listesi)";
+    }
     public RelayCommand CycleLabelCommand { get; }
     public RelayCommand BridgeTerminalsCommand { get; }
     public RelayCommand PlaceTerminalCommand { get; }

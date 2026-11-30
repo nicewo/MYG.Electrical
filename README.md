@@ -146,6 +146,8 @@ Ayrıntı: [docs/AutoWiring.md](docs/AutoWiring.md)
   sayfa `n / N`, 0–9 kolon numaraları
 - Etiket yerleşimi: cihaz etiketi sürüklenir veya hazır konum (sağ/sol/üst/alt, Shift+R); **Etiketleri düzenle**
   komutu etiket, pin ve kablo numaralarını çakışmayacak yere alır; kablo numarası kablo boyunca sürüklenir
+- Kablo etiketi formatı: hazır şablonlar ve parçalarla (değişken + ayraç) tasarım, canlı önizleme; şemada numara ya
+  da tam etiket; etiket yazıcısı için iki uçlu kablo etiketi listesi (CSV / Excel)
 - Klemens blokları: aynı satıra eklenen klemens bloğa katılır, numara artar (-X1:1, 2, 3…); aynı potansiyeldeki
   komşular kendiliğinden köprülenir, köprü klemensler ayrılsa da kalır
 - EPLAN görünümü: kablo no çentiği, eğik T düğümü, dolu sayfa bağlantısı oku, resimli kontak aynası, EPLAN renkleri

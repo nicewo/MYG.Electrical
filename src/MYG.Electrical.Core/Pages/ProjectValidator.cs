@@ -22,6 +22,18 @@ public static class ProjectValidator
         doc.Settings.WireNumberFormat = string.IsNullOrWhiteSpace(doc.Settings.WireNumberFormat)
             ? ProjectSettings.DefaultWireNumberFormat : doc.Settings.WireNumberFormat;
         doc.Settings.Display ??= new DisplaySettings();
+        var label = doc.Settings.WireLabel ??= new Network.WireLabelSettings();
+        label.Parts = (label.Parts ?? []).Where(p => p is not null).ToList();
+        if (label.Parts.Count == 0)
+        {
+            label.Parts = Network.WireLabelPresets.Number.Parts.Select(p => p.Clone()).ToList();
+        }
+        foreach (var part in label.Parts)
+        {
+            part.Text ??= string.Empty;
+        }
+        label.Preset ??= string.Empty;
+        label.UserTemplates = (label.UserTemplates ?? []).Where(t => t is { Parts: not null } && !string.IsNullOrWhiteSpace(t.Name)).ToList();
         var text = doc.Settings.Text ??= new TextSettings();
         text.FontFamily = string.IsNullOrWhiteSpace(text.FontFamily) ? TextSettings.DefaultFontFamily : text.FontFamily.Trim();
         text.ReferenceHeight = TextSettings.Clamp(text.ReferenceHeight);

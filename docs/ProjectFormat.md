@@ -4,7 +4,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 
 ```json
 {
-  "formatVersion": 12,
+  "formatVersion": 13,
   "project": {
     "name": "Machine01",
     "company": "MYG TECH",
@@ -23,7 +23,15 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
       "fontFamily": "Arial", "referenceHeight": 3, "descriptionHeight": 2.5, "crossReferenceHeight": 2.5,
       "pinHeight": 2, "wireNumberHeight": 2.2, "potentialNameHeight": 3, "linkHeight": 2.5
     },
-    "display": { "wireNumberTick": true, "eplanJunctions": true, "eplanPageLinks": true, "graphicContactMirror": true }
+    "display": { "wireNumberTick": true, "eplanJunctions": true, "eplanPageLinks": true, "graphicContactMirror": true },
+    "wireLabel": {
+      "parts": [
+        { "token": "WireNumber", "text": "", "empty": "hideWithSeparator" },
+        { "token": null, "text": " | ", "empty": "hideWithSeparator" },
+        { "token": "Potential", "text": "", "empty": "question" }
+      ],
+      "preset": "Numara ve potansiyel", "showOnSchematic": false, "userTemplates": []
+    }
   },
   "pages": [
     {
@@ -133,6 +141,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 | 10 | Etiket ve yazı yerleşimi. Cihaz yerleşiminde `labelPlacement` (`auto` = sembolün varsayılanı, `right`, `left`, `top`, `bottom`, `hidden`), `labelOffsetX/Y` (mm kaydırma), `labelManual` (otomatik düzen dokunmaz), `pinLabelsVisible`, `pinLabelsFlipped`. Kablo verisinde `numberAt` (numaranın A ucundan oranı, 0–1), `numberFlipped`, `numberPlacementManual`. `projectSettings.text`: proje yazı tipi (`fontFamily`) ve tanımlayıcı metin boyları (mm). v9 dosyalar değişiklik gerektirmeden açılır; eksik alanlar varsayılanı alır (görünüm aynı kalır). |
 | 11 | Klemens blokları: cihaz yerleşiminde `terminalNumber` (blok içi numara, `-X1:3`), sayfada `terminalBridges` (köprülenen iki klemensin kimliği `a`, `b`; klemensler ayrılsa da köprü kalır, ağda iletken bağlantı sayılır). v10 dosyalar değişiklik gerektirmeden açılır. |
 | 12 | `projectSettings.display` (EPLAN görünümü: kablo no çentiği, eğik T düğümü, dolu sayfa bağlantısı oku, resimli kontak aynası; eski dosyalarda kapalı, yeni projelerde açık). Tasarım pininde `nameHeight`, `nameOffsetX/Y`, `descriptionHeight`, `descriptionOffsetX/Y`. Sembolde `image` şekli (`x`, `y`, `width`, `height`, `data` base64) ve metinde `rightAligned`; sembol pininde `labelX`, `labelY`, `labelHeight`, `labelAlign` (pin adının tasarımdaki yeri). v11 dosyalar değişiklik gerektirmeden açılır. |
+| 13 | `projectSettings.wireLabel`: kablo etiketi formatı (`parts`: değişken `token` ya da sabit `text`, boş değer kuralı `empty`: `hideWithSeparator`, `hide`, `question`), hazır şablon adı `preset`, şemada tam etiket `showOnSchematic`, kullanıcı şablonları `userTemplates`. Değişkenler: WireNumber, CableType, CrossSection, Color, Description, From/ToDevice, From/ToDeviceDescription, From/ToTerminal, From/ToPin, From/ToPotential, From/ToPage, Potential, Voltage, PotentialKind, Page, Column. v12 dosyalar "sadece kablo numarası" formatıyla açılır. |
 
 > **Bilinen hata (37afe6e):** Bu commit'teki derleme, sürüm sabiti 2'de kaldığı için resim içeren dosyaları
 > `"formatVersion": 2` olarak yazdı. Bu dosyalar güncel sürümde sorunsuz açılır ve bir sonraki kayıtta 3 olur.

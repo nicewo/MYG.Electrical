@@ -49,6 +49,9 @@ public sealed class DialogService : IDialogService
     public bool ShowCreateDevice(ViewModels.CreateDeviceViewModel vm) =>
         new Views.CreateDeviceWindow(vm) { Owner = Owner }.ShowDialog() == true;
 
+    public bool ShowWireLabelDesigner(ViewModels.WireLabelDesignerViewModel vm) =>
+        new Views.WireLabelDesignerWindow(vm) { Owner = Owner }.ShowDialog() == true;
+
     public bool ShowColorSettings(ViewModels.ColorSettingsViewModel vm) =>
         new Views.ColorSettingsWindow(vm) { Owner = Owner }.ShowDialog() == true;
 

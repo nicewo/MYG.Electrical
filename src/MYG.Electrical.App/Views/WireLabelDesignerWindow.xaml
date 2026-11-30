@@ -1,0 +1,206 @@
+<Window x:Class="MYG.Electrical.App.Views.WireLabelDesignerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Kablo etiketi tasarımı" Icon="/Assets/myg-electrical.ico" Width="900" Height="760" MinWidth="720" MinHeight="560"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource AnthraciteBrush}" Foreground="{StaticResource TextBrush}">
+    <Window.Resources>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,10,0,4" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="Chip" TargetType="Button">
+            <Setter Property="Margin" Value="0,0,4,4" />
+            <Setter Property="Padding" Value="8,3" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="14">
+        <!-- Alt düğmeler -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" LastChildFill="False">
+            <TextBlock x:Name="ErrorText" DockPanel.Dock="Left" Foreground="#FFEF5350" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="500" />
+            <Button DockPanel.Dock="Right" Content="İptal" IsCancel="True" MinWidth="90" />
+            <Button DockPanel.Dock="Right" Content="Tamam" IsDefault="True" MinWidth="90" Margin="0,0,8,0" Click="OnOk" />
+        </DockPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- 1. Hazır formatlar -->
+                <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,4" Text="1. Hazır format seçin (örnekler projenizdeki kablolardan)" />
+                <ItemsControl ItemsSource="{Binding Presets}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,6,6">
+                                <Button Command="{Binding DataContext.ApplyPresetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}" Padding="10,6" MinWidth="150" HorizontalContentAlignment="Left">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Example}" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource MutedTextBrush}"
+                                                   MaxWidth="260" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Content="✕" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="3,0" FontSize="10" Margin="0,1,1,0"
+                                        ToolTip="Kayıtlı formatı sil" Command="{Binding DataContext.DeleteTemplateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsUser}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- 2. Parça şeridi -->
+                <DockPanel Margin="0,10,0,4">
+                    <TextBlock Style="{StaticResource Caption}" Margin="0" Text="2. Etiketin parçaları (sürükleyerek sıralayın, ✕ ile silin)" />
+                    <Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="Temizle" Padding="8,1" Command="{Binding ClearCommand}" />
+                    <TextBlock Text="{Binding PresetName, StringFormat='  ({0})'}" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" />
+                </DockPanel>
+                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="3" Padding="6" MinHeight="44" Background="{StaticResource PanelBrush}">
+                    <ItemsControl x:Name="Strip" ItemsSource="{Binding Parts}" AllowDrop="True">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="ChipBorder" Margin="0,0,4,4" Padding="4,2" CornerRadius="3" BorderThickness="1" Cursor="SizeAll"
+                                        BorderBrush="{StaticResource BorderBrush}" Background="{StaticResource AnthraciteBrush}"
+                                        AllowDrop="True" PreviewMouseLeftButtonDown="OnChipMouseDown" PreviewMouseMove="OnChipMouseMove" Drop="OnChipDrop">
+                                    <StackPanel Orientation="Horizontal">
+                                        <!-- Değişken: adı ve boş değer kuralı -->
+                                        <StackPanel x:Name="TokenPanel" Orientation="Horizontal">
+                                            <TextBlock x:Name="TokenName" Text="{Binding Name}" FontWeight="SemiBold" Foreground="#FF64B5F6" VerticalAlignment="Center" Margin="2,0,4,0" />
+                                            <ComboBox ItemsSource="{Binding Policies}" SelectedItem="{Binding Empty}" DisplayMemberPath="Text" FontSize="10" Padding="3,0"
+                                                      ToolTip="Bu kabloda değer yoksa ne olsun" />
+                                        </StackPanel>
+                                        <!-- Sabit metin: düzenlenebilir -->
+                                        <TextBox x:Name="LiteralBox" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" MinWidth="22" FontFamily="Consolas"
+                                                 ToolTip="Sabit metin (boşluk dahil)" Visibility="Collapsed" />
+                                        <Button Content="◀" Padding="3,0" Margin="4,0,0,0" FontSize="10" ToolTip="Sola"
+                                                Command="{Binding DataContext.MoveLeftCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                                        <Button Content="▶" Padding="3,0" Margin="1,0,0,0" FontSize="10" ToolTip="Sağa"
+                                                Command="{Binding DataContext.MoveRightCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                                        <Button Content="✕" Padding="3,0" Margin="1,0,0,0" FontSize="10" ToolTip="Sil"
+                                                Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsToken}" Value="False">
+                                        <Setter TargetName="TokenPanel" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="LiteralBox" Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsUnknown}" Value="True">
+                                        <Setter TargetName="TokenName" Property="Foreground" Value="#FFEF5350" />
+                                        <Setter TargetName="ChipBorder" Property="BorderBrush" Value="#FFEF5350" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+                <TextBlock Text="{Binding Example}" FontFamily="Consolas" FontSize="16" Margin="2,6,0,0" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Problem}" Foreground="#FFEF5350" Margin="2,2,0,0" />
+
+                <!-- Parça ekle -->
+                <TextBlock Style="{StaticResource Caption}" Text="Parça ekle (tıklayınca şeridin sonuna eklenir)" />
+                <ItemsControl ItemsSource="{Binding TokenGroups}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,0,0,2">
+                                <TextBlock Text="{Binding Name}" Width="70" VerticalAlignment="Top" Margin="0,4,0,0" Foreground="{StaticResource MutedTextBrush}" />
+                                <ItemsControl ItemsSource="{Binding Tokens}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource Chip}" Content="{Binding Name}" ToolTip="{Binding Key}"
+                                                    Command="{Binding DataContext.AddTokenCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding Key}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel Margin="0,2,0,0">
+                    <TextBlock Text="Ayraç" Width="70" VerticalAlignment="Top" Margin="0,4,0,0" Foreground="{StaticResource MutedTextBrush}" />
+                    <WrapPanel>
+                        <ItemsControl ItemsSource="{Binding Separators}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource Chip}" Content="{Binding Text}" FontFamily="Consolas" MinWidth="34"
+                                            Command="{Binding DataContext.AddSeparatorCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding Value}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Style="{StaticResource Chip}" Content="Sabit metin…" Command="{Binding AddTextCommand}" ToolTip="Serbest yazı (ör. 'KABLO ')" />
+                    </WrapPanel>
+                </DockPanel>
+
+                <!-- 3. Önizleme -->
+                <TextBlock Style="{StaticResource Caption}" Text="3. Önizleme (projedeki kablolar)" />
+                <ItemsControl ItemsSource="{Binding Preview}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="2,3">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" Foreground="#FFFFB300" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Wire}" Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Label}" FontFamily="Consolas" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Gösterim ve kayıt -->
+                <TextBlock Style="{StaticResource Caption}" Text="Şemada kablonun üstünde" />
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Content="Sadece kablo numarası (önerilen)" IsChecked="{Binding NumberOnSchematic}" Margin="0,0,16,0" />
+                    <RadioButton Content="Tam etiket" IsChecked="{Binding ShowOnSchematic}" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0"
+                           Text="Tam etiket her zaman Raporlar → Kablo etiketleri listesinde (CSV / Excel) kullanılır: her kablonun iki ucu için bir satır, etiket yazıcısının programına aktarılır." />
+
+                <TextBlock Style="{StaticResource Caption}" Text="Formatı şablon olarak kaydet" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBox Text="{Binding TemplateName, UpdateSourceTrigger=PropertyChanged}" Width="240" ToolTip="Şablon adı (ör. Pano kablo etiketi)" />
+                    <Button Content="Kaydet" Margin="6,0,0,0" Padding="10,2" Command="{Binding SaveTemplateCommand}" />
+                </StackPanel>
+
+                <CheckBox Content="Gelişmiş: metin olarak düzenle" IsChecked="{Binding Advanced}" Margin="0,14,0,4" />
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Advanced}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBox Text="{Binding AdvancedText, UpdateSourceTrigger=PropertyChanged, Delay=300}" FontFamily="Consolas" />
+                    <TextBlock Style="{StaticResource Hint}" Text="Değişkenler {WireNumber} gibi yazılır; düz parantez için {{ ve }}. Değişken adları üstteki düğmelerin ipucunda görünür." />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

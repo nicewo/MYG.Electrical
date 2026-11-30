@@ -222,6 +222,7 @@
                 <Separator />
                 <MenuItem Header="Kabloları numaralandır (yalnızca eksikler)" Command="{Binding NumberWiresCommand}" CommandParameter="missing" />
                 <MenuItem Header="Tüm kabloları yeniden numaralandır" Command="{Binding NumberWiresCommand}" CommandParameter="all" />
+                <MenuItem Header="Kablo etiketi formatı…" Command="{Binding WireLabelFormatCommand}" />
                 <Separator />
                 <MenuItem Header="Etiketleri düzenle (aktif sayfa)" Command="{Binding ArrangeLabelsCommand}" CommandParameter="page" />
                 <MenuItem Header="Etiketleri düzenle (tüm proje)" Command="{Binding ArrangeLabelsCommand}" CommandParameter="all" />
@@ -238,6 +239,7 @@
                 <MenuItem Header="Klemens planı (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="TerminalPlan" />
                 <MenuItem Header="Kablo listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="CableList" />
                 <MenuItem Header="PLC G/Ç listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PlcIoList" />
+                <MenuItem Header="Kablo etiketleri — etiket yazıcısı için (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="WireMarkers" />
             </MenuItem>
             <MenuItem Header="_Araçlar">
                 <MenuItem Header="Renk ayarları…" Command="{Binding OpenColorSettingsCommand}" />
@@ -333,7 +335,8 @@
                 <Button Style="{StaticResource TbButton}" ToolTip="Kabloları numaralandır (eksikler)" Command="{Binding NumberWiresCommand}" CommandParameter="missing"><TextBlock Style="{StaticResource TbText}" Text="#" /></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Cihazları yeniden numaralandır (IEC 81346)" Command="{Binding RenumberDevicesCommand}"><TextBlock Style="{StaticResource TbText}" Text="K1" /></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Etiketleri düzenle — aktif sayfada cihaz etiketi, pin ve kablo numaralarını çakışmayacak yere al (elle konumlananlar kalır)" Command="{Binding ArrangeLabelsCommand}" CommandParameter="page"><Path Style="{StaticResource TbIcon}" Data="M2,2 H7 V7 H2 Z M9,3 H14 M9,6 H12 M2,10 H14 M2,13 H10" /></Button>
-                <Button Style="{StaticResource TbButton}" ToolTip="Tüm raporlar — Excel (cihaz, BOM, klemens, kablo, PLC G/Ç)" Command="{Binding ExportReportsCommand}"><Path Style="{StaticResource TbIcon}" Data="M1,2 H15 V14 H1 Z M1,6 H15 M1,10 H15 M6,2 V14" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Kablo etiketi formatı — hazır şablon seç, parçalarla düzenle, önizle" Command="{Binding WireLabelFormatCommand}"><Path Style="{StaticResource TbIcon}" Data="M1,8 H4 M12,8 H15 M4,5 H12 V11 H4 Z M6,8 H10" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Tüm raporlar — Excel (cihaz, BOM, klemens, kablo, PLC G/Ç, kablo etiketleri)" Command="{Binding ExportReportsCommand}"><Path Style="{StaticResource TbIcon}" Data="M1,2 H15 V14 H1 Z M1,6 H15 M1,10 H15 M6,2 V14" /></Button>
             </ToolBar>
             <ToolBar Style="{StaticResource DarkToolBar}" Tag="view" Header="Görünüm" Band="1" BandIndex="3">
                 <Button Style="{StaticResource TbButton}" ToolTip="Yakınlaştır (Ctrl++)" Command="{Binding ZoomInCommand}"><Path Style="{StaticResource TbIcon}" Data="M6,1 A5,5 0 1 1 6,11 A5,5 0 1 1 6,1 Z M9.5,9.5 L14,14 M3.5,6 H8.5 M6,3.5 V8.5" /></Button>

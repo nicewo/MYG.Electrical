@@ -18,6 +18,7 @@ public enum ReportKind
     TerminalPlan,
     CableList,
     PlcIoList,
+    WireMarkers,
 }
 
 /// <summary>Proje raporları: cihaz listesi, malzeme listesi (BOM), klemens planı, kablo listesi, PLC G/Ç listesi.</summary>
@@ -29,6 +30,7 @@ public static class ProjectReports
         ReportKind.BillOfMaterials => "Malzeme listesi",
         ReportKind.TerminalPlan => "Klemens plani",
         ReportKind.CableList => "Kablo listesi",
+        ReportKind.WireMarkers => "Kablo etiketleri",
         _ => "PLC GC listesi",
     };
 
@@ -38,6 +40,7 @@ public static class ProjectReports
         ReportKind.BillOfMaterials => BillOfMaterials(doc),
         ReportKind.TerminalPlan => TerminalPlan(doc, network, catalog),
         ReportKind.CableList => CableList(doc, network),
+        ReportKind.WireMarkers => WireMarkers(doc, network),
         _ => PlcIoList(doc, network, catalog),
     };
 
@@ -134,6 +137,40 @@ public static class ProjectReports
             }
         }
         return new("Kablo listesi", ["Kablo no", "Kaynak", "Hedef", "Potansiyel", "Renk", "Kesit", "Kablo tipi", "Konum", "Açıklama"], rows);
+    }
+
+    /// <summary>
+    /// Kablo etiketleri (etiket yazıcısı için): her kablo parçasının iki ucu için bir satır; etiket metni proje
+    /// ayarındaki formatla, o parçanın kendi kaynak ve hedefinden üretilir. Etiketi boş kablolar atlanır.
+    /// </summary>
+    public static ReportTable WireMarkers(ProjectDocument doc, ProjectNetwork network)
+    {
+        var parts = doc.Settings.WireLabel.Parts;
+        var rows = new List<IReadOnlyList<string>>();
+        foreach (var page in doc.Pages)
+        {
+            if (!network.Wires.TryGetValue(page, out var wires))
+            {
+                continue;
+            }
+            foreach (var w in wires.OrderBy(w => PageLayoutColumn(page, w)).ThenBy(w => Math.Min(w.Start.Y, w.End.Y)))
+            {
+                var context = WireLabelContext.Create(doc, network, page, w);
+                var label = WireLabelFormatter.Format(parts, context).Text;
+                if (label.Length == 0)
+                {
+                    continue;
+                }
+                var number = context.Data?.Number ?? string.Empty;
+                var location = context.Location?.ToString() ?? string.Empty;
+                foreach (var (side, end) in new[] { ("Kaynak", context.From), ("Hedef", context.To) })
+                {
+                    rows.Add([label, number, side, end.Name, context.Potential?.Name ?? string.Empty,
+                        context.Data?.CrossSection ?? string.Empty, context.Data?.Color ?? string.Empty, location]);
+                }
+            }
+        }
+        return new("Kablo etiketleri", ["Etiket", "Kablo no", "Uç", "Bağlı uç", "Potansiyel", "Kesit", "Renk", "Konum"], rows);
     }
 
     /// <summary>PLC G/Ç listesi: PLC parçalarının (A) giriş/çıkış pinleri, adres, işlev metni ve bağlı saha cihazı.</summary>

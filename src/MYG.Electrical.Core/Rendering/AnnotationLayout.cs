@@ -318,8 +318,9 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
     /// Kablo numarasının yeri. Konum kablonun A ucundan orandır (kablo yönü yeniden hesaplanınca da aynı yerde kalır);
     /// yatay kabloda üstte (ters: altta), dikeyde sağda (ters: solda).
     /// </summary>
-    public PlacedText WireNumber(WireConnection w, WireData data, double? at = null, bool? flipped = null)
+    public PlacedText WireNumber(WireConnection w, WireData data, double? at = null, bool? flipped = null, string? text = null)
     {
+        data = text is null ? data : CloneWithNumber(data, text);
         var p = WirePoint(w, data, at);
         var h = Text.WireNumberHeight;
         var flip = flipped ?? data.NumberFlipped;
@@ -343,6 +344,27 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         return flip
             ? new PlacedText(data.Number, p + new Point2D(-0.8, 0), h, TextAlign.Right, false)
             : new PlacedText(data.Number, p + new Point2D(0.8, 0), h, TextAlign.Left, false);
+    }
+
+    private static WireData CloneWithNumber(WireData data, string text)
+    {
+        var copy = data.Clone();
+        copy.Number = text;
+        return copy;
+    }
+
+    /// <summary>
+    /// Şemada kablonun üstüne yazılacak metin: proje ayarında "şemada tam etiket" açıksa etiket formatı, değilse
+    /// kablo numarası. Etiket listesi / yazıcı çıktısı her zaman formatı kullanır.
+    /// </summary>
+    public string WireText(Page page, WireConnection w, WireData? data)
+    {
+        var label = document?.Settings?.WireLabel;
+        if (label is null || !label.ShowOnSchematic || document is null || Network.WireLabelFormatter.IsNumberOnly(label.Parts))
+        {
+            return data?.Number ?? string.Empty;
+        }
+        return Network.WireLabelFormatter.Format(label.Parts, Network.WireLabelContext.Create(document, network, page, w)).Text;
     }
 
     /// <summary>Numaranın kablo üzerindeki noktası (A ucundan oran).</summary>

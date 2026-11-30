@@ -1,5 +1,5 @@
 {
-  "formatVersion": 12,
+  "formatVersion": 13,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -30,6 +30,18 @@
       "eplanJunctions": false,
       "eplanPageLinks": false,
       "graphicContactMirror": false
+    },
+    "wireLabel": {
+      "parts": [
+        {
+          "token": "WireNumber",
+          "text": "",
+          "empty": "hideWithSeparator"
+        }
+      ],
+      "preset": "Sadece kablo numarası",
+      "showOnSchematic": false,
+      "userTemplates": []
     }
   },
   "pages": [

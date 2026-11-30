@@ -180,6 +180,30 @@ pinlere de uygulanır. Cihaz oluşturulunca yazılar aynı yerde ve boyda kalır
   kullanılanlar. Varsayılan faz renkleri IEC 60445'e göre L1 kahverengi, L2 siyah, L3 gri. Renk yalnızca görsel
   yardımdır. **Dosya → PDF'i siyah-beyaz aktar** baskı için.
 
+## 5a-2. Kablo etiketi formatı ve etiket yazıcısı listesi
+
+**Proje → Kablo etiketi formatı…** (Proje araç çubuğunda da var):
+
+1. **Hazır format** kartından başlayın: sadece numara, cihazdan cihaza, terminal detaylı (`-Q1:2 → -T1:L1`),
+   numara ve potansiyel, kaynak/hedef potansiyel, tam detaylı. Kartlarda projenizdeki gerçek kablodan örnek görünür.
+2. **Parçalar:** etiket, kutucuklardan oluşur. Alttaki düğmelerden değişken (Kablo no, Kaynak cihaz, Kaynak uç,
+   Hedef cihaz, Potansiyel, Gerilim, Sayfa, Kolon…), ayraç (`|`, `→`, `:`, `-`, `/`…) ya da sabit metin ekleyin;
+   kutucukları sürükleyerek veya ◀ ▶ ile sıralayın, ✕ ile silin. Her değişkende **boşsa** ne olacağı seçilir:
+   *ayraçla gizle* (eksik uçta `-Q1: →` yerine `-Q1 →`), *gizle* ya da *? yaz*.
+3. **Önizleme:** projedeki kablolardan birkaç satır; o kabloda bulunmayan bilgi sarı yazıyla belirtilir. Projede
+   kablo yoksa önizleme örnek veriyle yapılır ve öyle yazar.
+4. **Şemada:** *sadece kablo numarası* (önerilen) ya da *tam etiket*.
+5. Formatı ad vererek **şablon** olarak kaydedebilirsiniz; proje dosyasıyla saklanır. **Gelişmiş** kutusu formatı
+   metin olarak (`{WireNumber} | {Potential}`) gösterir; tanınmayan değişken kırmızı uyarılır.
+
+Etiket her kablo parçası için ayrı hesaplanır: aynı potansiyeldeki parçaların kaynağı/hedefi farklıdır; T düğümüne
+bağlı uçta öbür daldaki en yakın cihaz alınır, potansiyel ve sayfa bağlantısı uçlarında adları kullanılır. Kablo
+numaraları (net) değişmez, kilitli numaralar korunur.
+
+**Raporlar → Kablo etiketleri (CSV)** ve Excel raporlarındaki *Kablo etiketleri* sayfası: her kablonun iki ucu için
+bir satır (etiket, kablo no, uç, bağlı uç, potansiyel, kesit, renk, konum). Etiket yazıcısının (Partex, Brady, Phoenix
+vb.) programına doğrudan aktarılır.
+
 ## 5b-1. Klemensler ve köprüler
 
 - **Klemens aracı** (Bağlantı araç çubuğu veya kütüphaneden klemens): ilk klemens yeni bir blok açar (-X1:1).

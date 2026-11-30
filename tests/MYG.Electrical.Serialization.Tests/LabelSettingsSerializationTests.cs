@@ -110,3 +110,35 @@ public class TerminalSerializationTests
         Assert.True(Assert.Single(lp.TerminalBridges).Connects(a.Id, b.Id));
     }
 }
+
+/// <summary>Format 13: kablo etiketi formatı.</summary>
+public class WireLabelSerializationTests
+{
+    [Fact]
+    public void Wire_label_format_and_user_templates_round_trip_and_old_files_default()
+    {
+        var doc = ProjectSerializerTests.SampleProject();
+        doc.Settings.WireLabel = new Core.Network.WireLabelSettings
+        {
+            Parts = Core.Network.WireLabelFormatter.Parse("{WireNumber} | {FromDevice}:{FromTerminal}"),
+            Preset = "",
+            ShowOnSchematic = true,
+            UserTemplates = [new() { Name = "Pano", Parts = Core.Network.WireLabelFormatter.Parse("{FromDevice} - {ToDevice}") }],
+        };
+        doc.Settings.WireLabel.Parts[^1].Empty = Core.Network.EmptyValuePolicy.Question;
+
+        var loaded = ProjectSerializer.Deserialize(ProjectSerializer.Serialize(doc));
+        var w = loaded.Settings.WireLabel;
+        Assert.Equal("{WireNumber} | {FromDevice}:{FromTerminal}", Core.Network.WireLabelFormatter.ToText(w.Parts));
+        Assert.Equal(Core.Network.EmptyValuePolicy.Question, w.Parts[^1].Empty);
+        Assert.True(w.ShowOnSchematic);
+        Assert.Equal("Pano", Assert.Single(w.UserTemplates).Name);
+
+        var node = System.Text.Json.Nodes.JsonNode.Parse(ProjectSerializer.Serialize(doc))!.AsObject();
+        node["formatVersion"] = 12;
+        node["projectSettings"]!.AsObject().Remove("wireLabel");
+        var old = ProjectSerializer.Deserialize(node.ToJsonString());
+        Assert.True(Core.Network.WireLabelFormatter.IsNumberOnly(old.Settings.WireLabel.Parts));
+        Assert.False(old.Settings.WireLabel.ShowOnSchematic);
+    }
+}
