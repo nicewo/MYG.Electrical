@@ -20,6 +20,8 @@ public sealed class SectionRow(string title) : PropertyRow(title)
 public sealed class TextRow(string label, Func<string> getter, Action<string>? setter) : PropertyRow(label)
 {
     public bool IsReadOnly => setter is null;
+    internal Func<string> Getter => getter;
+    internal Action<string>? Setter => setter;
 
     public string Value
     {
@@ -38,18 +40,23 @@ public sealed class TextRow(string label, Func<string> getter, Action<string>? s
 }
 
 /// <summary>Sayısal değer (mm, derece...). Geçersiz girişte eski değere döner.</summary>
-public sealed class NumberRow(string label, Func<double> getter, Action<double>? setter, string format = "0.##") : PropertyRow(label)
+/// <remarks><paramref name="mixed"/>: çoklu seçimde değerler farklıysa "*" gösterilir.</remarks>
+public sealed class NumberRow(string label, Func<double> getter, Action<double>? setter, string format = "0.##", Func<bool>? mixed = null)
+    : PropertyRow(label)
 {
     public bool IsReadOnly => setter is null;
+    internal Func<double> Getter => getter;
+    internal Action<double>? Setter => setter;
+    internal string Format => format;
 
     public string Value
     {
-        get => getter().ToString(format, CultureInfo.CurrentCulture);
+        get => mixed?.Invoke() == true ? MultiSelection.Mixed : getter().ToString(format, CultureInfo.CurrentCulture);
         set
         {
             var normalized = value.Trim().Replace(',', '.');
             if (setter is not null && double.TryParse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture, out var v)
-                && double.IsFinite(v) && Math.Abs(v - getter()) > double.Epsilon)
+                && double.IsFinite(v) && (mixed?.Invoke() == true || Math.Abs(v - getter()) > double.Epsilon))
             {
                 setter(v);
             }
@@ -63,6 +70,8 @@ public sealed class NumberRow(string label, Func<double> getter, Action<double>?
 public sealed class ChoiceRow(string label, IReadOnlyList<string> options, Func<string> getter, Action<string> setter) : PropertyRow(label)
 {
     public IReadOnlyList<string> Options { get; } = options;
+    internal Func<string> Getter => getter;
+    internal Action<string> Setter => setter;
 
     public string Value
     {
@@ -80,16 +89,20 @@ public sealed class ChoiceRow(string label, IReadOnlyList<string> options, Func<
     public override void Refresh() => OnPropertyChanged(nameof(Value));
 }
 
-public sealed class BoolRow(string label, Func<bool> getter, Action<bool> setter) : PropertyRow(label)
+/// <remarks><paramref name="mixed"/>: çoklu seçimde değerler farklıysa kutu belirsiz (■) görünür.</remarks>
+public sealed class BoolRow(string label, Func<bool> getter, Action<bool> setter, Func<bool>? mixed = null) : PropertyRow(label)
 {
-    public bool Value
+    internal Func<bool> Getter => getter;
+    internal Action<bool> Setter => setter;
+
+    public bool? Value
     {
-        get => getter();
+        get => mixed?.Invoke() == true ? null : getter();
         set
         {
-            if (value != getter())
+            if (value is bool b && (mixed?.Invoke() == true || b != getter()))
             {
-                setter(value);
+                setter(b);
             }
             OnPropertyChanged();
         }

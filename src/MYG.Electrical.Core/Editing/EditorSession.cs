@@ -227,6 +227,28 @@ public sealed partial class EditorSession
         AfterChange(affected);
     }
 
+    /// <summary>
+    /// Bloğun içindeki bütün değişiklikleri tek geri alma adımında toplar:
+    /// <c>using (session.BeginBatch("Yazı boyu")) { ... }</c>.
+    /// </summary>
+    public IDisposable BeginBatch(string description)
+    {
+        History.BeginGroup();
+        var page = _activePage;
+        return new BatchScope(() => History.EndGroup(commands => new PageCompositeCommand(description, page, commands)));
+    }
+
+    private sealed class BatchScope(Action end) : IDisposable
+    {
+        private Action? _end = end;
+
+        public void Dispose()
+        {
+            _end?.Invoke();
+            _end = null;
+        }
+    }
+
     public void Undo() => ApplyHistoryStep(History.PeekUndo, History.Undo);
 
     public void Redo() => ApplyHistoryStep(History.PeekRedo, History.Redo);

@@ -258,3 +258,51 @@ public class EditorSessionTests
         Assert.Equal(0, corner.Rotation);
     }
 }
+
+public class EditorSessionBatchTests
+{
+    [Fact]
+    public void Batch_merges_property_changes_of_several_objects_into_one_undo_step()
+    {
+        var s = new EditorSession(ProjectDocument.CreateNew("Test"), BuiltInSymbolLibrary.Instance);
+        var a = new TextObject { Text = "A", Height = 2.5 };
+        var b = new TextObject { Text = "B", Height = 3 };
+        s.AddObject(a);
+        s.AddObject(b);
+        var before = s.History.UndoDescription;
+
+        using (s.BeginBatch("Yükseklik"))
+        {
+            s.SetProperty(a, "Yükseklik", () => a.Height, x => a.Height = x, 5.0);
+            s.SetProperty(b, "Yükseklik", () => b.Height, x => b.Height = x, 5.0);
+        }
+
+        Assert.Equal(5, a.Height);
+        Assert.Equal(5, b.Height);
+        Assert.Equal("Yükseklik", s.History.UndoDescription);
+        s.Undo();
+        Assert.Equal(2.5, a.Height);
+        Assert.Equal(3, b.Height);
+        Assert.Equal(before, s.History.UndoDescription);
+        s.Redo();
+        Assert.Equal(5, b.Height);
+    }
+
+    [Fact]
+    public void Batch_with_single_or_no_change_pushes_plain_step()
+    {
+        var s = new EditorSession(ProjectDocument.CreateNew("Test"), BuiltInSymbolLibrary.Instance);
+        var a = new TextObject { Text = "A" };
+        s.AddObject(a);
+        var before = s.History.UndoDescription;
+        using (s.BeginBatch("Boş"))
+        {
+        }
+        Assert.Equal(before, s.History.UndoDescription);
+        using (s.BeginBatch("Tek"))
+        {
+            s.SetProperty(a, "Metin", () => a.Text, x => a.Text = x, "Z");
+        }
+        Assert.Equal("Metin", s.History.UndoDescription);
+    }
+}

@@ -77,6 +77,11 @@ Kapak sayfası serbestçe tasarlanır; içindeki her şey seçilebilir, taşına
 - **Çoklu seçimi taşıma:** birden fazla nesne seçiliyken seçimin herhangi bir yerinden (sembol, etiket, pin numarası,
   pin yazısı) tutup sürükleyince hepsi birlikte taşınır. Bu sırada etiket ve yazılar tek başına taşınmaz; tek başına
   taşımak için önce yalnız o nesneyi seçin.
+- **Çoklu seçimde ortak özellikler:** birden fazla nesne seçiliyken sağ panel, hepsinde bulunan düzenlenebilir
+  özellikleri gösterir (yazı boyu, kalın, yön, hizalama, etiket konumu, pin numaraları, üretici/model…). Değerler
+  aynıysa değer, farklıysa `*` yazar (onay kutusunda belirsiz ■). Yeni değer yazınca seçili nesnelerin hepsine
+  uygulanır ve tek Geri Al adımıdır. Tanım (-K1), klemens no, pin/potansiyel adı gibi her nesneye özel alanlar
+  listelenmez.
 - **Döndürme:** R (90° adımlar). Sağ tık menüsünde de vardır.
 - **Kopyala / yapıştır:** Yapıştırılan cihazlar yeni tanım numarası alır (-K1 → -K2).
 

@@ -37,6 +37,10 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
 
     public ObservableCollection<PropertyRow> Rows { get; } = [];
 
+    /// <summary>Satır kurucularının hedefi: normalde <see cref="Rows"/>, çoklu seçimde nesne başına geçici liste.</summary>
+    private IList<PropertyRow> Out => (IList<PropertyRow>?)_capture ?? Rows;
+    private List<PropertyRow>? _capture;
+
     public string Header
     {
         get => _header;
@@ -98,10 +102,48 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 BuildObjectRows(selected[0]);
                 break;
             default:
-                Header = $"{selected.Count} nesne seçili";
-                Rows.Add(new TextRow("Bilgi", () => "Taşı: sürükle · Döndür: R · Sil: Del", null));
+                BuildMultiRows(selected);
                 break;
         }
+    }
+
+    // ---------- Çoklu seçim ----------
+
+    /// <summary>
+    /// Seçili nesnelerin ortak, düzenlenebilir özellikleri. Aynı değerler yazılır, farklıysa "*"; değişiklik hepsine
+    /// tek geri alma adımında uygulanır.
+    /// </summary>
+    private void BuildMultiRows(IReadOnlyList<DrawingObject> selected)
+    {
+        var s = _session!;
+        var perObject = new List<IReadOnlyList<PropertyRow>>();
+        var kinds = new List<string>();
+        foreach (var obj in selected)
+        {
+            _capture = [];
+            try
+            {
+                BuildObjectRows(obj);
+                perObject.Add(_capture);
+                kinds.Add(Header.Split(' ', 2)[0]);
+            }
+            finally
+            {
+                _capture = null;
+            }
+        }
+        var summary = string.Join(", ", kinds.GroupBy(k => k).Select(g => $"{g.Count()} {g.Key}"));
+        Header = $"{selected.Count} nesne seçili ({summary})";
+        var merged = MultiSelection.Merge(perObject, s.BeginBatch);
+        if (merged.Count == 0)
+        {
+            Rows.Add(new TextRow("Bilgi", () => "Seçili nesnelerin ortak özelliği yok.", null));
+        }
+        foreach (var row in merged)
+        {
+            Rows.Add(row);
+        }
+        Rows.Add(new TextRow("İpucu", () => "* = değerler farklı. Yazdığınız değer hepsine uygulanır (tek Geri Al). Taşı: sürükle · Döndür: R · Sil: Del", null));
     }
 
     // ---------- Nesne ----------
@@ -117,10 +159,10 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
             case DeviceObject d:
                 var def = s.Catalog.Find(d.SymbolId);
                 Header = $"Cihaz {d.Reference}";
-                Rows.Add(new ButtonRow("Cihaz özellikleri… (çift tık)", () => openDevice(d)));
-                Rows.Add(new TextRow("Tanım", () => d.Reference, v => s.RenameReference(d, v)));
-                Rows.Add(new TextRow("Sembol", () => def?.Name ?? d.SymbolId, null));
-                Rows.Add(new TextRow("İşlev metni", () => d.Description, v => Set("İşlev metni", () => d.Description, x => d.Description = x, v.Trim())));
+                Out.Add(new ButtonRow("Cihaz özellikleri… (çift tık)", () => openDevice(d)));
+                Out.Add(new TextRow("Tanım", () => d.Reference, v => s.RenameReference(d, v)));
+                Out.Add(new TextRow("Sembol", () => def?.Name ?? d.SymbolId, null));
+                Out.Add(new TextRow("İşlev metni", () => d.Description, v => Set("İşlev metni", () => d.Description, x => d.Description = x, v.Trim())));
                 if (Core.Devices.TerminalStrips.IsTerminal(d))
                 {
                     AddTerminalRows(d);
@@ -128,132 +170,132 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 AddSymbolTransformRows(d, Num);
                 AddLabelRows(d);
                 AddDeviceRecordRows(d);
-                Rows.Add(new SectionRow("Bağlantı noktaları"));
+                Out.Add(new SectionRow("Bağlantı noktaları"));
                 foreach (var pin in d.ConnectionPoints)
                 {
                     var p = pin;
-                    Rows.Add(new TextRow(d.PinLabel(p.Id), () => DescribePin(d, p), null));
+                    Out.Add(new TextRow(d.PinLabel(p.Id), () => DescribePin(d, p), null));
                 }
                 break;
 
             case PotentialObject pot:
                 Header = $"Potansiyel {pot.Name}";
-                Rows.Add(new TextRow("Ad", () => pot.Name, v => SetPotentialName(pot, v.Trim())));
-                Rows.Add(new ChoiceRow("Tür", PotentialKindNames.Values.ToList(), () => PotentialKindNames[pot.PotentialKind],
+                Out.Add(new TextRow("Ad", () => pot.Name, v => SetPotentialName(pot, v.Trim())));
+                Out.Add(new ChoiceRow("Tür", PotentialKindNames.Values.ToList(), () => PotentialKindNames[pot.PotentialKind],
                     v => Set("Potansiyel türü", () => pot.PotentialKind, x => pot.PotentialKind = x, PotentialKindNames.First(k => k.Value == v).Key)));
-                Rows.Add(new TextRow("Gerilim", () => pot.Voltage, v => Set("Gerilim", () => pot.Voltage, x => pot.Voltage = x, v.Trim())));
-                Rows.Add(new TextRow("Açıklama", () => pot.Description, v => Set("Açıklama", () => pot.Description, x => pot.Description = x, v.Trim())));
+                Out.Add(new TextRow("Gerilim", () => pot.Voltage, v => Set("Gerilim", () => pot.Voltage, x => pot.Voltage = x, v.Trim())));
+                Out.Add(new TextRow("Açıklama", () => pot.Description, v => Set("Açıklama", () => pot.Description, x => pot.Description = x, v.Trim())));
                 AddConnectorTransformRows(pot, Num);
-                Rows.Add(new TextRow("Not", () => "Renk yalnızca görsel yardımdır; potansiyel adı ve türü ayrıca saklanır.", null));
+                Out.Add(new TextRow("Not", () => "Renk yalnızca görsel yardımdır; potansiyel adı ve türü ayrıca saklanır.", null));
                 break;
 
             case DevicePinObject pin:
                 Header = $"Pin {pin.Name}";
-                Rows.Add(new TextRow("Bağlantı adı", () => pin.Name, v => Set("Bağlantı adı", () => pin.Name, x => pin.Name = x, v.Trim())));
-                Rows.Add(new ChoiceRow("İşlev", PinNameViewModel.AllFunctions.Select(f => f.Text).ToList(),
+                Out.Add(new TextRow("Bağlantı adı", () => pin.Name, v => Set("Bağlantı adı", () => pin.Name, x => pin.Name = x, v.Trim())));
+                Out.Add(new ChoiceRow("İşlev", PinNameViewModel.AllFunctions.Select(f => f.Text).ToList(),
                     () => PinNameViewModel.AllFunctions.FirstOrDefault(f => f.Value == pin.Function)?.Text ?? "Genel",
                     v => Set("Pin işlevi", () => pin.Function, x => pin.Function = x, PinNameViewModel.AllFunctions.First(f => f.Text == v).Value)));
-                Rows.Add(new TextRow("Açıklama", () => pin.Description, v => Set("Açıklama", () => pin.Description, x => pin.Description = x, v.Trim())));
+                Out.Add(new TextRow("Açıklama", () => pin.Description, v => Set("Açıklama", () => pin.Description, x => pin.Description = x, v.Trim())));
                 AddConnectorTransformRows(pin, Num);
                 AddPinTextRows(pin);
-                Rows.Add(new TextRow("Not", () => "Kutu ve pinleri seçip Ekle → Cihaz tasarımı → Seçimden cihaz oluştur.", null));
+                Out.Add(new TextRow("Not", () => "Kutu ve pinleri seçip Ekle → Cihaz tasarımı → Seçimden cihaz oluştur.", null));
                 break;
 
             case PageLinkObject link:
                 Header = $"Sayfa bağlantısı {link.Name}";
-                Rows.Add(new TextRow("Ad", () => link.Name, v => Set("Bağlantı adı", () => link.Name, x => link.Name = x, v.Trim())));
-                Rows.Add(new TextRow("Açıklama", () => link.Description, v => Set("Açıklama", () => link.Description, x => link.Description = x, v.Trim())));
-                Rows.Add(new TextRow("Karşı uç", () => DescribeLinkTargets(link), null));
-                Rows.Add(new TextRow("Potansiyel", () => DescribePotential(s.Network.PotentialOf(link.Pin.Ref)), null));
+                Out.Add(new TextRow("Ad", () => link.Name, v => Set("Bağlantı adı", () => link.Name, x => link.Name = x, v.Trim())));
+                Out.Add(new TextRow("Açıklama", () => link.Description, v => Set("Açıklama", () => link.Description, x => link.Description = x, v.Trim())));
+                Out.Add(new TextRow("Karşı uç", () => DescribeLinkTargets(link), null));
+                Out.Add(new TextRow("Potansiyel", () => DescribePotential(s.Network.PotentialOf(link.Pin.Ref)), null));
                 AddConnectorTransformRows(link, Num);
                 break;
 
             case SymbolObject sym:
                 Header = "Sembol";
-                Rows.Add(new TextRow("Sembol", () => s.Catalog.Find(sym.SymbolId)?.Name ?? sym.SymbolId, null));
+                Out.Add(new TextRow("Sembol", () => s.Catalog.Find(sym.SymbolId)?.Name ?? sym.SymbolId, null));
                 AddSymbolTransformRows(sym, Num);
                 break;
 
             case LineObject l:
                 Header = "Çizgi";
-                Rows.Add(Num("X1", () => l.X1, v => l.X1 = v));
-                Rows.Add(Num("Y1", () => l.Y1, v => l.Y1 = v));
-                Rows.Add(Num("X2", () => l.X2, v => l.X2 = v));
-                Rows.Add(Num("Y2", () => l.Y2, v => l.Y2 = v));
-                Rows.Add(Num("Kalınlık", () => l.Thickness, v => l.Thickness = Math.Max(0.05, v)));
-                Rows.Add(new NumberRow("Uzunluk", () => l.Start.DistanceTo(l.End), null));
+                Out.Add(Num("X1", () => l.X1, v => l.X1 = v));
+                Out.Add(Num("Y1", () => l.Y1, v => l.Y1 = v));
+                Out.Add(Num("X2", () => l.X2, v => l.X2 = v));
+                Out.Add(Num("Y2", () => l.Y2, v => l.Y2 = v));
+                Out.Add(Num("Kalınlık", () => l.Thickness, v => l.Thickness = Math.Max(0.05, v)));
+                Out.Add(new NumberRow("Uzunluk", () => l.Start.DistanceTo(l.End), null));
                 break;
 
             case RectangleObject r:
                 Header = "Dikdörtgen";
-                Rows.Add(Num("X", () => r.X, v => r.X = v));
-                Rows.Add(Num("Y", () => r.Y, v => r.Y = v));
-                Rows.Add(Num("Genişlik", () => r.Width, v => r.Width = Math.Max(0, v)));
-                Rows.Add(Num("Yükseklik", () => r.Height, v => r.Height = Math.Max(0, v)));
-                Rows.Add(Num("Kalınlık", () => r.Thickness, v => r.Thickness = Math.Max(0.05, v)));
-                Rows.Add(new BoolRow("Kesikli (cihaz kutusu)", () => r.Dashed, v => Set("Kesikli", () => r.Dashed, x => r.Dashed = x, v)));
+                Out.Add(Num("X", () => r.X, v => r.X = v));
+                Out.Add(Num("Y", () => r.Y, v => r.Y = v));
+                Out.Add(Num("Genişlik", () => r.Width, v => r.Width = Math.Max(0, v)));
+                Out.Add(Num("Yükseklik", () => r.Height, v => r.Height = Math.Max(0, v)));
+                Out.Add(Num("Kalınlık", () => r.Thickness, v => r.Thickness = Math.Max(0.05, v)));
+                Out.Add(new BoolRow("Kesikli (cihaz kutusu)", () => r.Dashed, v => Set("Kesikli", () => r.Dashed, x => r.Dashed = x, v)));
                 break;
 
             case TextObject t:
                 Header = "Metin";
-                Rows.Add(new TextRow("Metin", () => t.Text, v => Set("Metin", () => t.Text, x => t.Text = x, v)));
-                Rows.Add(Num("X", () => t.X, v => t.X = v));
-                Rows.Add(Num("Y", () => t.Y, v => t.Y = v));
-                Rows.Add(Num("Yükseklik", () => t.Height, v => t.Height = Math.Max(0.5, v)));
-                Rows.Add(new ChoiceRow("Hizalama", AlignNames.Values.ToList(), () => AlignNames[t.Align],
+                Out.Add(new TextRow("Metin", () => t.Text, v => Set("Metin", () => t.Text, x => t.Text = x, v)));
+                Out.Add(Num("X", () => t.X, v => t.X = v));
+                Out.Add(Num("Y", () => t.Y, v => t.Y = v));
+                Out.Add(Num("Yükseklik", () => t.Height, v => t.Height = Math.Max(0.5, v)));
+                Out.Add(new ChoiceRow("Hizalama", AlignNames.Values.ToList(), () => AlignNames[t.Align],
                     v => Set("Hizalama", () => t.Align, x => t.Align = x, AlignNames.First(k => k.Value == v).Key)));
-                Rows.Add(new BoolRow("Kalın", () => t.Bold, v => Set("Kalın", () => t.Bold, x => t.Bold = x, v)));
-                Rows.Add(new ChoiceRow("Yön", RotationNames, () => RotationName(t.Rotation),
+                Out.Add(new BoolRow("Kalın", () => t.Bold, v => Set("Kalın", () => t.Bold, x => t.Bold = x, v)));
+                Out.Add(new ChoiceRow("Yön", RotationNames, () => RotationName(t.Rotation),
                     v => Set("Yazı yönü", () => t.Rotation, x => t.Rotation = x, RotationOf(v))));
-                Rows.Add(new TextRow("İpucu", () => "Boyut: seçim çerçevesinin sağ alt tutamacını sürükleyin. Yön: R tuşu da döndürür.", null));
+                Out.Add(new TextRow("İpucu", () => "Boyut: seçim çerçevesinin sağ alt tutamacını sürükleyin. Yön: R tuşu da döndürür.", null));
                 break;
 
             case FieldObject f:
                 Header = "Bilgi alanı";
                 var fieldLabels = TitleBlockFields.Placeable.Select(x => x.Label).ToList();
-                Rows.Add(new ChoiceRow("Alan", fieldLabels, () => TitleBlockFields.LabelOf(f.Field),
+                Out.Add(new ChoiceRow("Alan", fieldLabels, () => TitleBlockFields.LabelOf(f.Field),
                     v => Set("Bilgi alanı", () => f.Field, x => f.Field = x, TitleBlockFields.Placeable.First(x => x.Label == v).Key)));
-                Rows.Add(new TextRow("Değer", () => f.IsLogo ? s.Document.Project.LogoPath : TitleBlockFields.ResolveField(s.Document, s.ActivePage, f.Field), null));
-                Rows.Add(new BoolRow("Görünür", () => f.Visible, v => Set("Görünür", () => f.Visible, x => f.Visible = x, v)));
+                Out.Add(new TextRow("Değer", () => f.IsLogo ? s.Document.Project.LogoPath : TitleBlockFields.ResolveField(s.Document, s.ActivePage, f.Field), null));
+                Out.Add(new BoolRow("Görünür", () => f.Visible, v => Set("Görünür", () => f.Visible, x => f.Visible = x, v)));
                 if (!f.IsLogo)
                 {
-                    Rows.Add(new BoolRow("Etiketi yaz", () => f.ShowLabel, v => Set("Etiketi yaz", () => f.ShowLabel, x => f.ShowLabel = x, v)));
-                    Rows.Add(new TextRow("Etiket", () => f.Label, v => Set("Etiket", () => f.Label, x => f.Label = x, v.Trim())));
-                    Rows.Add(new BoolRow("Kalın", () => f.Bold, v => Set("Kalın", () => f.Bold, x => f.Bold = x, v)));
+                    Out.Add(new BoolRow("Etiketi yaz", () => f.ShowLabel, v => Set("Etiketi yaz", () => f.ShowLabel, x => f.ShowLabel = x, v)));
+                    Out.Add(new TextRow("Etiket", () => f.Label, v => Set("Etiket", () => f.Label, x => f.Label = x, v.Trim())));
+                    Out.Add(new BoolRow("Kalın", () => f.Bold, v => Set("Kalın", () => f.Bold, x => f.Bold = x, v)));
                 }
-                Rows.Add(Num(f.IsLogo ? "Logo boyu" : "Yazı boyu", () => f.Height, v => f.Height = Math.Clamp(v, 0.5, 200)));
-                Rows.Add(new ChoiceRow("Hizalama", AlignNames.Values.ToList(), () => AlignNames[f.Align],
+                Out.Add(Num(f.IsLogo ? "Logo boyu" : "Yazı boyu", () => f.Height, v => f.Height = Math.Clamp(v, 0.5, 200)));
+                Out.Add(new ChoiceRow("Hizalama", AlignNames.Values.ToList(), () => AlignNames[f.Align],
                     v => Set("Hizalama", () => f.Align, x => f.Align = x, AlignNames.First(k => k.Value == v).Key)));
-                Rows.Add(Num("X", () => f.X, v => f.X = v));
-                Rows.Add(Num("Y", () => f.Y, v => f.Y = v));
-                Rows.Add(new TextRow("İpucu", () => "Değer proje bilgisinden gelir (boş sayfa seçiliyken sağ panel). Boyut: sağ alt tutamaç.", null));
+                Out.Add(Num("X", () => f.X, v => f.X = v));
+                Out.Add(Num("Y", () => f.Y, v => f.Y = v));
+                Out.Add(new TextRow("İpucu", () => "Değer proje bilgisinden gelir (boş sayfa seçiliyken sağ panel). Boyut: sağ alt tutamaç.", null));
                 break;
 
             case ImageObject img:
                 Header = "Resim";
                 var source = s.Document.FindResource(img.SourceResourceId);
-                Rows.Add(new TextRow("Kaynak", () => source?.FileName ?? "(bulunamadı)", null));
-                Rows.Add(Num("X", () => img.X, v => img.X = v));
-                Rows.Add(Num("Y", () => img.Y, v => img.Y = v));
-                Rows.Add(Num("Genişlik", () => img.Width, v => img.Width = Math.Max(1, v)));
-                Rows.Add(Num("Yükseklik", () => img.Height, v => img.Height = Math.Max(1, v)));
-                Rows.Add(new TextRow("Saydamlık", () => img.TransparencyEnabled
+                Out.Add(new TextRow("Kaynak", () => source?.FileName ?? "(bulunamadı)", null));
+                Out.Add(Num("X", () => img.X, v => img.X = v));
+                Out.Add(Num("Y", () => img.Y, v => img.Y = v));
+                Out.Add(Num("Genişlik", () => img.Width, v => img.Width = Math.Max(1, v)));
+                Out.Add(Num("Yükseklik", () => img.Height, v => img.Height = Math.Max(1, v)));
+                Out.Add(new TextRow("Saydamlık", () => img.TransparencyEnabled
                     ? string.Create(CultureInfo.CurrentCulture, $"#{img.TransparentColor & 0xFFFFFF:X6} · hassasiyet {img.Tolerance:0}")
                     : "Kapalı", null));
-                Rows.Add(new ButtonRow("Resim ayarları…", () => editImage(img)));
+                Out.Add(new ButtonRow("Resim ayarları…", () => editImage(img)));
                 break;
 
             case JunctionObject j:
                 Header = ShapeNames[j.Shape];
-                Rows.Add(new ChoiceRow("Şekil", ShapeNames.Values.ToList(), () => ShapeNames[j.Shape],
+                Out.Add(new ChoiceRow("Şekil", ShapeNames.Values.ToList(), () => ShapeNames[j.Shape],
                     v => Set("Şekil", () => j.Shape, x => j.Shape = x, ShapeNames.First(k => k.Value == v).Key)));
-                Rows.Add(new ChoiceRow("Yön (°)", Rotations, () => j.Rotation.ToString(CultureInfo.InvariantCulture),
+                Out.Add(new ChoiceRow("Yön (°)", Rotations, () => j.Rotation.ToString(CultureInfo.InvariantCulture),
                     v => Set("Yön", () => j.Rotation, x => j.Rotation = x, double.Parse(v, CultureInfo.InvariantCulture))));
-                Rows.Add(new TextRow("Bağlantılar", () => DescribeDirections(j), null));
-                Rows.Add(Num("X", () => j.X, v => j.X = v));
-                Rows.Add(Num("Y", () => j.Y, v => j.Y = v));
-                Rows.Add(Num("Boyut", () => j.Size, v => j.Size = Math.Max(0.2, v)));
-                Rows.Add(new BoolRow("Görünür", () => j.Visible, v => Set("Görünür", () => j.Visible, x => j.Visible = x, v)));
+                Out.Add(new TextRow("Bağlantılar", () => DescribeDirections(j), null));
+                Out.Add(Num("X", () => j.X, v => j.X = v));
+                Out.Add(Num("Y", () => j.Y, v => j.Y = v));
+                Out.Add(Num("Boyut", () => j.Size, v => j.Size = Math.Max(0.2, v)));
+                Out.Add(new BoolRow("Görünür", () => j.Visible, v => Set("Görünür", () => j.Visible, x => j.Visible = x, v)));
                 break;
         }
     }
@@ -281,46 +323,46 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         var s = _session!;
         var layout = s.Annotations;
         void Change(Func<PinTextStyle, PinTextStyle> change) => s.SetPinTextStyle(pin, pin.TextStyle, change(pin.TextStyle));
-        Rows.Add(new SectionRow("Pin yazıları"));
-        Rows.Add(new NumberRow("Ad yazı boyu (mm)", () => layout.DesignPinName(pin).Height,
+        Out.Add(new SectionRow("Pin yazıları"));
+        Out.Add(new NumberRow("Ad yazı boyu (mm)", () => layout.DesignPinName(pin).Height,
             v => Change(t => t with { NameHeight = TextSettings.Clamp(v) })));
-        Rows.Add(new NumberRow("Açıklama yazı boyu (mm)", () => pin.DescriptionHeight ?? s.Document.Settings.Text.DescriptionHeight,
+        Out.Add(new NumberRow("Açıklama yazı boyu (mm)", () => pin.DescriptionHeight ?? s.Document.Settings.Text.DescriptionHeight,
             v => Change(t => t with { DescriptionHeight = TextSettings.Clamp(v) })));
-        Rows.Add(new ChoiceRow("Ad yönü", RotationNames, () => RotationName(pin.NameRotation),
+        Out.Add(new ChoiceRow("Ad yönü", RotationNames, () => RotationName(pin.NameRotation),
             v => Change(t => t with { NameRotation = RotationOf(v) })));
-        Rows.Add(new ChoiceRow("Açıklama yönü", RotationNames, () => RotationName(pin.DescriptionRotation),
+        Out.Add(new ChoiceRow("Açıklama yönü", RotationNames, () => RotationName(pin.DescriptionRotation),
             v => Change(t => t with { DescriptionRotation = RotationOf(v) })));
-        Rows.Add(new ButtonRow("Yazı yerlerini varsayılana al", () => Change(t => t with { NameX = null, NameY = null, DescriptionX = null, DescriptionY = null })));
-        Rows.Add(new TextRow("İpucu", () => "Adı ve açıklamayı fareyle tutup taşıyın; yazının üstündeyken Ctrl+R döndürür. Son ayar, aynı yöndeki sonraki pinlere de uygulanır.", null));
+        Out.Add(new ButtonRow("Yazı yerlerini varsayılana al", () => Change(t => t with { NameX = null, NameY = null, DescriptionX = null, DescriptionY = null })));
+        Out.Add(new TextRow("İpucu", () => "Adı ve açıklamayı fareyle tutup taşıyın; yazının üstündeyken Ctrl+R döndürür. Son ayar, aynı yöndeki sonraki pinlere de uygulanır.", null));
     }
 
     /// <summary>Klemens: blok içi numara ve köprüler.</summary>
     private void AddTerminalRows(DeviceObject d)
     {
         var s = _session!;
-        Rows.Add(new SectionRow($"Klemens {Core.Devices.TerminalStrips.Designation(d)}"));
-        Rows.Add(new TextRow("Klemens no", () => d.TerminalNumber,
+        Out.Add(new SectionRow($"Klemens {Core.Devices.TerminalStrips.Designation(d)}"));
+        Out.Add(new TextRow("Klemens no", () => d.TerminalNumber,
             v => s.SetProperty(d, "Klemens no", () => d.TerminalNumber, x => d.TerminalNumber = x, v.Trim())));
-        Rows.Add(new TextRow("Köprülü", () =>
+        Out.Add(new TextRow("Köprülü", () =>
             string.Join(" ", Core.Devices.TerminalStrips.BridgedWith(s.ActivePage, d).Select(Core.Devices.TerminalStrips.Designation)) is { Length: > 0 } t ? t : "Yok", null));
-        Rows.Add(new ButtonRow("Köprüleri kaldır", () => s.RemoveSelectedBridges()));
-        Rows.Add(new TextRow("İpucu", () => "Blok: Tanım alanı (-X1). Köprü: klemensleri seçip sağ tık → Klemensleri köprüle.", null));
+        Out.Add(new ButtonRow("Köprüleri kaldır", () => s.RemoveSelectedBridges()));
+        Out.Add(new TextRow("İpucu", () => "Blok: Tanım alanı (-X1). Köprü: klemensleri seçip sağ tık → Klemensleri köprüle.", null));
     }
 
     /// <summary>Etiket bloğu ve pin numaralarının yerleşimi.</summary>
     private void AddLabelRows(DeviceObject d)
     {
         var s = _session!;
-        Rows.Add(new SectionRow("Etiket ve pin numaraları"));
-        Rows.Add(new ChoiceRow("Etiket konumu", PlacementNames.Values.ToList(), () => PlacementNames[d.LabelPlacement],
+        Out.Add(new SectionRow("Etiket ve pin numaraları"));
+        Out.Add(new ChoiceRow("Etiket konumu", PlacementNames.Values.ToList(), () => PlacementNames[d.LabelPlacement],
             v => s.SetLabelPlacement(d, PlacementNames.First(k => k.Value == v).Key)));
-        Rows.Add(new BoolRow("Elle konumlu (otomatik düzen dokunmaz)", () => d.LabelManual,
+        Out.Add(new BoolRow("Elle konumlu (otomatik düzen dokunmaz)", () => d.LabelManual,
             v => s.SetProperty(d, "Etiket elle konumlu", () => d.LabelManual, x => d.LabelManual = x, v)));
-        Rows.Add(new BoolRow("Pin numaralarını göster", () => d.PinLabelsVisible,
+        Out.Add(new BoolRow("Pin numaralarını göster", () => d.PinLabelsVisible,
             v => s.SetProperty(d, "Pin numaraları", () => d.PinLabelsVisible, x => d.PinLabelsVisible = x, v)));
-        Rows.Add(new BoolRow("Pin numaraları öbür yanda", () => d.PinLabelsFlipped,
+        Out.Add(new BoolRow("Pin numaraları öbür yanda", () => d.PinLabelsFlipped,
             v => s.SetProperty(d, "Pin numarası yanı", () => d.PinLabelsFlipped, x => d.PinLabelsFlipped = x, v)));
-        Rows.Add(new TextRow("İpucu", () => "Etiketi fareyle tutup sürükleyin · Shift+R: sıradaki konum · Proje → Etiketleri düzenle", null));
+        Out.Add(new TextRow("İpucu", () => "Etiketi fareyle tutup sürükleyin · Shift+R: sıradaki konum · Proje → Etiketleri düzenle", null));
     }
 
     private static readonly Dictionary<PotentialKind, string> PotentialKindNames = new()
@@ -351,10 +393,10 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
 
     private void AddConnectorTransformRows(SinglePinObject c, Func<string, Func<double>, Action<double>, NumberRow> num)
     {
-        Rows.Add(new ChoiceRow("Yön (°)", Rotations, () => c.Rotation.ToString(CultureInfo.InvariantCulture),
+        Out.Add(new ChoiceRow("Yön (°)", Rotations, () => c.Rotation.ToString(CultureInfo.InvariantCulture),
             v => _session!.SetProperty(c, "Yön", () => c.Rotation, x => c.Rotation = x, double.Parse(v, CultureInfo.InvariantCulture))));
-        Rows.Add(num("X", () => c.X, v => c.X = v));
-        Rows.Add(num("Y", () => c.Y, v => c.Y = v));
+        Out.Add(num("X", () => c.X, v => c.X = v));
+        Out.Add(num("Y", () => c.Y, v => c.Y = v));
     }
 
     private string DescribeLinkTargets(PageLinkObject link)
@@ -374,7 +416,7 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         {
             return;
         }
-        Rows.Add(new SectionRow($"Cihaz {d.Reference}"));
+        Out.Add(new SectionRow($"Cihaz {d.Reference}"));
         TextRow Field(string label, Func<Core.Devices.DeviceRecord, string> get, Action<Core.Devices.DeviceRecord, string> set) =>
             new(label,
                 () => Core.Devices.DeviceRegistry.Find(s.Document, d.Reference) is { } rec ? get(rec) : string.Empty,
@@ -385,12 +427,12 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                         s.SetDocumentProperty(label, () => get(rec), x => set(rec, x), v.Trim());
                     }
                 });
-        Rows.Add(Field("Açıklama", r => r.Description, (r, v) => r.Description = v));
-        Rows.Add(Field("Üretici", r => r.Manufacturer, (r, v) => r.Manufacturer = v));
-        Rows.Add(Field("Model", r => r.Model, (r, v) => r.Model = v));
-        Rows.Add(Field("Sipariş no", r => r.OrderNumber, (r, v) => r.OrderNumber = v));
-        Rows.Add(Field("Yer", r => r.Location, (r, v) => r.Location = v));
-        Rows.Add(new TextRow("Parçalar", () => DescribeParts(d.Reference), null));
+        Out.Add(Field("Açıklama", r => r.Description, (r, v) => r.Description = v));
+        Out.Add(Field("Üretici", r => r.Manufacturer, (r, v) => r.Manufacturer = v));
+        Out.Add(Field("Model", r => r.Model, (r, v) => r.Model = v));
+        Out.Add(Field("Sipariş no", r => r.OrderNumber, (r, v) => r.OrderNumber = v));
+        Out.Add(Field("Yer", r => r.Location, (r, v) => r.Location = v));
+        Out.Add(new TextRow("Parçalar", () => DescribeParts(d.Reference), null));
     }
 
     private string DescribeParts(string reference)
@@ -422,23 +464,23 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 s.SetWireData(w, copy);
             }
         }
-        Rows.Add(new TextRow("Kaynak", () => Wire() is { } w ? DescribeEnd(w.From) : "", null));
-        Rows.Add(new TextRow("Hedef", () => Wire() is { } w ? DescribeEnd(w.To) : "", null));
-        Rows.Add(new TextRow("Potansiyel", () => Wire() is { } w ? DescribePotential(s.Network.PotentialOf(w)) : "", null));
-        Rows.Add(new SectionRow("Kablo bilgisi"));
-        Rows.Add(new TextRow("Numara", () => Data().Number, v => Update(d => d.Number = v.Trim())));
-        Rows.Add(new BoolRow("Numara kilitli", () => Data().NumberLocked, v => Update(d => d.NumberLocked = v)));
-        Rows.Add(new TextRow("Damar rengi", () => Data().Color, v => Update(d => d.Color = v.Trim())));
-        Rows.Add(new TextRow("Kesit", () => Data().CrossSection, v => Update(d => d.CrossSection = v.Trim())));
-        Rows.Add(new TextRow("Kablo tipi", () => Data().CableType, v => Update(d => d.CableType = v.Trim())));
-        Rows.Add(new TextRow("Açıklama", () => Data().Description, v => Update(d => d.Description = v.Trim())));
-        Rows.Add(new SectionRow("Numara yeri"));
-        Rows.Add(new NumberRow("Konum (% A ucundan)", () => Data().NumberAt * 100,
+        Out.Add(new TextRow("Kaynak", () => Wire() is { } w ? DescribeEnd(w.From) : "", null));
+        Out.Add(new TextRow("Hedef", () => Wire() is { } w ? DescribeEnd(w.To) : "", null));
+        Out.Add(new TextRow("Potansiyel", () => Wire() is { } w ? DescribePotential(s.Network.PotentialOf(w)) : "", null));
+        Out.Add(new SectionRow("Kablo bilgisi"));
+        Out.Add(new TextRow("Numara", () => Data().Number, v => Update(d => d.Number = v.Trim())));
+        Out.Add(new BoolRow("Numara kilitli", () => Data().NumberLocked, v => Update(d => d.NumberLocked = v)));
+        Out.Add(new TextRow("Damar rengi", () => Data().Color, v => Update(d => d.Color = v.Trim())));
+        Out.Add(new TextRow("Kesit", () => Data().CrossSection, v => Update(d => d.CrossSection = v.Trim())));
+        Out.Add(new TextRow("Kablo tipi", () => Data().CableType, v => Update(d => d.CableType = v.Trim())));
+        Out.Add(new TextRow("Açıklama", () => Data().Description, v => Update(d => d.Description = v.Trim())));
+        Out.Add(new SectionRow("Numara yeri"));
+        Out.Add(new NumberRow("Konum (% A ucundan)", () => Data().NumberAt * 100,
             v => Update(d => { d.NumberAt = Math.Clamp(v / 100, 0.05, 0.95); d.NumberPlacementManual = true; }), "0"));
-        Rows.Add(new BoolRow("Kablonun öbür yanında", () => Data().NumberFlipped,
+        Out.Add(new BoolRow("Kablonun öbür yanında", () => Data().NumberFlipped,
             v => Update(d => { d.NumberFlipped = v; d.NumberPlacementManual = true; })));
-        Rows.Add(new BoolRow("Elle konumlu (otomatik düzen dokunmaz)", () => Data().NumberPlacementManual, v => Update(d => d.NumberPlacementManual = v)));
-        Rows.Add(new TextRow("Not", () => "Numarayı fareyle tutup kablo boyunca sürükleyin; karşı yana geçirince öbür yana yazılır. "
+        Out.Add(new BoolRow("Elle konumlu (otomatik düzen dokunmaz)", () => Data().NumberPlacementManual, v => Update(d => d.NumberPlacementManual = v)));
+        Out.Add(new TextRow("Not", () => "Numarayı fareyle tutup kablo boyunca sürükleyin; karşı yana geçirince öbür yana yazılır. "
             + "Numara kilitliyse otomatik numaralandırma değiştirmez.", null));
     }
 
@@ -457,12 +499,12 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
 
     private void AddSymbolTransformRows(SymbolObject sym, Func<string, Func<double>, Action<double>, NumberRow> num)
     {
-        Rows.Add(num("X", () => sym.X, v => sym.X = v));
-        Rows.Add(num("Y", () => sym.Y, v => sym.Y = v));
-        Rows.Add(new ChoiceRow("Dönüş (°)", Rotations,
+        Out.Add(num("X", () => sym.X, v => sym.X = v));
+        Out.Add(num("Y", () => sym.Y, v => sym.Y = v));
+        Out.Add(new ChoiceRow("Dönüş (°)", Rotations,
             () => sym.Rotation.ToString(CultureInfo.InvariantCulture),
             v => _session!.SetProperty(sym, "Dönüş", () => sym.Rotation, x => sym.Rotation = x, double.Parse(v, CultureInfo.InvariantCulture))));
-        Rows.Add(num("Ölçek", () => sym.Scale, v => sym.Scale = Math.Clamp(v, 0.1, 10)));
+        Out.Add(num("Ölçek", () => sym.Scale, v => sym.Scale = Math.Clamp(v, 0.1, 10)));
     }
 
     private static readonly Dictionary<JunctionShape, string> ShapeNames = new()
@@ -498,16 +540,16 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
     private void BuildPageRows(Page page)
     {
         var s = _session!;
-        Rows.Add(new SectionRow("Sayfa"));
-        Rows.Add(new TextRow("Sayfa adı", () => page.Name,
+        Out.Add(new SectionRow("Sayfa"));
+        Out.Add(new TextRow("Sayfa adı", () => page.Name,
             v => s.SetDocumentProperty("Sayfa adı", () => page.Name, x => page.Name = x, v.Trim(), page)));
-        Rows.Add(new ChoiceRow("Tür", PageTypeNames.Values.ToList(), () => PageTypeNames[page.Type],
+        Out.Add(new ChoiceRow("Tür", PageTypeNames.Values.ToList(), () => PageTypeNames[page.Type],
             v => s.SetDocumentProperty("Sayfa türü", () => page.Type, x => page.Type = x, PageTypeNames.First(k => k.Value == v).Key, page)));
-        Rows.Add(new ChoiceRow("Format", Formats, () => page.Format.ToString(),
+        Out.Add(new ChoiceRow("Format", Formats, () => page.Format.ToString(),
             v => s.SetDocumentProperty("Sayfa formatı", () => page.Format, x => page.SetFormat(x, page.Orientation), Enum.Parse<PageFormat>(v), page)));
-        Rows.Add(new ChoiceRow("Yönelim", OrientationNames.Values.ToList(), () => OrientationNames[page.Orientation],
+        Out.Add(new ChoiceRow("Yönelim", OrientationNames.Values.ToList(), () => OrientationNames[page.Orientation],
             v => s.SetDocumentProperty("Sayfa yönelimi", () => page.Orientation, x => page.SetFormat(page.Format, x), OrientationNames.First(k => k.Value == v).Key, page)));
-        Rows.Add(new TextRow("Boyut (mm)", () => string.Create(CultureInfo.CurrentCulture, $"{page.Width:0} × {page.Height:0}"), null));
+        Out.Add(new TextRow("Boyut (mm)", () => string.Create(CultureInfo.CurrentCulture, $"{page.Width:0} × {page.Height:0}"), null));
     }
 
     // ---------- Kapak tasarımı ----------
@@ -515,13 +557,13 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
     /// <summary>Kapaktaki bilgi alanlarını aç/kapat (gizlenen alanın yeri korunur), şablonlar.</summary>
     private void BuildCoverRows(Page page)
     {
-        Rows.Add(new SectionRow("Kapak tasarımı"));
-        Rows.Add(new ButtonRow("Kapak şablonları… (kaydet, uygula, varsayılan)", openCoverTemplates));
-        Rows.Add(new TextRow("İpucu", () => "Alanları sürükleyerek taşıyın, sağ alt tutamaçla boyutlandırın. Ekle → Bilgi alanı ile yenisini koyun.", null));
+        Out.Add(new SectionRow("Kapak tasarımı"));
+        Out.Add(new ButtonRow("Kapak şablonları… (kaydet, uygula, varsayılan)", openCoverTemplates));
+        Out.Add(new TextRow("İpucu", () => "Alanları sürükleyerek taşıyın, sağ alt tutamaçla boyutlandırın. Ekle → Bilgi alanı ile yenisini koyun.", null));
         foreach (var (key, label) in TitleBlockFields.Placeable.Where(f => f.Key != TitleBlockFields.PageTitle))
         {
             var k = key;
-            Rows.Add(new BoolRow(label,
+            Out.Add(new BoolRow(label,
                 () => page.Objects.OfType<FieldObject>().Any(f => f.Field == k && f.Visible),
                 v => SetCoverFieldVisible(page, k, v)));
         }
@@ -561,17 +603,17 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         TextRow Field(string label, Func<string> get, Action<string> set) =>
             new(label, get, v => s.SetDocumentProperty(label, get, set, v.Trim()));
 
-        Rows.Add(new SectionRow("Proje · Kapak · Antet"));
-        Rows.Add(Field("Proje adı", () => info.Name, v => info.Name = v));
-        Rows.Add(Field("Firma", () => info.Company, v => info.Company = v));
-        Rows.Add(Field("Makine adı", () => info.MachineName, v => info.MachineName = v));
-        Rows.Add(Field("Proje no", () => info.ProjectNumber, v => info.ProjectNumber = v));
-        Rows.Add(Field("Müşteri", () => info.Customer, v => info.Customer = v));
-        Rows.Add(Field("Hazırlayan", () => info.PreparedBy, v => info.PreparedBy = v));
-        Rows.Add(Field("Kontrol eden", () => info.CheckedBy, v => info.CheckedBy = v));
-        Rows.Add(Field("Tarih", () => info.Date, v => info.Date = v));
-        Rows.Add(Field("Revizyon", () => info.Revision, v => info.Revision = v));
-        Rows.Add(new FileRow("Logo", () => info.LogoPath,
+        Out.Add(new SectionRow("Proje · Kapak · Antet"));
+        Out.Add(Field("Proje adı", () => info.Name, v => info.Name = v));
+        Out.Add(Field("Firma", () => info.Company, v => info.Company = v));
+        Out.Add(Field("Makine adı", () => info.MachineName, v => info.MachineName = v));
+        Out.Add(Field("Proje no", () => info.ProjectNumber, v => info.ProjectNumber = v));
+        Out.Add(Field("Müşteri", () => info.Customer, v => info.Customer = v));
+        Out.Add(Field("Hazırlayan", () => info.PreparedBy, v => info.PreparedBy = v));
+        Out.Add(Field("Kontrol eden", () => info.CheckedBy, v => info.CheckedBy = v));
+        Out.Add(Field("Tarih", () => info.Date, v => info.Date = v));
+        Out.Add(Field("Revizyon", () => info.Revision, v => info.Revision = v));
+        Out.Add(new FileRow("Logo", () => info.LogoPath,
             v =>
             {
                 s.SetDocumentProperty("Logo", () => info.LogoPath, x => info.LogoPath = x, v);
@@ -580,14 +622,14 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
             dialogs.OpenImageFile));
 
         var settings = s.Document.Settings;
-        Rows.Add(new SectionRow("Numaralandırma (IEC 81346)"));
-        Rows.Add(new TextRow("Etiket şablonu", () => settings.ReferenceFormat,
+        Out.Add(new SectionRow("Numaralandırma (IEC 81346)"));
+        Out.Add(new TextRow("Etiket şablonu", () => settings.ReferenceFormat,
             v => s.SetDocumentProperty("Etiket şablonu", () => settings.ReferenceFormat, x => settings.ReferenceFormat = x,
                 string.IsNullOrWhiteSpace(v) ? ProjectSettings.DefaultReferenceFormat : v.Trim())));
-        Rows.Add(new TextRow("Kablo no şablonu", () => settings.WireNumberFormat,
+        Out.Add(new TextRow("Kablo no şablonu", () => settings.WireNumberFormat,
             v => s.SetDocumentProperty("Kablo numarası şablonu", () => settings.WireNumberFormat, x => settings.WireNumberFormat = x,
                 string.IsNullOrWhiteSpace(v) ? ProjectSettings.DefaultWireNumberFormat : v.Trim())));
-        Rows.Add(new TextRow("Yer tutucular", () => "{prefix} sınıf harfi (K, F, Q...), {n} sıra, {page} sayfa, {column} kolon (kablo)", null));
+        Out.Add(new TextRow("Yer tutucular", () => "{prefix} sınıf harfi (K, F, Q...), {n} sıra, {page} sayfa, {column} kolon (kablo)", null));
         BuildTextRows(settings.Text);
         BuildDisplayRows(settings.Display);
     }
@@ -596,14 +638,14 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
     private void BuildDisplayRows(DisplaySettings display)
     {
         var s = _session!;
-        Rows.Add(new SectionRow("Görünüm (EPLAN)"));
+        Out.Add(new SectionRow("Görünüm (EPLAN)"));
         BoolRow Flag(string label, Func<bool> get, Action<bool> set) =>
             new(label, get, v => s.SetDocumentProperty(label, get, set, v));
-        Rows.Add(Flag("Kablo no eğik çentikle", () => display.WireNumberTick, v => display.WireNumberTick = v));
-        Rows.Add(Flag("T bağlantı eğik çizgiyle", () => display.EplanJunctions, v => display.EplanJunctions = v));
-        Rows.Add(Flag("Sayfa bağlantısı dolu ok", () => display.EplanPageLinks, v => display.EplanPageLinks = v));
-        Rows.Add(Flag("Kontak aynası resimli (sayfa altında)", () => display.GraphicContactMirror, v => display.GraphicContactMirror = v));
-        Rows.Add(new ButtonRow("Hepsini aç / kapat", () =>
+        Out.Add(Flag("Kablo no eğik çentikle", () => display.WireNumberTick, v => display.WireNumberTick = v));
+        Out.Add(Flag("T bağlantı eğik çizgiyle", () => display.EplanJunctions, v => display.EplanJunctions = v));
+        Out.Add(Flag("Sayfa bağlantısı dolu ok", () => display.EplanPageLinks, v => display.EplanPageLinks = v));
+        Out.Add(Flag("Kontak aynası resimli (sayfa altında)", () => display.GraphicContactMirror, v => display.GraphicContactMirror = v));
+        Out.Add(new ButtonRow("Hepsini aç / kapat", () =>
         {
             var on = !display.IsEplan;
             s.SetDocumentProperty("EPLAN görünümü", () => display.Clone(), v =>
@@ -618,7 +660,7 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 row.Refresh();
             }
         }));
-        Rows.Add(new TextRow("Renkler", () => "Araçlar → Renk ayarları → EPLAN renkleri (mavi sembol, kırmızı kablo, yeşil referans)", null));
+        Out.Add(new TextRow("Renkler", () => "Araçlar → Renk ayarları → EPLAN renkleri (mavi sembol, kırmızı kablo, yeşil referans)", null));
     }
 
     private static DisplaySettings Enabled(bool on)
@@ -632,21 +674,21 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
     private void BuildTextRows(TextSettings text)
     {
         var s = _session!;
-        Rows.Add(new SectionRow("Yazılar (tüm proje)"));
+        Out.Add(new SectionRow("Yazılar (tüm proje)"));
         var fonts = TextSettings.AvailableFonts.Contains(text.FontFamily, StringComparer.OrdinalIgnoreCase)
             ? TextSettings.AvailableFonts
             : [text.FontFamily, .. TextSettings.AvailableFonts];
-        Rows.Add(new ChoiceRow("Yazı tipi", fonts, () => text.FontFamily,
+        Out.Add(new ChoiceRow("Yazı tipi", fonts, () => text.FontFamily,
             v => s.SetDocumentProperty("Yazı tipi", () => text.FontFamily, x => text.FontFamily = x, v)));
         NumberRow Height(string label, Func<double> get, Action<double> set) =>
             new(label, get, v => s.SetDocumentProperty(label, get, set, TextSettings.Clamp(v)));
-        Rows.Add(Height("Cihaz etiketi (mm)", () => text.ReferenceHeight, v => text.ReferenceHeight = v));
-        Rows.Add(Height("İşlev metni (mm)", () => text.DescriptionHeight, v => text.DescriptionHeight = v));
-        Rows.Add(Height("Çapraz referans (mm)", () => text.CrossReferenceHeight, v => text.CrossReferenceHeight = v));
-        Rows.Add(Height("Pin numarası (mm)", () => text.PinHeight, v => text.PinHeight = v));
-        Rows.Add(Height("Kablo numarası (mm)", () => text.WireNumberHeight, v => text.WireNumberHeight = v));
-        Rows.Add(Height("Potansiyel adı (mm)", () => text.PotentialNameHeight, v => text.PotentialNameHeight = v));
-        Rows.Add(Height("Sayfa bağlantısı (mm)", () => text.LinkHeight, v => text.LinkHeight = v));
-        Rows.Add(new TextRow("İpucu", () => "Boylar değişince Proje → Etiketleri düzenle ile çakışmaları giderin.", null));
+        Out.Add(Height("Cihaz etiketi (mm)", () => text.ReferenceHeight, v => text.ReferenceHeight = v));
+        Out.Add(Height("İşlev metni (mm)", () => text.DescriptionHeight, v => text.DescriptionHeight = v));
+        Out.Add(Height("Çapraz referans (mm)", () => text.CrossReferenceHeight, v => text.CrossReferenceHeight = v));
+        Out.Add(Height("Pin numarası (mm)", () => text.PinHeight, v => text.PinHeight = v));
+        Out.Add(Height("Kablo numarası (mm)", () => text.WireNumberHeight, v => text.WireNumberHeight = v));
+        Out.Add(Height("Potansiyel adı (mm)", () => text.PotentialNameHeight, v => text.PotentialNameHeight = v));
+        Out.Add(Height("Sayfa bağlantısı (mm)", () => text.LinkHeight, v => text.LinkHeight = v));
+        Out.Add(new TextRow("İpucu", () => "Boylar değişince Proje → Etiketleri düzenle ile çakışmaları giderin.", null));
     }
 }
