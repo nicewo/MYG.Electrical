@@ -35,6 +35,10 @@ public sealed class ConnectionPoint
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Rendering.TextAlign? LabelAlign { get; set; }
 
+    /// <summary>Pin adının yönü (derece, saat yönü); boşsa düz.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? LabelRotation { get; set; }
+
     public ConnectionPoint() { }
 
     public ConnectionPoint(string id, double x, double y, PinDirection direction, PinFunction function = PinFunction.General)
@@ -48,6 +52,6 @@ public sealed class ConnectionPoint
 
     public ConnectionPoint Clone() => new(Id, X, Y, Direction, Function)
     {
-        Description = Description, LabelX = LabelX, LabelY = LabelY, LabelHeight = LabelHeight, LabelAlign = LabelAlign,
+        Description = Description, LabelX = LabelX, LabelY = LabelY, LabelHeight = LabelHeight, LabelAlign = LabelAlign, LabelRotation = LabelRotation,
     };
 }

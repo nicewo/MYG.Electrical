@@ -1026,6 +1026,12 @@ public sealed partial class DrawingCanvas : FrameworkElement
             CancelOperation(resetTool: true);
             e.Handled = true;
         }
+        // Ctrl+R: farenin altındaki pin yazısını (ad / açıklama) 90° döndür
+        else if (e.Key == Key.R && Keyboard.Modifiers == ModifierKeys.Control && Session is not null
+                 && Session.RotatePinTextAt(_cursorWorld, HitTolerance))
+        {
+            e.Handled = true;
+        }
     }
 
     /// <summary>Yarım kalan işlemi iptal eder; istenirse seçim aracına döner.</summary>

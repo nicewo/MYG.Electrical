@@ -15,6 +15,7 @@ public static class ShortcutCatalog
         ("Düzen", "Ctrl+A", "Tümünü seç"),
         ("Düzen", "Del", "Seçimi sil"),
         ("Düzen", "R", "Seçimi veya yerleştirme önizlemesini 90° döndür"),
+        ("Düzen", "Ctrl+R", "Fare altındaki pin adını / açıklamasını 90° döndür (dikey yazı)"),
         ("Düzen", "Shift+R", "Seçili cihazın etiketini sıradaki konuma al (sağ → alt → sol → üst)"),
         ("Düzen", "← → ↑ ↓", "Seçimi bir grid adımı kaydır"),
         ("Düzen", "Shift + ok tuşları", "Seçimi 1 mm kaydır"),

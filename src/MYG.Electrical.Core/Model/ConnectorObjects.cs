@@ -168,13 +168,19 @@ public sealed class DevicePinObject : SinglePinObject
 
     public double? DescriptionOffsetY { get; set; }
 
+    /// <summary>Bağlantı adının yönü (derece, saat yönü: 0, 90, 180, 270).</summary>
+    public double NameRotation { get; set; }
+
+    /// <summary>Açıklamanın yönü (derece, saat yönü).</summary>
+    public double DescriptionRotation { get; set; }
+
     /// <summary>Yazı yerleşimi (kopyalama, son ayarın sonraki pine aktarılması).</summary>
     [JsonIgnore]
     public PinTextStyle TextStyle
     {
-        get => new(NameOffsetX, NameOffsetY, NameHeight, DescriptionOffsetX, DescriptionOffsetY, DescriptionHeight);
-        set => (NameOffsetX, NameOffsetY, NameHeight, DescriptionOffsetX, DescriptionOffsetY, DescriptionHeight) =
-            (value.NameX, value.NameY, value.NameHeight, value.DescriptionX, value.DescriptionY, value.DescriptionHeight);
+        get => new(NameOffsetX, NameOffsetY, NameHeight, DescriptionOffsetX, DescriptionOffsetY, DescriptionHeight, NameRotation, DescriptionRotation);
+        set => (NameOffsetX, NameOffsetY, NameHeight, DescriptionOffsetX, DescriptionOffsetY, DescriptionHeight, NameRotation, DescriptionRotation) =
+            (value.NameX, value.NameY, value.NameHeight, value.DescriptionX, value.DescriptionY, value.DescriptionHeight, value.NameRotation, value.DescriptionRotation);
     }
 
     public override DrawingObject CloneWithNewId() => new DevicePinObject
@@ -188,4 +194,4 @@ public sealed class DevicePinObject : SinglePinObject
 
 /// <summary>Tasarım pininin ad ve açıklama yazılarının yeri (pine göre, mm) ve boyu; boş alanlar varsayılandır.</summary>
 public readonly record struct PinTextStyle(double? NameX, double? NameY, double? NameHeight,
-    double? DescriptionX, double? DescriptionY, double? DescriptionHeight);
+    double? DescriptionX, double? DescriptionY, double? DescriptionHeight, double NameRotation = 0, double DescriptionRotation = 0);

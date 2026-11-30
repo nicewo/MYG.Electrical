@@ -203,7 +203,9 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 Rows.Add(new ChoiceRow("Hizalama", AlignNames.Values.ToList(), () => AlignNames[t.Align],
                     v => Set("Hizalama", () => t.Align, x => t.Align = x, AlignNames.First(k => k.Value == v).Key)));
                 Rows.Add(new BoolRow("Kalın", () => t.Bold, v => Set("Kalın", () => t.Bold, x => t.Bold = x, v)));
-                Rows.Add(new TextRow("İpucu", () => "Boyut: seçim çerçevesinin sağ alt tutamacını sürükleyin.", null));
+                Rows.Add(new ChoiceRow("Yön", RotationNames, () => RotationName(t.Rotation),
+                    v => Set("Yazı yönü", () => t.Rotation, x => t.Rotation = x, RotationOf(v))));
+                Rows.Add(new TextRow("İpucu", () => "Boyut: seçim çerçevesinin sağ alt tutamacını sürükleyin. Yön: R tuşu da döndürür.", null));
                 break;
 
             case FieldObject f:
@@ -266,6 +268,13 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         [LabelPlacement.Hidden] = "Gizli",
     };
 
+    private static readonly IReadOnlyList<string> RotationNames = ["Yatay (0°)", "Dikey ↓ (90°)", "Ters (180°)", "Dikey ↑ (270°)"];
+
+    private static string RotationName(double degrees) =>
+        RotationNames[(int)(Math.Round(Core.Rendering.TextRotation.Normalize(degrees) / 90) % 4)];
+
+    private static double RotationOf(string name) => Math.Max(0, RotationNames.ToList().IndexOf(name)) * 90.0;
+
     /// <summary>Tasarım pininin ad ve açıklama yazı boyları; son ayar sonraki pinlere de geçer.</summary>
     private void AddPinTextRows(DevicePinObject pin)
     {
@@ -277,8 +286,12 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
             v => Change(t => t with { NameHeight = TextSettings.Clamp(v) })));
         Rows.Add(new NumberRow("Açıklama yazı boyu (mm)", () => pin.DescriptionHeight ?? s.Document.Settings.Text.DescriptionHeight,
             v => Change(t => t with { DescriptionHeight = TextSettings.Clamp(v) })));
+        Rows.Add(new ChoiceRow("Ad yönü", RotationNames, () => RotationName(pin.NameRotation),
+            v => Change(t => t with { NameRotation = RotationOf(v) })));
+        Rows.Add(new ChoiceRow("Açıklama yönü", RotationNames, () => RotationName(pin.DescriptionRotation),
+            v => Change(t => t with { DescriptionRotation = RotationOf(v) })));
         Rows.Add(new ButtonRow("Yazı yerlerini varsayılana al", () => Change(t => t with { NameX = null, NameY = null, DescriptionX = null, DescriptionY = null })));
-        Rows.Add(new TextRow("İpucu", () => "Adı ve açıklamayı fareyle tutup taşıyın. Son ayar, aynı yöndeki sonraki pinlere de uygulanır.", null));
+        Rows.Add(new TextRow("İpucu", () => "Adı ve açıklamayı fareyle tutup taşıyın; yazının üstündeyken Ctrl+R döndürür. Son ayar, aynı yöndeki sonraki pinlere de uygulanır.", null));
     }
 
     /// <summary>Klemens: blok içi numara ve köprüler.</summary>

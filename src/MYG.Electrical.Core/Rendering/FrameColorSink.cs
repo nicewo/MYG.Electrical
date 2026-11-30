@@ -20,6 +20,9 @@ internal sealed class FrameColorSink(ISceneSink inner, ColorScheme colors) : ISc
     public void DrawText(string text, Point2D position, double height, uint color, TextAlign align = TextAlign.Left, bool bold = false) =>
         inner.DrawText(text, position, height, color == DrawingStyles.Black ? colors.Text : color, align, bold);
 
+    public void DrawText(string text, Point2D position, double height, uint color, TextAlign align, bool bold, double rotation) =>
+        inner.DrawText(text, position, height, color == DrawingStyles.Black ? colors.Text : color, align, bold, rotation);
+
     public void DrawImage(string path, Rect2D rect) => inner.DrawImage(path, rect);
     public bool DrawImageData(string cacheKey, byte[] data, Rect2D rect) => inner.DrawImageData(cacheKey, data, rect);
 }

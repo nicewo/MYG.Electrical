@@ -77,7 +77,7 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
                 ComposeImage(img, sink);
                 break;
             case TextObject t:
-                sink.DrawText(t.Text, t.Anchor, t.Height, Colors.Text, t.Align, t.Bold);
+                sink.DrawText(t.Text, t.Anchor, t.Height, Colors.Text, t.Align, t.Bold, t.Rotation);
                 break;
             case FieldObject f:
                 ComposeField(f, sink, options);
@@ -288,10 +288,10 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
         sink.DrawEllipse(p.Anchor, 0.7, 0.7, new StrokeStyle(color, DrawingStyles.ThinLine), DrawingStyles.White);
         var layout = Layout;
         var label = layout.DesignPinName(p);
-        sink.DrawText(label.Text, label.Position, label.Height, color, label.Align, label.Bold);
+        sink.DrawText(label.Text, label.Position, label.Height, color, label.Align, label.Bold, label.Rotation);
         if (layout.DesignPinDescription(p) is { } description)
         {
-            sink.DrawText(description.Text, description.Position, description.Height, Colors.Text, description.Align);
+            sink.DrawText(description.Text, description.Position, description.Height, Colors.Text, description.Align, false, description.Rotation);
         }
         _ = options;
     }
@@ -403,7 +403,7 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
                 case TextPrimitive t:
                     var text = s is DeviceObject device && t.Text.Contains('{') ? ResolveFields(t.Text, device) : t.Text;
                     sink.DrawText(text, s.LocalToGlobal(new(t.X, t.Y)), t.Height * s.Scale, Colors.Symbol,
-                        t.LeftAligned ? TextAlign.Left : t.RightAligned ? TextAlign.Right : TextAlign.Center);
+                        t.LeftAligned ? TextAlign.Left : t.RightAligned ? TextAlign.Right : TextAlign.Center, false, t.Rotation);
                     break;
             }
         }
@@ -436,7 +436,7 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
         {
             foreach (var t in layout.PinLabels(d))
             {
-                sink.DrawText(t.Text, t.Position, t.Height, Colors.PinText, t.Align);
+                sink.DrawText(t.Text, t.Position, t.Height, Colors.PinText, t.Align, false, t.Rotation);
             }
         }
     }

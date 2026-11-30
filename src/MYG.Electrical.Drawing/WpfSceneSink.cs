@@ -101,6 +101,19 @@ public sealed class WpfSceneSink(DrawingContext dc, string? fontFamily = null) :
         dc.DrawText(ft, new Point(x, position.Y - ft.Height / 2));
     }
 
+    public void DrawText(string text, Point2D position, double height, uint color, TextAlign align, bool bold, double rotation)
+    {
+        var angle = Core.Rendering.TextRotation.Normalize(rotation);
+        if (angle == 0)
+        {
+            DrawText(text, position, height, color, align, bold);
+            return;
+        }
+        dc.PushTransform(new RotateTransform(angle, position.X, position.Y));
+        DrawText(text, position, height, color, align, bold);
+        dc.Pop();
+    }
+
     /// <summary>Font bulunamazsa Arial / Liberation Sans / Segoe UI ile devam eder.</summary>
     private static (Typeface Regular, Typeface Bold) FacesFor(string? family)
     {

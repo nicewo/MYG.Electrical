@@ -30,6 +30,13 @@ public interface ISceneSink
 
     void DrawText(string text, Point2D position, double height, uint color, TextAlign align = TextAlign.Left, bool bold = false);
 
+    /// <summary>
+    /// Döndürülmüş metin: <paramref name="rotation"/> derece, nokta etrafında, saat yönü (90 = yukarıdan aşağı okunur,
+    /// 270 = aşağıdan yukarı). Hizalama döndürülmüş metnin kendi yönündedir. Desteklemeyen hedef düz çizer.
+    /// </summary>
+    void DrawText(string text, Point2D position, double height, uint color, TextAlign align, bool bold, double rotation) =>
+        DrawText(text, position, height, color, align, bold);
+
     /// <summary>Dosyadan resim çizer (en-boy oranı korunur); dosya yoksa sessizce atlar.</summary>
     void DrawImage(string path, Rect2D rect);
 

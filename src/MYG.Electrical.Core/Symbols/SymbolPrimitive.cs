@@ -60,6 +60,9 @@ public sealed record TextPrimitive(double X, double Y, string Text, double Heigh
     /// <summary>Metin X noktasında biter (sağa hizalı).</summary>
     public bool RightAligned { get; init; }
 
+    /// <summary>Yazı yönü (derece, saat yönü: 0, 90, 180, 270).</summary>
+    public double Rotation { get; init; }
+
     public override IEnumerable<Point2D> ExtentPoints() =>
         [new(X - Text.Length * Height * GeometryConstants.AverageCharWidthRatio / 2, Y - Height / 2),
          new(X + Text.Length * Height * GeometryConstants.AverageCharWidthRatio / 2, Y + Height / 2)];

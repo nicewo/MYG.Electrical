@@ -97,6 +97,53 @@ public class EplanDisplayTests
         Assert.Equal(3, name.Height);
     }
 
+    [Fact]
+    public void Pin_texts_rotate_and_rotation_carries_to_next_pin_and_device()
+    {
+        var s = new EditorSession(ProjectDocument.CreateNew(), Catalog);
+        var x0 = new DevicePinObject { X = 100, Y = 100, Name = "X0.1", Description = "START", Function = PinFunction.Input };
+        s.AddObject(x0);
+        var flat = s.Annotations.DesignPinName(x0).Bounds;
+
+        Assert.True(s.RotatePinTextAt(s.Annotations.DesignPinName(x0).Position, 0.3));
+        Assert.Equal(90, x0.NameRotation);
+        var vertical = s.Annotations.DesignPinName(x0).Bounds;
+        // Dikey yazı: genişlik ve yükseklik yer değiştirir
+        Assert.Equal(flat.Width, vertical.Height, 6);
+        Assert.Equal(flat.Height, vertical.Width, 6);
+        Assert.True(s.RotatePinTextAt(s.Annotations.DesignPinDescription(x0)!.Value.Bounds.Center, 0.3));
+        Assert.Equal(90, x0.DescriptionRotation);
+
+        var x1 = new DevicePinObject { X = 110, Y = 100, Name = "X0.2", Function = PinFunction.Input };
+        s.ApplyPinTextDefaults(x1);
+        Assert.Equal((90.0, 90.0), (x1.NameRotation, x1.DescriptionRotation));
+
+        var result = DeviceBuilder.Build([new RectangleObject { X = 90, Y = 105, Width = 40, Height = 20 }, x0],
+            new DeviceBuildOptions { Name = "DVP" }, _ => false);
+        Assert.Equal(90, result.Symbol.ConnectionPoints.Single().LabelRotation);
+        Assert.Contains(result.Symbol.Primitives, p => p is TextPrimitive { Text: "START", Rotation: 90 });
+
+        var sink = new RotationSink();
+        new SceneComposer(Catalog) { Document = s.Document }.ComposeObject(x0, sink, SceneComposerOptions.Editor);
+        Assert.Contains(("X0.1", 90.0), sink.Texts);
+        Assert.Equal(270, TextRotation.Next(180));
+        Assert.Equal(0, TextRotation.Next(270));
+    }
+
+    private sealed class RotationSink : ISceneSink
+    {
+        public List<(string Text, double Rotation)> Texts { get; } = [];
+        public void DrawText(string text, Point2D position, double height, uint color, TextAlign align = TextAlign.Left, bool bold = false) => Texts.Add((text, 0));
+        public void DrawText(string text, Point2D position, double height, uint color, TextAlign align, bool bold, double rotation) => Texts.Add((text, rotation));
+        public void DrawLine(Point2D a, Point2D b, StrokeStyle stroke) { }
+        public void DrawRectangle(Rect2D rect, StrokeStyle? stroke, uint? fill = null) { }
+        public void DrawEllipse(Point2D center, double radiusX, double radiusY, StrokeStyle? stroke, uint? fill = null) { }
+        public void DrawArc(Point2D center, double radius, double startAngle, double sweepAngle, StrokeStyle stroke) { }
+        public void DrawPolygon(IReadOnlyList<Point2D> points, bool closed, StrokeStyle? stroke, uint? fill = null) { }
+        public void DrawImage(string path, Rect2D rect) { }
+        public bool DrawImageData(string id, byte[] data, Rect2D rect) => true;
+    }
+
     private sealed class RecordingSink : ISceneSink
     {
         public int Lines { get; private set; }

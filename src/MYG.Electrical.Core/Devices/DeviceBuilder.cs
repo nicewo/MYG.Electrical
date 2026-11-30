@@ -136,6 +136,7 @@ public static class DeviceBuilder
             {
                 Description = string.IsNullOrWhiteSpace(p.Description) ? null : p.Description.Trim(),
                 LabelX = nameAt.X, LabelY = nameAt.Y, LabelHeight = name.Height, LabelAlign = name.Align,
+                LabelRotation = name.Rotation == 0 ? null : name.Rotation,
             });
             if (layout.DesignPinDescription(p) is { } description)
             {
@@ -144,6 +145,7 @@ public static class DeviceBuilder
                 {
                     LeftAligned = description.Align == Rendering.TextAlign.Left,
                     RightAligned = description.Align == Rendering.TextAlign.Right,
+                    Rotation = description.Rotation,
                 });
             }
         }

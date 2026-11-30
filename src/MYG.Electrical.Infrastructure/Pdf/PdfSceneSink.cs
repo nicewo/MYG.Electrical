@@ -88,6 +88,20 @@ internal sealed class PdfSceneSink(XGraphics gfx, ILogger logger, string? fontFa
         gfx.DrawString(text, Font(height, bold), new XSolidBrush(Color(color)), new XPoint(position.X, position.Y), format);
     }
 
+    public void DrawText(string text, Point2D position, double height, uint color, TextAlign align, bool bold, double rotation)
+    {
+        var angle = TextRotation.Normalize(rotation);
+        if (angle == 0)
+        {
+            DrawText(text, position, height, color, align, bold);
+            return;
+        }
+        var state = gfx.Save();
+        gfx.RotateAtTransform(angle, new XPoint(position.X, position.Y));
+        DrawText(text, position, height, color, align, bold);
+        gfx.Restore(state);
+    }
+
     public void DrawImage(string path, Rect2D rect)
     {
         if (!File.Exists(path))

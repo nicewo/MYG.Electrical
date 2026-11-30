@@ -8,9 +8,9 @@ using MYG.Electrical.Core.Symbols;
 namespace MYG.Electrical.Core.Rendering;
 
 /// <summary>Yerleşimi hesaplanmış tek satır metin.</summary>
-public readonly record struct PlacedText(string Text, Point2D Position, double Height, TextAlign Align, bool Bold)
+public readonly record struct PlacedText(string Text, Point2D Position, double Height, TextAlign Align, bool Bold, double Rotation = 0)
 {
-    public Rect2D Bounds => AnnotationLayout.TextBounds(Text, Position, Height, Align, Bold);
+    public Rect2D Bounds => AnnotationLayout.TextBounds(Text, Position, Height, Align, Bold, Rotation);
 }
 
 /// <summary>Cihaz etiket bloğu: satırlar ve kapladığı alan.</summary>
@@ -41,6 +41,26 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
     public DisplaySettings Display { get; } = document?.Settings?.Display ?? new DisplaySettings();
 
     /// <summary>Metnin kapladığı alan (tahmini genişlik; kalın yazı biraz geniştir). Y metnin dikey ortasıdır.</summary>
+    public static Rect2D TextBounds(string text, Point2D position, double height, TextAlign align, bool bold, double rotation)
+    {
+        var r = TextBounds(text, position, height, align, bold);
+        var angle = TextRotation.Normalize(rotation);
+        if (angle == 0)
+        {
+            return r;
+        }
+        // Döndürülmüş metnin kapladığı alan: köşeler nokta etrafında döner
+        var rad = angle * Math.PI / 180;
+        var (cos, sin) = (Math.Cos(rad), Math.Sin(rad));
+        Point2D Rot(Point2D p)
+        {
+            var d = p - position;
+            return new Point2D(position.X + d.X * cos - d.Y * sin, position.Y + d.X * sin + d.Y * cos);
+        }
+        var corners = new[] { Rot(new(r.Left, r.Top)), Rot(new(r.Right, r.Top)), Rot(new(r.Right, r.Bottom)), Rot(new(r.Left, r.Bottom)) };
+        return Rect2D.FromPoints(new Point2D(corners.Min(c => c.X), corners.Min(c => c.Y)), new Point2D(corners.Max(c => c.X), corners.Max(c => c.Y)));
+    }
+
     public static Rect2D TextBounds(string text, Point2D position, double height, TextAlign align, bool bold)
     {
         var lines = TextLines.Split(text);
@@ -254,7 +274,7 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
             if (cp is { LabelX: { } lx, LabelY: { } ly })
             {
                 yield return new PlacedText(d.PinLabel(pin.PinId), d.LocalToGlobal(new Point2D(lx, ly)),
-                    (cp.LabelHeight ?? Text.PinHeight) * d.Scale, cp.LabelAlign ?? TextAlign.Left, false);
+                    (cp.LabelHeight ?? Text.PinHeight) * d.Scale, cp.LabelAlign ?? TextAlign.Left, false, cp.LabelRotation ?? 0);
                 continue;
             }
             yield return PinLabel(d.PinLabel(pin.PinId), pin, Text.PinHeight, flip, bold: false);
@@ -266,15 +286,40 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
     {
         var h = p.NameHeight ?? Text.PinHeight;
         var text = string.IsNullOrEmpty(p.Name) ? "?" : p.Name;
+        var rotation = TextRotation.Normalize(p.NameRotation);
         var standard = PinLabel(text, p.Pin, h, flipped: false, bold: true);
-        return p.NameOffsetX is { } x && p.NameOffsetY is { } y
-            ? standard with { Position = p.Anchor + new Point2D(x, y) }
-            : standard;
+        var inward = Inward(p);
+        Point2D at;
+        Point2D want;
+        if (rotation is 90 or 270)
+        {
+            // Dik yazı: üst/alt pinde ucun yanında kutunun içine doğru, sol/sağ pinde yukarı doğru uzar
+            if (Math.Abs(inward.Y) > 0.5)
+            {
+                at = p.Anchor + inward * 0.6 + new Point2D(PinLabelOffset + h / 2, 0);
+                want = inward;
+            }
+            else
+            {
+                at = standard.Position;
+                want = new Point2D(0, -1);
+            }
+        }
+        else
+        {
+            at = standard.Position;
+            want = standard.Align == TextAlign.Right ? new Point2D(-1, 0) : new Point2D(1, 0);
+        }
+        if (p.NameOffsetX is { } x && p.NameOffsetY is { } y)
+        {
+            at = p.Anchor + new Point2D(x, y);
+        }
+        return new PlacedText(text, at, h, AlignToward(rotation, want), true, rotation);
     }
 
     /// <summary>
     /// Tasarım pininin açıklaması (ör. "ANA PANO ACİL STOP"): varsayılan olarak kutunun içinde, uç çizgisinin devamında.
-    /// Açıklama yoksa null.
+    /// Dik yazıda uç çizgisinin devamından içeri doğru uzar. Açıklama yoksa null.
     /// </summary>
     public PlacedText? DesignPinDescription(DevicePinObject p)
     {
@@ -283,12 +328,24 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
             return null;
         }
         var h = p.DescriptionHeight ?? Text.DescriptionHeight;
-        var inward = (p.InnerEnd - p.Anchor) * (1 / DevicePinObject.LeadLength);
-        var align = inward.X > 0.5 ? TextAlign.Left : inward.X < -0.5 ? TextAlign.Right : TextAlign.Center;
+        var rotation = TextRotation.Normalize(p.DescriptionRotation);
+        var inward = Inward(p);
+        var align = AlignToward(rotation, inward);
         var at = p.DescriptionOffsetX is { } x && p.DescriptionOffsetY is { } y
             ? p.Anchor + new Point2D(x, y)
-            : p.InnerEnd + inward * (1.0 + h / 2);
-        return new PlacedText(p.Description.Trim(), at, h, align, false);
+            : p.InnerEnd + inward * (align == TextAlign.Center ? 1.0 + h / 2 : 1.0);
+        return new PlacedText(p.Description.Trim(), at, h, align, false, rotation);
+    }
+
+    /// <summary>Pinden kutunun içine doğru birim yön.</summary>
+    private static Point2D Inward(DevicePinObject p) => (p.InnerEnd - p.Anchor) * (1 / DevicePinObject.LeadLength);
+
+    /// <summary>Döndürülmüş metnin <paramref name="want"/> yönüne uzaması için hizalama (dik ise ortalı).</summary>
+    private static TextAlign AlignToward(double rotation, Point2D want)
+    {
+        var rad = rotation * Math.PI / 180;
+        var dot = Math.Cos(rad) * want.X + Math.Sin(rad) * want.Y;
+        return dot > 0.5 ? TextAlign.Left : dot < -0.5 ? TextAlign.Right : TextAlign.Center;
     }
 
     /// <summary>Tek pin numarasının yeri (tasarım pinleri de kullanır).</summary>
@@ -395,4 +452,28 @@ public static class TextLines
     public const double Spacing = 1.2;
 
     public static string[] Split(string text) => text.Replace("\r", string.Empty, StringComparison.Ordinal).Split('\n');
+}
+
+/// <summary>Yazı yönü: 0, 90, 180, 270 derece (saat yönü).</summary>
+public static class TextRotation
+{
+    public static IReadOnlyList<double> Steps { get; } = [0, 90, 180, 270];
+
+    /// <summary>0–360 arasına alır; çok küçük farkları sıfırlar.</summary>
+    public static double Normalize(double degrees)
+    {
+        if (!double.IsFinite(degrees))
+        {
+            return 0;
+        }
+        var a = degrees % 360;
+        if (a < 0)
+        {
+            a += 360;
+        }
+        return Math.Abs(a) < 1e-6 || Math.Abs(a - 360) < 1e-6 ? 0 : a;
+    }
+
+    /// <summary>Sıradaki 90° adım (saat yönü).</summary>
+    public static double Next(double degrees) => (Math.Round(Normalize(degrees) / 90) * 90 + 90) % 360;
 }

@@ -23,6 +23,7 @@ yalnızca çizim alanı etkinken çalışır; özellik panelinde yazı yazarken 
 | Ctrl+A | Tümünü seç |
 | Del | Seçimi sil |
 | R | Seçimi 90° döndür; yerleştirme aracındayken önizlemeyi döndür |
+| Ctrl+R | Fare altındaki pin adını / açıklamasını 90° döndür |
 | Shift+R | Seçili cihazın etiketini sıradaki konuma al (sağ → alt → sol → üst) |
 | ← → ↑ ↓ | Seçimi bir grid adımı (5 mm) kaydır |
 | Shift + ok tuşları | Seçimi 1 mm kaydır |

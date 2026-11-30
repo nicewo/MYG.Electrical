@@ -1165,4 +1165,25 @@ public sealed partial class EditorSession
         }
         return null;
     }
+
+    /// <summary>
+    /// Fare altındaki tasarım pini yazısını 90° döndürür (yoksa tek seçili pinin adını). Son ayar sonraki pinlere geçer.
+    /// Döndürülecek yazı yoksa false.
+    /// </summary>
+    public bool RotatePinTextAt(Point2D world, double toleranceMm)
+    {
+        var (pin, description) = HitTestPinText(world, toleranceMm) is { } hit ? hit
+            : SelectedObjects is [DevicePinObject selected] ? (selected, false)
+            : (null!, false);
+        if (pin is null)
+        {
+            return false;
+        }
+        var before = pin.TextStyle;
+        var after = description
+            ? before with { DescriptionRotation = Rendering.TextRotation.Next(before.DescriptionRotation) }
+            : before with { NameRotation = Rendering.TextRotation.Next(before.NameRotation) };
+        SetPinTextStyle(pin, before, after);
+        return true;
+    }
 }

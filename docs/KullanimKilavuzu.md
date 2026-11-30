@@ -162,7 +162,8 @@ Siemens V20 gibi bir sürücüyü, güç kaynağını veya ölçü cihazını da
    kategoriyi ve tanım harfini önerir (sürücü -T, PLC -A, güç kaynağı -G).
 
 **Pin yazıları:** her pinin bağlantı adı (X0) ve açıklaması (ANA PANO ACİL STOP) görünür. İkisini de fareyle tutup
-taşıyabilir, boylarını sağ panelden (*Pin yazıları*) değiştirebilirsiniz. Son yaptığınız ayar aynı yöndeki sonraki
+taşıyabilir, boylarını ve **yönlerini** (yatay, dikey ↓, ters, dikey ↑) sağ panelden (*Pin yazıları*) değiştirebilirsiniz;
+fare yazının üstündeyken **Ctrl+R** 90° döndürür. Son yaptığınız ayar aynı yöndeki sonraki
 pinlere de uygulanır. Cihaz oluşturulunca yazılar aynı yerde ve boyda kalır.
 
 ## 5b. Potansiyeller, sayfa bağlantıları, kablo numaraları
