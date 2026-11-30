@@ -30,6 +30,7 @@ public static class ShortcutCatalog
         ("Görünüm", "Ctrl+Num+ / Ctrl+Num−", "Yakınlaştır / Uzaklaştır"),
         ("Sayfa", "PgUp / PgDn", "Önceki / sonraki sayfa"),
         ("Fare", "Ctrl + tık", "Seçime ekle / çıkar"),
+        ("Fare", "Yazıya çift tık", "Yerinde düzenle: Enter kaydet, Shift+Enter yeni satır, Esc vazgeç"),
         ("Fare", "Soldan sağa sürükle", "Pencere seçimi: yalnızca tamamen içinde kalanlar"),
         ("Fare", "Sağdan sola sürükle", "Kesişme seçimi: alana değen her şey"),
         ("Fare", "Sağ tık", "Seç aracında bağlam menüsü, diğer araçlarda iptal"),

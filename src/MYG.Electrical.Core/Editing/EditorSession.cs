@@ -10,7 +10,7 @@ namespace MYG.Electrical.Core.Editing;
 /// Açık proje üzerindeki düzenleme oturumu: aktif sayfa, seçim, geri al/ileri al ve kablo önbelleği.
 /// UI'dan bağımsızdır; WPF katmanı yalnızca olayları dinler.
 /// </summary>
-public sealed class EditorSession
+public sealed partial class EditorSession
 {
     private readonly HashSet<Guid> _selection = [];
     private readonly AutoWireEngine _wireEngine;

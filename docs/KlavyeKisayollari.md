@@ -60,6 +60,7 @@ yalnızca çizim alanı etkinken çalışır; özellik panelinde yazı yazarken 
 | Sağ tık (Seç aracında) | Bağlam menüsü: kes, kopyala, yapıştır, sil, döndür |
 | Sağ tık (diğer araçlarda) | İptal, seçim aracına dön |
 | Cihaza çift tık | Cihaz özellikleri penceresi |
+| Yazıya çift tık | Yerinde düzenle (pin adı/açıklaması, etiket, işlev metni, kablo no, metin, bilgi alanı): Enter kaydet, Shift+Enter yeni satır, Esc vazgeç |
 | Etiketi sürükle | Cihaz etiketini taşı (cihaz yerinde kalır; etiket cihazla birlikte taşınır) |
 | Kablo numarasını sürükle | Numarayı kablo boyunca kaydır; karşı yana geçince öbür yana yazılır |
 | Kabloya tık | Kablo bilgisi (numara, damar rengi, kesit, tip) sağ panelde |

@@ -79,6 +79,17 @@ public sealed class WpfSceneSink(DrawingContext dc, string? fontFamily = null) :
         {
             return;
         }
+        // Çok satırlı metin (Shift+Enter): satırlar alt alta, blok dikeyde noktaya ortalı; satır aralığı 1,2 × boy
+        if (text.Contains('\n', StringComparison.Ordinal))
+        {
+            var lines = text.Replace("\r", string.Empty, StringComparison.Ordinal).Split('\n');
+            var top = position.Y - (lines.Length - 1) * height * Core.Rendering.TextLines.Spacing / 2;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                DrawText(lines[i], new Point2D(position.X, top + i * height * Core.Rendering.TextLines.Spacing), height, color, align, bold);
+            }
+            return;
+        }
         var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             bold ? _faces.Bold : _faces.Regular, height, GetBrush(color), PixelsPerDip);
         var x = align switch

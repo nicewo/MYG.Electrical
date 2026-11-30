@@ -565,6 +565,28 @@ public sealed class MainViewModel : ObservableObject
         StatusMessage = count == 0 ? "Kablo numaraları zaten güncel." : $"{count} kabloya numara verildi (geri almak için Ctrl+Z).";
     }
 
+    /// <summary>
+    /// Çift tıkla yerinde yazılan değeri uygular. Cihaz etiketi başka parçalarda da kullanılıyorsa (kontak, PLC
+    /// kanalı) yalnız bu parça mı, bütün cihaz mı yeniden adlandırılsın diye sorar.
+    /// </summary>
+    public void ApplyInlineText(Core.Editing.InlineTextTarget target, string text)
+    {
+        var allParts = false;
+        if (target is { Kind: Core.Editing.InlineTextKind.DeviceReference, Owner: DeviceObject device } && Session.ReferenceIsShared(device)
+            && !string.Equals(text.Trim(), device.Reference, StringComparison.Ordinal))
+        {
+            var answer = _dialogs.AskYesNoCancel(
+                $"{device.Reference} etiketi başka parçalarda da (kontak, PLC kanalı...) kullanılıyor.\n\n" +
+                $"Evet: bütün cihaz {text.Trim()} olsun (bütün parçalar)\nHayır: yalnızca bu parça {text.Trim()} olsun", "Cihaz etiketi");
+            if (answer is null)
+            {
+                return;
+            }
+            allParts = answer.Value;
+        }
+        StatusMessage = Session.ApplyInlineText(target, text, allParts) ?? $"{target.Title} değiştirildi (geri almak için Ctrl+Z).";
+    }
+
     private void ArrangeLabels(bool all)
     {
         var pages = Session.ArrangeLabels(allPages: all);

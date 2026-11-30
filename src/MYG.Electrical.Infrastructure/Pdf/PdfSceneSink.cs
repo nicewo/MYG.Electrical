@@ -69,6 +69,16 @@ internal sealed class PdfSceneSink(XGraphics gfx, ILogger logger, string? fontFa
         {
             return;
         }
+        if (text.Contains('\n', StringComparison.Ordinal))
+        {
+            var lines = text.Replace("\r", string.Empty, StringComparison.Ordinal).Split('\n');
+            var top = position.Y - (lines.Length - 1) * height * TextLines.Spacing / 2;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                DrawText(lines[i], new Point2D(position.X, top + i * height * TextLines.Spacing), height, color, align, bold);
+            }
+            return;
+        }
         var format = align switch
         {
             TextAlign.Center => XStringFormats.Center,

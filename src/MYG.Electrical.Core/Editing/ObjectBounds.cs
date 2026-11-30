@@ -54,8 +54,8 @@ public static class ObjectBounds
     /// <summary>Metin sınırı tahmini: (X,Y) hizalamaya göre sol / orta / sağ uç, dikeyde orta.</summary>
     public static Rect2D TextBounds(TextObject t)
     {
-        var width = Math.Max(1, t.Text.Length) * t.Height * GeometryConstants.AverageCharWidthRatio;
-        var local = new Rect2D(AlignedLeft(t.Align, width), -t.Height / 2, width, t.Height);
+        // Çok satırlı metin de hesaba katılır
+        var local = Rendering.AnnotationLayout.TextBounds(t.Text, Point2D.Zero, t.Height, t.Align, t.Bold);
         return CoordinateTransform.TransformBounds(local, t.Anchor, t.Rotation);
     }
 

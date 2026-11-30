@@ -84,4 +84,43 @@ public static class TitleBlockFields
             _ => string.Empty,
         };
     }
+
+    /// <summary>
+    /// Bilgi alanına yazılan değeri projeye işler (yerinde düzenleme). Sayfa başlığı sayfanın adına, kapak başlığı
+    /// makine adına yazılır. Sayfa sayısı ve logo yazılamaz: false.
+    /// </summary>
+    public static bool TryAssign(ProjectInfo info, Page? page, string key, string value)
+    {
+        switch (key)
+        {
+            case Company: info.Company = value; break;
+            case Project: info.Name = value; break;
+            case Machine or Title: info.MachineName = value; break;
+            case ProjectNumber: info.ProjectNumber = value; break;
+            case Customer: info.Customer = value; break;
+            case PreparedBy: info.PreparedBy = value; break;
+            case CheckedBy: info.CheckedBy = value; break;
+            case Date: info.Date = value; break;
+            case Revision: info.Revision = value; break;
+            case PageTitle when page is not null: page.Name = value; break;
+            default: return false;
+        }
+        return true;
+    }
+
+    /// <summary>Alanın kayıtlı ham değeri (yedeğe düşmeden): yerinde düzenlemenin geri alınması için.</summary>
+    public static string Raw(ProjectInfo info, Page? page, string key) => key switch
+    {
+        Company => info.Company,
+        Project => info.Name,
+        Machine or Title => info.MachineName,
+        ProjectNumber => info.ProjectNumber,
+        Customer => info.Customer,
+        PreparedBy => info.PreparedBy,
+        CheckedBy => info.CheckedBy,
+        Date => info.Date,
+        Revision => info.Revision,
+        PageTitle => page?.Name ?? string.Empty,
+        _ => string.Empty,
+    };
 }

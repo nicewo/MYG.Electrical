@@ -67,6 +67,13 @@ Kapak sayfası serbestçe tasarlanır; içindeki her şey seçilebilir, taşına
 - **Alan seçimi (AutoCAD/EPLAN gibi):** soldan sağa sürüklerseniz yalnızca tamamen alanın içinde kalanlar seçilir
   (turuncu çerçeve); sağdan sola sürüklerseniz alana değen her şey seçilir (yeşil kesikli çerçeve). Ctrl ile
   seçime eklenir.
+- **Yazıyı yerinde düzenleme:** bir yazıya çift tıklayın; tam yerinde, aynı boyda bir kutu açılır. **Enter** kaydeder,
+  **Esc** vazgeçer, dışarı tıklamak kaydeder; Ctrl+Z ile geri alınır. Pin açıklaması ve metinlerde **Shift+Enter**
+  yeni satır açar (ANA PANO / ACİL STOP). Çalıştığı yazılar: tasarım pininin adı ve açıklaması (açıklaması boş pine
+  çift tıklamak açıklamayı açar), cihaz etiketi ve işlev metni, klemens numarası, kablo numarası (elle yazılan numara
+  kilitlenir), potansiyel ve sayfa bağlantısı adı, metin nesneleri, kapaktaki bilgi alanları (değer proje bilgisine
+  yazılır). Cihaz etiketi kontak/PLC kanalı gibi başka parçalarda da kullanılıyorsa bütün cihaz mı yoksa yalnız bu
+  parça mı yeniden adlandırılsın diye sorulur. Sembol gövdesine çift tık eskisi gibi cihaz özelliklerini açar.
 - **Çoklu seçimi taşıma:** birden fazla nesne seçiliyken seçimin herhangi bir yerinden (sembol, etiket, pin numarası,
   pin yazısı) tutup sürükleyince hepsi birlikte taşınır. Bu sırada etiket ve yazılar tek başına taşınmaz; tek başına
   taşımak için önce yalnız o nesneyi seçin.

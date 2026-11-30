@@ -34,6 +34,9 @@ public interface IDialogService
     /// <summary>Kaydedilmemiş değişiklikler için Evet/Hayır/İptal. İptal → null.</summary>
     bool? ConfirmSaveChanges(string projectName);
 
+    /// <summary>Evet/Hayır/İptal sorusu. İptal → null.</summary>
+    bool? AskYesNoCancel(string message, string title);
+
     /// <summary>Evet/Hayır onayı (ör. dolu sayfayı silme).</summary>
     bool Confirm(string message);
 

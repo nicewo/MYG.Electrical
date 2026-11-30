@@ -28,6 +28,7 @@ public partial class MainWindow : Window, ICanvasController
             }
         };
         Canvas.DevicePinRequested += (_, pin) => vm.OnDevicePinRequested(pin);
+        Canvas.InlineTextEdited += (_, e) => vm.ApplyInlineText(e.Target, e.Text);
         Canvas.AllowDrop = true;
         Canvas.DragOver += OnCanvasDragOver;
         Canvas.Drop += OnCanvasDrop;

@@ -77,6 +77,14 @@ public sealed class DialogService : IDialogService
         };
     }
 
+    public bool? AskYesNoCancel(string message, string title) =>
+        MessageBox.Show(Owner!, message, title, MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Yes) switch
+        {
+            MessageBoxResult.Yes => true,
+            MessageBoxResult.No => false,
+            _ => null,
+        };
+
     public bool Confirm(string message) =>
         MessageBox.Show(Owner!, message, AppTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
 

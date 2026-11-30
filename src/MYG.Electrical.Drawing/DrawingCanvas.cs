@@ -14,7 +14,7 @@ namespace MYG.Electrical.Drawing;
 /// DrawingVisual tabanlı teknik çizim alanı. Model <see cref="EditorSession"/> üzerinden okunur ve değiştirilir;
 /// her nesne kendi görselinde tutulur ve yalnızca değişen nesneler yeniden çizilir.
 /// </summary>
-public sealed class DrawingCanvas : FrameworkElement
+public sealed partial class DrawingCanvas : FrameworkElement
 {
     private const double MinGridPixels = 6.0;
     private const double PageShadowMm = 1.5;
@@ -632,6 +632,19 @@ public sealed class DrawingCanvas : FrameworkElement
                     CancelOperation(resetTool: true);
                     _suppressContextMenu = true;
                 }
+                break;
+            // Çift tık bir yazıdaysa: yerinde düzenle
+            case MouseButton.Left when e.ClickCount == 2 && ActiveTool == EditorTool.Select
+                && Session.FindInlineText(world, HitTolerance) is { } inline:
+                _dragObjects = null;
+                _labelTarget = null;
+                _pinTextTarget = null;
+                _numberTarget = null;
+                if (IsMouseCaptured)
+                {
+                    ReleaseMouseCapture();
+                }
+                BeginInlineEdit(inline);
                 break;
             case MouseButton.Left when e.ClickCount == 2 && ActiveTool == EditorTool.Select
                 && Session.HitTest(world, View.ScreenLengthToWorld(GeometryConstants.HitTolerancePixels)) is { } target:

@@ -43,6 +43,14 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
     /// <summary>Metnin kapladığı alan (tahmini genişlik; kalın yazı biraz geniştir). Y metnin dikey ortasıdır.</summary>
     public static Rect2D TextBounds(string text, Point2D position, double height, TextAlign align, bool bold)
     {
+        var lines = TextLines.Split(text);
+        if (lines.Length > 1)
+        {
+            // Çok satırlı: en uzun satır genişliği, satırlar 1,2 × boy aralıkla, blok noktaya dikeyde ortalı
+            var total = height + (lines.Length - 1) * height * TextLines.Spacing;
+            var single = TextBounds(lines.MaxBy(l => l.Length)!, position, height, align, bold);
+            return new Rect2D(single.X, position.Y - total / 2, single.Width, total);
+        }
         var width = Math.Max(1, text.Length) * height * GeometryConstants.AverageCharWidthRatio * (bold ? 1.08 : 1);
         var left = align switch
         {
@@ -356,4 +364,13 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         var flipped = w.IsHorizontal ? point.Y > a.Y + d.Y * t : point.X < a.X + d.X * t;
         return (t, flipped);
     }
+}
+
+/// <summary>Çok satırlı metin (Shift+Enter ile girilir): satır aralığı ve bölme.</summary>
+public static class TextLines
+{
+    /// <summary>Satır aralığı, yazı boyunun katı.</summary>
+    public const double Spacing = 1.2;
+
+    public static string[] Split(string text) => text.Replace("\r", string.Empty, StringComparison.Ordinal).Split('\n');
 }
