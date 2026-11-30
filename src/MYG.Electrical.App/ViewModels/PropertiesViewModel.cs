@@ -307,6 +307,7 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         [LabelPlacement.Left] = "Sol",
         [LabelPlacement.Top] = "Üst",
         [LabelPlacement.Bottom] = "Alt",
+        [LabelPlacement.Corner] = "Köşe (kutu içi)",
         [LabelPlacement.Hidden] = "Gizli",
     };
 
@@ -356,13 +357,15 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         Out.Add(new SectionRow("Etiket ve pin numaraları"));
         Out.Add(new ChoiceRow("Etiket konumu", PlacementNames.Values.ToList(), () => PlacementNames[d.LabelPlacement],
             v => s.SetLabelPlacement(d, PlacementNames.First(k => k.Value == v).Key)));
+        Out.Add(new BoolRow("Marka / model / sipariş no yaz", () => d.LabelPartInfo ?? s.Annotations.EffectivePlacement(d) == LabelPlacement.Corner,
+            v => s.SetProperty(d, "Etikette marka/model", () => d.LabelPartInfo, x => d.LabelPartInfo = x, (bool?)v)));
         Out.Add(new BoolRow("Elle konumlu (otomatik düzen dokunmaz)", () => d.LabelManual,
             v => s.SetProperty(d, "Etiket elle konumlu", () => d.LabelManual, x => d.LabelManual = x, v)));
         Out.Add(new BoolRow("Pin numaralarını göster", () => d.PinLabelsVisible,
             v => s.SetProperty(d, "Pin numaraları", () => d.PinLabelsVisible, x => d.PinLabelsVisible = x, v)));
         Out.Add(new BoolRow("Pin numaraları öbür yanda", () => d.PinLabelsFlipped,
             v => s.SetProperty(d, "Pin numarası yanı", () => d.PinLabelsFlipped, x => d.PinLabelsFlipped = x, v)));
-        Out.Add(new TextRow("İpucu", () => "Etiketi fareyle tutup sürükleyin · Shift+R: sıradaki konum · Proje → Etiketleri düzenle", null));
+        Out.Add(new TextRow("İpucu", () => "Etiketi fareyle tutup sürükleyin · Shift+R: sıradaki konum (köşe dahil) · Proje → Etiketleri düzenle", null));
     }
 
     private static readonly Dictionary<PotentialKind, string> PotentialKindNames = new()

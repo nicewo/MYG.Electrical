@@ -81,6 +81,38 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         return new Rect2D(left, position.Y - height / 2, width, height);
     }
 
+    /// <summary>Köşe etiketinin kutu kenarından içeri uzaklığı (mm).</summary>
+    public const double CornerInset = 1.5;
+
+    /// <summary>
+    /// Cihazın kutusu: sembolün en büyük dikdörtgeni (pin uçları dışarıda kalır); dikdörtgen yoksa sembol sınırı.
+    /// </summary>
+    public Rect2D DeviceFrame(DeviceObject d)
+    {
+        var rect = catalog.Find(d.SymbolId)?.Primitives.OfType<Symbols.RectPrimitive>().MaxBy(r => r.Width * r.Height);
+        return rect is null
+            ? Editing.ObjectBounds.SymbolBounds(d, catalog)
+            : Geometry.CoordinateTransform.TransformBounds(new Rect2D(rect.X, rect.Y, rect.Width, rect.Height), d.Position, d.Rotation, d.Scale);
+    }
+
+    /// <summary>Cihaz kaydından marka + model ve sipariş numarası satırları (boş olanlar yazılmaz).</summary>
+    public IEnumerable<string> PartInfoLines(DeviceObject d)
+    {
+        if (document is null || Devices.DeviceRegistry.Find(document, d.Reference) is not { } rec)
+        {
+            yield break;
+        }
+        var part = string.Join(" ", new[] { rec.Manufacturer, rec.Model }.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()));
+        if (part.Length > 0)
+        {
+            yield return part;
+        }
+        if (!string.IsNullOrWhiteSpace(rec.OrderNumber) && rec.OrderNumber.Trim() != rec.Model.Trim())
+        {
+            yield return rec.OrderNumber.Trim();
+        }
+    }
+
     /// <summary>Cihazın şu an kullandığı konum: "Otomatik" ise sembolün varsayılanı.</summary>
     public LabelPlacement EffectivePlacement(DeviceObject d) => d.LabelPlacement != LabelPlacement.Auto
         ? d.LabelPlacement
@@ -92,6 +124,7 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         ReferencePosition.Left => LabelPlacement.Left,
         ReferencePosition.Top => LabelPlacement.Top,
         ReferencePosition.InSymbol => LabelPlacement.Hidden,
+        ReferencePosition.Corner => LabelPlacement.Corner,
         _ => LabelPlacement.Right,
     };
 
@@ -121,6 +154,10 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
             // İşlev metni (EPLAN "işlev tanımı"): PLC kanalının görevi, cihazın adı...
             lines.Add((d.Description, Text.DescriptionHeight, false));
         }
+        if (!terminal && (d.LabelPartInfo ?? where == LabelPlacement.Corner))
+        {
+            lines.AddRange(PartInfoLines(d).Select(t => (t, Text.DescriptionHeight, false)));
+        }
         if (!terminal && !(Display.GraphicContactMirror && catalog.Find(d.SymbolId)?.Role == SymbolRole.Main))
         {
             lines.AddRange(CrossReferenceLines(d).Select(t => (t, Text.CrossReferenceHeight, false)));
@@ -141,6 +178,11 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
             case LabelPlacement.Top:
                 start = new Point2D(bounds.Center.X, bounds.Top - VerticalGap - lines[^1].Height / 2 - total);
                 align = TextAlign.Center;
+                break;
+            case LabelPlacement.Corner:
+                var frame = DeviceFrame(d);
+                start = new Point2D(frame.Left + CornerInset, frame.Top + CornerInset + lines[0].Height / 2);
+                align = TextAlign.Left;
                 break;
             case LabelPlacement.Bottom:
                 start = new Point2D(bounds.Center.X, bounds.Bottom + VerticalGap + lines[0].Height / 2);

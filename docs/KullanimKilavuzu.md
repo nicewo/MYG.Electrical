@@ -242,7 +242,12 @@ semboller ve etiketler, kırmızı kablolar, yeşil çapraz referanslar).
 - **Cihaz etiketi** (etiket, işlev metni, çapraz referans): cihaz seçiliyken etiketin çevresinde noktalı çerçeve
   görünür. Etiketi fareyle tutup sürükleyin; cihaz yerinde kalır, cihazı taşıyınca etiket de onunla gider.
 - **Hazır konumlar:** sağ panel → *Etiket ve pin numaraları* → **Etiket konumu** (Otomatik, Sağ, Sol, Üst, Alt,
-  Gizli) ya da **Shift+R** (sağ → alt → sol → üst). Elle verilen konum "Elle konumlu" olarak işaretlenir.
+  Köşe, Gizli) ya da **Shift+R** (sağ → alt → sol → üst → köşe). Elle verilen konum "Elle konumlu" olarak işaretlenir.
+- **Köşe etiketi (EPLAN kara kutu):** çizimden oluşturulan kutulu cihazlarda (PLC, sürücü, güç kaynağı…) etiket
+  varsayılan olarak kutunun içinde sol üst köşededir: tanım (-A1, kalın), işlev metni, marka + model ve sipariş no.
+  Marka/model satırları cihaz kaydından gelir (sağ panel → Üretici, Model, Sipariş no); *Marka / model / sipariş no
+  yaz* kutusuyla açılıp kapatılır (başka konumlarda da açılabilir). Blok fareyle tutulup taşınabilir, otomatik
+  etiket düzeni köşe etiketine dokunmaz. Eski kutulu cihazlarda Etiket konumu → Köşe seçin.
 - **Proje → Etiketleri düzenle** (aktif sayfa / tüm proje, araç çubuğunda da var): etiketler semboller, kablolar,
   diğer etiketler ve metinlerle en az çakışacak yere alınır; gerekirse kablo demetinin dışına kaydırılır. Pin
   numaraları bağlantı ucunun boş yanına, kablo numaraları kablonun boş bir noktasına geçer. Elle konumlananlara

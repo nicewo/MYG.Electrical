@@ -869,7 +869,7 @@ public sealed partial class EditorSession
         }
     }
 
-    /// <summary>Seçili cihazların etiketini saat yönünde sıradaki konuma alır: sağ → alt → sol → üst (Shift+R).</summary>
+    /// <summary>Seçili cihazların etiketini saat yönünde sıradaki konuma alır: sağ → alt → sol → üst → köşe (Shift+R).</summary>
     public int CycleLabelPlacement()
     {
         var layout = Annotations;
@@ -881,6 +881,7 @@ public sealed partial class EditorSession
                 LabelPlacement.Right => LabelPlacement.Bottom,
                 LabelPlacement.Bottom => LabelPlacement.Left,
                 LabelPlacement.Left => LabelPlacement.Top,
+                LabelPlacement.Top => LabelPlacement.Corner,
                 _ => LabelPlacement.Right,
             };
             var before = LabelState.Of(d);

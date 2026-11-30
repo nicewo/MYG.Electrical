@@ -43,6 +43,12 @@ public sealed class DeviceObject : SymbolObject
     /// <summary>Pin numaraları bağlantı ucunun öbür yanına yazılır (çakışmayı önlemek için).</summary>
     public bool PinLabelsFlipped { get; set; }
 
+    /// <summary>
+    /// Etiket bloğunda cihaz kaydının marka/model ve sipariş numarası da yazılsın mı (EPLAN kara kutu gibi).
+    /// null: otomatik — etiket kutunun köşesindeyse yazılır.
+    /// </summary>
+    public bool? LabelPartInfo { get; set; }
+
     [JsonIgnore]
     public Point2D LabelOffset
     {
@@ -83,6 +89,7 @@ public sealed class DeviceObject : SymbolObject
         LabelManual = LabelManual,
         PinLabelsVisible = PinLabelsVisible,
         PinLabelsFlipped = PinLabelsFlipped,
+        LabelPartInfo = LabelPartInfo,
         ConnectionPoints = ConnectionPoints.Select(c => c.Clone()).ToList(),
     };
 }
@@ -96,4 +103,7 @@ public enum LabelPlacement
     Top,
     Bottom,
     Hidden,
+
+    /// <summary>Cihaz kutusunun içinde, sol üst köşede (EPLAN PLC/kara kutu gibi).</summary>
+    Corner,
 }

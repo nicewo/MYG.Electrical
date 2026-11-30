@@ -1,5 +1,5 @@
 {
-  "formatVersion": 14,
+  "formatVersion": 15,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -383,6 +383,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "1",
@@ -446,6 +447,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "L1",
@@ -523,6 +525,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "U1",
@@ -605,6 +608,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "1",
@@ -654,6 +658,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "L",
@@ -724,6 +729,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "U1",
@@ -806,6 +812,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "L1",
@@ -889,6 +896,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "P1",
@@ -938,6 +946,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "1",
@@ -984,6 +993,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "P1",
@@ -1033,6 +1043,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "1",
@@ -1079,6 +1090,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "P1",
@@ -1128,6 +1140,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "1",
@@ -1207,6 +1220,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "V1",
@@ -2031,6 +2045,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "1",
@@ -2094,6 +2109,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "1",
@@ -2157,6 +2173,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "1",
@@ -2220,6 +2237,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "U1",
@@ -2564,6 +2582,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "L",
@@ -2634,6 +2653,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "+IN",
@@ -2906,6 +2926,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "1",
@@ -2941,6 +2962,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "11",
@@ -2976,6 +2998,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "11",
@@ -3011,6 +3034,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "95",
@@ -3046,6 +3070,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "13",
@@ -3081,6 +3106,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "A1",
@@ -3136,6 +3162,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "13",
@@ -3171,6 +3198,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "X1",
@@ -3420,6 +3448,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "L+",
@@ -3516,6 +3545,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "DI0",
@@ -3611,6 +3641,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "13",
@@ -3657,6 +3688,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "13",
@@ -3703,6 +3735,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "BN",
@@ -3791,6 +3824,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "1",
@@ -4081,6 +4115,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "1L+",
@@ -4194,6 +4229,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "A1",
@@ -4240,6 +4276,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "1",
@@ -4286,6 +4323,7 @@
           "labelManual": false,
           "pinLabelsVisible": true,
           "pinLabelsFlipped": false,
+          "labelPartInfo": null,
           "connectionPoints": [
             {
               "id": "+24V",

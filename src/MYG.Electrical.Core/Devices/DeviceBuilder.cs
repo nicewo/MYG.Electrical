@@ -164,6 +164,8 @@ public static class DeviceBuilder
             Keywords = new[] { options.Manufacturer, options.Model }.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).ToList(),
             ReferencePrefix = prefix,
             Role = options.Role,
+            // Kutulu cihaz (PLC, sürücü...): etiket EPLAN'daki gibi kutunun sol üst köşesinde
+            ReferencePosition = primitives.OfType<RectPrimitive>().Any() ? ReferencePosition.Corner : ReferencePosition.Right,
             Primitives = primitives,
             ConnectionPoints = points,
             DefaultProperties = new Dictionary<string, string>(options.Properties),

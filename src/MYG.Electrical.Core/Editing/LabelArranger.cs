@@ -56,7 +56,7 @@ public static class LabelArranger
         var devices = page.Objects.OfType<DeviceObject>().ToList();
         bool Movable(DeviceObject d) => !d.LabelManual && (only is null || only.Contains(d.Id))
             && !string.IsNullOrWhiteSpace(d.Reference) && layout.DefaultPlacement(d) != LabelPlacement.Hidden
-            && d.LabelPlacement != LabelPlacement.Hidden;
+            && d.LabelPlacement != LabelPlacement.Hidden && layout.EffectivePlacement(d) != LabelPlacement.Corner;
 
         var area = PageLayout.DrawingArea(page);
         var symbols = page.Objects.OfType<SymbolObject>().Select(s => (s.Id, Bounds: ObjectBounds.SymbolBounds(s, catalog))).ToList();

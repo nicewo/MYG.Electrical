@@ -194,4 +194,44 @@ public class DeviceBuilderTests
         Assert.Equal(8, otherPc.Find(r.Symbol.Id)!.ConnectionPoints.Count);
         Assert.False(otherPc.AddOrReplace(new SymbolDefinition { Id = SymbolIds.Coil, Name = "sahte" })); // yerleşik ezilmez
     }
+
+    [Fact]
+    public void Box_device_label_sits_in_top_left_corner_with_brand_and_model_and_can_be_dragged()
+    {
+        var catalog = new SymbolCatalog(Lib.All);
+        var r = DeviceBuilder.Build(DrawPlc(), Options(), _ => false);
+        Assert.Equal(ReferencePosition.Corner, r.Symbol.ReferencePosition);
+        catalog.AddOrReplace(r.Symbol);
+        var s = new EditorSession(ProjectDocument.CreateNew(), catalog);
+        var plc = s.PlaceDevice(r.Template, new Point2D(100, 100))!;
+        var layout = s.Annotations;
+
+        Assert.Equal(LabelPlacement.Corner, layout.EffectivePlacement(plc));
+        var frame = layout.DeviceFrame(plc);
+        var label = layout.DeviceLabel(plc)!;
+        Assert.Equal(["-A1", "Delta AS228T-A"], label.Lines.Select(l => l.Text).Take(2));
+        Assert.True(label.Lines[0].Bold);
+        Assert.Equal(Core.Rendering.TextAlign.Left, label.Lines[0].Align);
+        Assert.True(frame.Contains(new Point2D(label.Bounds.Left, label.Bounds.Top)), "köşe etiketi kutunun içinde");
+        Assert.True(label.Bounds.Left - frame.Left < 3 && label.Bounds.Top - frame.Top < 3);
+
+        // Sürüklenebilir: kaydırma köşe konumuna eklenir
+        var state = EditorSession.LabelState.Of(plc);
+        s.PreviewLabelOffset(plc, new Point2D(5, 2));
+        s.CommitLabelOffset(plc, state);
+        Assert.Equal(label.Bounds.Left + 5, layout.DeviceLabel(plc)!.Bounds.Left, 6);
+
+        // Marka satırı kapatılabilir; sağdaki etikette istenirse açılır
+        plc.LabelPartInfo = false;
+        Assert.DoesNotContain(layout.DeviceLabel(plc)!.Lines, l => l.Text.Contains("Delta", StringComparison.Ordinal));
+        plc.LabelPartInfo = true;
+        plc.LabelPlacement = LabelPlacement.Right;
+        Assert.Contains(layout.DeviceLabel(plc)!.Lines, l => l.Text == "Delta AS228T-A");
+
+        // Shift+R: üst → köşe
+        plc.LabelPlacement = LabelPlacement.Top;
+        s.Select(plc);
+        s.CycleLabelPlacement();
+        Assert.Equal(LabelPlacement.Corner, plc.LabelPlacement);
+    }
 }

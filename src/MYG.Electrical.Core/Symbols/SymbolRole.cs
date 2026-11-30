@@ -52,4 +52,7 @@ public enum ReferencePosition
     /// {Reference}, {Description}, {Pin:1}, {CrossReference} alanları yerleşimin değeriyle doldurulur.
     /// </summary>
     InSymbol,
+
+    /// <summary>Cihaz kutusunun (en büyük dikdörtgen) içinde sol üst köşede; marka/model de yazılır.</summary>
+    Corner,
 }
