@@ -8,6 +8,7 @@
       "id": "iec.plc.cpu",
       "name": "PLC CPU",
       "category": "PLC ve Otomasyon/PLC",
+      "referencePosition": "corner",
       "description": "PLC ana ünitesi. G/Ç modülleri ve tek kanal G/Ç sembolleri aynı etiketle bağlanabilir.",
       "keywords": [
         "PLC",
@@ -129,6 +130,7 @@
       "id": "iec.plc.di8",
       "name": "PLC dijital giriş modülü (8 DI)",
       "category": "PLC ve Otomasyon/G-Ç modülleri",
+      "referencePosition": "corner",
       "keywords": [
         "PLC",
         "dijital giriş",
@@ -288,6 +290,7 @@
       "id": "iec.plc.do8",
       "name": "PLC dijital çıkış modülü (8 DO)",
       "category": "PLC ve Otomasyon/G-Ç modülleri",
+      "referencePosition": "corner",
       "keywords": [
         "PLC",
         "dijital çıkış",
@@ -461,6 +464,7 @@
       "id": "iec.plc.ai4",
       "name": "PLC analog giriş modülü (4 AI)",
       "category": "PLC ve Otomasyon/G-Ç modülleri",
+      "referencePosition": "corner",
       "keywords": [
         "PLC",
         "analog giriş",
@@ -564,6 +568,7 @@
       "id": "iec.plc.ao2",
       "name": "PLC analog çıkış modülü (2 AO)",
       "category": "PLC ve Otomasyon/G-Ç modülleri",
+      "referencePosition": "corner",
       "keywords": [
         "PLC",
         "analog çıkış",
@@ -764,6 +769,7 @@
       "id": "iec.hmi",
       "name": "Operatör paneli (HMI)",
       "category": "PLC ve Otomasyon/HMI",
+      "referencePosition": "corner",
       "keywords": [
         "HMI",
         "panel",
@@ -891,6 +897,7 @@
       "id": "iec.eth.switch",
       "name": "Ethernet switch",
       "category": "PLC ve Otomasyon/Haberleşme",
+      "referencePosition": "corner",
       "keywords": [
         "switch",
         "ethernet",

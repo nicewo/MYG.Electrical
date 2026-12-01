@@ -1239,6 +1239,7 @@
       "id": "iec.relay.phase",
       "name": "Faz sırası / faz kontrol rölesi",
       "category": "Kontaktör ve Röle/İzleme röleleri",
+      "referencePosition": "corner",
       "keywords": [
         "faz sırası",
         "faz koruma",
@@ -1373,6 +1374,7 @@
       "id": "iec.relay.safety",
       "name": "Güvenlik rölesi",
       "category": "Kontaktör ve Röle/Güvenlik",
+      "referencePosition": "corner",
       "keywords": [
         "safety relay",
         "PNOZ",

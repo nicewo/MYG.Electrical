@@ -248,6 +248,10 @@ semboller ve etiketler, kırmızı kablolar, yeşil çapraz referanslar).
   Marka/model satırları cihaz kaydından gelir (sağ panel → Üretici, Model, Sipariş no); *Marka / model / sipariş no
   yaz* kutusuyla açılıp kapatılır (başka konumlarda da açılabilir). Blok fareyle tutulup taşınabilir, otomatik
   etiket düzeni köşe etiketine dokunmaz. Eski kutulu cihazlarda Etiket konumu → Köşe seçin.
+  Kütüphanedeki kutulu semboller (PLC CPU ve G/Ç modülleri, HMI, switch, sürücüler, güç kaynağı, enerji analizörü…)
+  de etiketi köşede gösterir. Araç çubuğundaki **Cihaz / PLC kutusu** ile çizilen kesikli kutu henüz yalnızca bir
+  çizimdir; köşesinde soluk **-A?** yer tutucusu görünür (çıktıya basılmaz). Pinleri ekleyip hepsini seçin ve
+  *Seçimden cihaz oluştur* deyin: gerçek etiket (tanım, açıklama, marka/model) o köşeye gelir.
 - **Proje → Etiketleri düzenle** (aktif sayfa / tüm proje, araç çubuğunda da var): etiketler semboller, kablolar,
   diğer etiketler ve metinlerle en az çakışacak yere alınır; gerekirse kablo demetinin dışına kaydırılır. Pin
   numaraları bağlantı ucunun boş yanına, kablo numaraları kablonun boş bir noktasına geçer. Elle konumlananlara

@@ -1432,6 +1432,7 @@
       "id": "iec.encoder",
       "name": "Enkoder (inkremental)",
       "category": "Sensör ve Saha/Enkoderler",
+      "referencePosition": "corner",
       "keywords": [
         "encoder",
         "enkoder",

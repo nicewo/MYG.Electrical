@@ -210,6 +210,7 @@
       "id": "iec.poweranalyzer",
       "name": "Enerji analizörü",
       "category": "Ölçüm/Analizörler",
+      "referencePosition": "corner",
       "keywords": [
         "power analyzer",
         "analizör",
@@ -441,6 +442,7 @@
       "id": "iec.energymeter",
       "name": "Elektrik sayacı (kWh)",
       "category": "Ölçüm/Sayaçlar",
+      "referencePosition": "corner",
       "keywords": [
         "sayaç",
         "kWh",

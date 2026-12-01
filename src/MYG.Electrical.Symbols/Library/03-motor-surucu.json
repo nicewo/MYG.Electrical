@@ -590,6 +590,7 @@
       "id": "iec.vfd.3ph",
       "name": "Frekans inverteri (3 faz giriş)",
       "category": "Motor ve Sürücü/Sürücüler",
+      "referencePosition": "corner",
       "description": "Sürücü güç bölümü. Kumanda klemensleri aynı etiketle 'Sürücü kumanda klemensleri' sembolüyle eklenir.",
       "keywords": [
         "VFD",
@@ -754,6 +755,7 @@
       "id": "iec.vfd.1ph",
       "name": "Frekans inverteri (1 faz giriş)",
       "category": "Motor ve Sürücü/Sürücüler",
+      "referencePosition": "corner",
       "description": "Sürücü güç bölümü. Kumanda klemensleri aynı etiketle 'Sürücü kumanda klemensleri' sembolüyle eklenir.",
       "keywords": [
         "VFD",
@@ -904,6 +906,7 @@
       "id": "iec.vfd.control",
       "name": "Sürücü kumanda klemensleri",
       "category": "Motor ve Sürücü/Sürücüler",
+      "referencePosition": "corner",
       "keywords": [
         "inverter",
         "frekans",
@@ -1142,6 +1145,7 @@
       "id": "iec.vfd.comm",
       "name": "Sürücü haberleşme (RS485)",
       "category": "Motor ve Sürücü/Sürücüler",
+      "referencePosition": "corner",
       "keywords": [
         "Modbus",
         "RS485",
@@ -1200,6 +1204,7 @@
       "id": "iec.softstarter",
       "name": "Yumuşak yolverici",
       "category": "Motor ve Sürücü/Sürücüler",
+      "referencePosition": "corner",
       "keywords": [
         "soft starter",
         "yol verici"

@@ -8,6 +8,7 @@
       "id": "iec.psu.24vdc",
       "name": "Güç kaynağı 24VDC",
       "category": "Enerji/Güç kaynakları",
+      "referencePosition": "corner",
       "keywords": [
         "SMPS",
         "24V",

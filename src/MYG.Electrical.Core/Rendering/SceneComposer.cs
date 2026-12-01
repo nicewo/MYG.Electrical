@@ -72,6 +72,10 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
                 break;
             case RectangleObject r:
                 sink.DrawRectangle(r.Bounds, new StrokeStyle(r.Dashed ? Colors.Frame : DrawingStyles.Black, r.Thickness, r.Dashed));
+                if (r.Dashed && options.ShowHiddenFields)
+                {
+                    ComposeDesignBoxHint(r, sink);
+                }
                 break;
             case ImageObject img:
                 ComposeImage(img, sink);
@@ -101,6 +105,26 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
             case SymbolObject s:
                 ComposeSymbol(s, sink);
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Tasarım aşamasındaki cihaz kutusu (kesikli dikdörtgen) henüz cihaz değildir: köşeye, cihaz oluşturulunca
+    /// etiketin geleceği yeri gösteren soluk yer tutucu yazılır (yalnızca editörde, çıktıya basılmaz).
+    /// </summary>
+    private static void ComposeDesignBoxHint(RectangleObject r, ISceneSink sink)
+    {
+        var b = r.Bounds;
+        if (b.Width < 12 || b.Height < 6)
+        {
+            return;
+        }
+        var x = b.Left + AnnotationLayout.CornerInset;
+        var y = b.Top + AnnotationLayout.CornerInset;
+        sink.DrawText("-A?", new Point2D(x, y + 1.5), 3, DrawingStyles.MidGray, TextAlign.Left, true);
+        if (b.Height >= 12 && b.Width >= 40)
+        {
+            sink.DrawText("Pinleri ekleyin, hepsini seçip 'Seçimden cihaz oluştur'", new Point2D(x, y + 5), 1.8, DrawingStyles.MidGray, TextAlign.Left);
         }
     }
 
