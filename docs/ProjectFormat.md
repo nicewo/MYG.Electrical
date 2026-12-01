@@ -4,7 +4,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 
 ```json
 {
-  "formatVersion": 15,
+  "formatVersion": 16,
   "project": {
     "name": "Machine01",
     "company": "MYG TECH",
@@ -144,6 +144,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 | 13 | `projectSettings.wireLabel`: kablo etiketi formatı (`parts`: değişken `token` ya da sabit `text`, boş değer kuralı `empty`: `hideWithSeparator`, `hide`, `question`), hazır şablon adı `preset`, şemada tam etiket `showOnSchematic`, kullanıcı şablonları `userTemplates`. Değişkenler: WireNumber, CableType, CrossSection, Color, Description, From/ToDevice, From/ToDeviceDescription, From/ToTerminal, From/ToPin, From/ToPotential, From/ToPage, Potential, Voltage, PotentialKind, Page, Column. v12 dosyalar "sadece kablo numarası" formatıyla açılır. |
 | 14 | Yazı yönü: tasarım pininde `nameRotation`, `descriptionRotation` (derece, saat yönü: 0/90/180/270); sembol metninde `rotation`, sembol pininde `labelRotation`. Metin nesnesinin mevcut `rotation` değeri artık çizimde de uygulanır. v13 dosyalar değişiklik gerektirmeden açılır. |
 | 15 | Köşe etiketi: cihazda `labelPlacement: "corner"` (kutu içi sol üst) ve `labelPartInfo` (bool, yoksa otomatik: köşedeyse marka/model/sipariş no yazılır); sembolde `referencePosition: "corner"`. v14 dosyalar değişiklik gerektirmeden açılır. |
+| 16 | Cihaz tasarım kutusu: dikdörtgende `deviceReference` ve `deviceDescription` (köşede yazılır, "Seçimden cihaz oluştur" cihaza aktarır). v15 dosyalar değişiklik gerektirmeden açılır. |
 
 > **Bilinen hata (37afe6e):** Bu commit'teki derleme, sürüm sabiti 2'de kaldığı için resim içeren dosyaları
 > `"formatVersion": 2` olarak yazdı. Bu dosyalar güncel sürümde sorunsuz açılır ve bir sonraki kayıtta 3 olur.

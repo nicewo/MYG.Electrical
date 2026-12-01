@@ -1,5 +1,5 @@
 {
-  "formatVersion": 15,
+  "formatVersion": 16,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -113,6 +113,8 @@
           "height": 54,
           "thickness": 0.25,
           "dashed": false,
+          "deviceReference": "",
+          "deviceDescription": "",
           "id": "01a2aa38-0fc9-40e3-9f95-44c626f0855c"
         },
         {

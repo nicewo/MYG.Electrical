@@ -234,6 +234,15 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 Out.Add(Num("Yükseklik", () => r.Height, v => r.Height = Math.Max(0, v)));
                 Out.Add(Num("Kalınlık", () => r.Thickness, v => r.Thickness = Math.Max(0.05, v)));
                 Out.Add(new BoolRow("Kesikli (cihaz kutusu)", () => r.Dashed, v => Set("Kesikli", () => r.Dashed, x => r.Dashed = x, v)));
+                if (r.IsDeviceBox)
+                {
+                    Header = "Cihaz kutusu (tasarım)";
+                    Out.Add(new SectionRow("Cihaz kutusu"));
+                    Out.Add(new TextRow("Cihaz tanımı", () => r.DeviceReference,
+                        v => Set("Kutu tanımı", () => r.DeviceReference, x => r.DeviceReference = x, EditorSession.NormalizeReference(v))));
+                    Out.Add(new TextRow("Açıklama", () => r.DeviceDescription, v => Set("Kutu açıklaması", () => r.DeviceDescription, x => r.DeviceDescription = x, v.Trim())));
+                    Out.Add(new TextRow("İpucu", () => "Köşedeki yazılara çift tıklayıp yerinde de yazabilirsiniz. Pinleri ekleyip hepsini seçin → Seçimden cihaz oluştur: cihaz bu tanım ve açıklamayı alır.", null));
+                }
                 break;
 
             case TextObject t:

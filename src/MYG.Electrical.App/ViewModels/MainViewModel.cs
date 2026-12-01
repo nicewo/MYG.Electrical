@@ -402,6 +402,19 @@ public sealed class MainViewModel : ObservableObject
             .Distinct().Order(StringComparer.CurrentCulture).ToList();
         var shapes = selected.Count(o => o is LineObject or RectangleObject or TextObject or ImageObject);
         var vm = new CreateDeviceViewModel(categories, pins, shapes);
+        // Kutuya tanım yazıldıysa harfi oradan (-A5 → A), açıklama da kütüphane açıklaması olarak önerilir
+        if (selected.OfType<RectangleObject>().Where(r => r.IsDeviceBox).MaxBy(r => r.Width * r.Height) is { } box)
+        {
+            var letters = new string(box.DeviceReference.SkipWhile(c => !char.IsLetter(c)).TakeWhile(char.IsLetter).ToArray());
+            if (letters.Length > 0)
+            {
+                vm.Prefix = letters.ToUpperInvariant();
+            }
+            if (box.DeviceDescription.Length > 0 && vm.Description.Length == 0)
+            {
+                vm.Description = box.DeviceDescription;
+            }
+        }
         if (!_dialogs.ShowCreateDevice(vm))
         {
             return;

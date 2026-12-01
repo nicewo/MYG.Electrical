@@ -1,3 +1,4 @@
+using MYG.Electrical.Core.Symbols;
 using MYG.Electrical.Core.Devices;
 using MYG.Electrical.Core.Editing;
 using MYG.Electrical.Core.Geometry;
@@ -114,4 +115,58 @@ public class InlineTextTests
         Assert.Equal(one.Width, two.Width, 6);
         Assert.Equal(2.5 + 2.5 * TextLines.Spacing, two.Height, 6);
     }
+
+    [Fact]
+    public void Design_box_reference_and_description_are_edited_in_place_and_go_to_the_built_device()
+    {
+        var s = NewSession();
+        var box = new RectangleObject { X = 100, Y = 100, Width = 80, Height = 30, Dashed = true };
+        s.AddObject(box);
+        var lines = s.Annotations.DesignBoxLabel(box);
+        Assert.Equal(AnnotationLayout.DesignBoxPlaceholder, lines[0].Text);
+
+        var target = s.FindInlineText(lines[0].Position, 0.5)!;
+        Assert.Equal(InlineTextKind.BoxReference, target.Kind);
+        Assert.Null(s.ApplyInlineText(target, "A5"));
+        Assert.Equal("-A5", box.DeviceReference);
+
+        var desc = s.FindInlineText(s.Annotations.DesignBoxLabel(box)[1].Position, 0.5)!;
+        Assert.Equal(InlineTextKind.BoxDescription, desc.Kind);
+        Assert.Null(s.ApplyInlineText(desc, "Fırın PLC"));
+        Assert.Equal("Fırın PLC", box.DeviceDescription);
+        s.Undo();
+        Assert.Equal(string.Empty, box.DeviceDescription);
+        s.Redo();
+
+        // Seçimden cihaz oluştur: cihaz tanımı ve açıklamayı kutudan alır
+        var pin = new DevicePinObject { X = 110, Y = 95, Name = "L+", Function = PinFunction.SupplyPositive };
+        s.AddObject(pin);
+        var catalog = new SymbolCatalog(Catalog.All);
+        var drawn = new List<DrawingObject> { box, pin };
+        var r = DeviceBuilder.Build(drawn, new DeviceBuildOptions { Name = "Test PLC", Manufacturer = "Delta", Model = "AS228T" }, _ => false);
+        catalog.AddOrReplace(r.Symbol);
+        var s2 = new EditorSession(s.Document, catalog);
+        var device = s2.ReplaceWithDevice(drawn, r.Template, r.Origin)!;
+        Assert.Equal("-A5", device.Reference);
+        Assert.Equal("Fırın PLC", device.Description);
+        Assert.Equal(["-A5", "Fırın PLC", "Delta AS228T"], s2.Annotations.DeviceLabel(device)!.Lines.Select(l => l.Text));
+
+        // Marka/model satırı da yerinde düzenlenir (cihaz kaydına yazılır)
+        var part = s2.Annotations.DeviceLabel(device)!.Lines[2];
+        var pt = s2.FindInlineText(part.Position, 0.3)!;
+        Assert.Equal(InlineTextKind.DevicePart, pt.Kind);
+        Assert.Null(s2.ApplyInlineText(pt, "Siemens S7-1214C"));
+        var rec = DeviceRegistry.Find(s2.Document, "-A5")!;
+        Assert.Equal(("Siemens", "S7-1214C"), (rec.Manufacturer, rec.Model));
+        s2.Undo();
+        Assert.Equal(("Delta", "AS228T"), (rec.Manufacturer, rec.Model));
+    }
+
+    [Theory]
+    [InlineData("Delta", "Delta AS300", "Delta", "AS300")]
+    [InlineData("Delta", "Siemens S7 1200", "Siemens", "S7 1200")]
+    [InlineData("Delta", "AS300", "Delta", "AS300")]
+    [InlineData("", "Omron CP1E", "Omron", "CP1E")]
+    public void Part_line_is_split_into_manufacturer_and_model(string current, string text, string maker, string model) =>
+        Assert.Equal((maker, model), EditorSession.SplitPart(current, text));
 }

@@ -72,9 +72,9 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
                 break;
             case RectangleObject r:
                 sink.DrawRectangle(r.Bounds, new StrokeStyle(r.Dashed ? Colors.Frame : DrawingStyles.Black, r.Thickness, r.Dashed));
-                if (r.Dashed && options.ShowHiddenFields)
+                if (r.IsDeviceBox)
                 {
-                    ComposeDesignBoxHint(r, sink);
+                    ComposeDesignBox(r, sink, options);
                 }
                 break;
             case ImageObject img:
@@ -109,22 +109,28 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
     }
 
     /// <summary>
-    /// Tasarım aşamasındaki cihaz kutusu (kesikli dikdörtgen) henüz cihaz değildir: köşeye, cihaz oluşturulunca
-    /// etiketin geleceği yeri gösteren soluk yer tutucu yazılır (yalnızca editörde, çıktıya basılmaz).
+    /// Tasarım aşamasındaki cihaz kutusu: köşede cihaz tanımı ve açıklaması (basılır). Tanım yoksa kesikli kutuda soluk
+    /// "-A?" yer tutucusu ve ipucu yalnızca editörde görünür.
     /// </summary>
-    private static void ComposeDesignBoxHint(RectangleObject r, ISceneSink sink)
+    private void ComposeDesignBox(RectangleObject r, ISceneSink sink, SceneComposerOptions options)
     {
-        var b = r.Bounds;
-        if (b.Width < 12 || b.Height < 6)
+        var lines = Layout.DesignBoxLabel(r);
+        if (r.DeviceReference.Length > 0)
         {
-            return;
+            sink.DrawText(lines[0].Text, lines[0].Position, lines[0].Height, Colors.Reference, TextAlign.Left, true);
         }
-        var x = b.Left + AnnotationLayout.CornerInset;
-        var y = b.Top + AnnotationLayout.CornerInset;
-        sink.DrawText("-A?", new Point2D(x, y + 1.5), 3, DrawingStyles.MidGray, TextAlign.Left, true);
-        if (b.Height >= 12 && b.Width >= 40)
+        else if (r.Dashed && options.ShowHiddenFields && r.Bounds is { Width: >= 12, Height: >= 6 })
         {
-            sink.DrawText("Pinleri ekleyin, hepsini seçip 'Seçimden cihaz oluştur'", new Point2D(x, y + 5), 1.8, DrawingStyles.MidGray, TextAlign.Left);
+            sink.DrawText(lines[0].Text, lines[0].Position, lines[0].Height, DrawingStyles.MidGray, TextAlign.Left, true);
+            if (r.DeviceDescription.Length == 0 && r.Bounds is { Width: >= 40, Height: >= 12 })
+            {
+                sink.DrawText("Tanım ve açıklamaya çift tıklayın · pinleri ekleyip 'Seçimden cihaz oluştur'",
+                    lines[1].Position, 1.8, DrawingStyles.MidGray, TextAlign.Left);
+            }
+        }
+        if (r.DeviceDescription.Length > 0)
+        {
+            sink.DrawText(lines[1].Text, lines[1].Position, lines[1].Height, Colors.Text, TextAlign.Left, false);
         }
     }
 

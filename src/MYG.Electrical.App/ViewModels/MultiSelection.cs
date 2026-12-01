@@ -76,7 +76,7 @@ public static class MultiSelection
                 titles.TryAdd(section, sr.Label);
                 continue;
             }
-            if (!IsEditable(row) || (section.Length == 0 && IdentityLabels.Contains(row.Label)) || row.Label == "Klemens no")
+            if (!IsEditable(row) || (section.Length == 0 && IdentityLabels.Contains(row.Label)) || row.Label is "Klemens no" or "Cihaz tanımı")
             {
                 continue;
             }

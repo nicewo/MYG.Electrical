@@ -20,6 +20,10 @@ public enum InlineTextKind
     PageLinkName,
     Text,
     Field,
+    DevicePart,
+    DeviceOrderNumber,
+    BoxReference,
+    BoxDescription,
 }
 
 /// <summary>
@@ -37,6 +41,10 @@ public sealed record InlineTextTarget(InlineTextKind Kind, DrawingObject? Owner,
         InlineTextKind.PinName => "Pin adı",
         InlineTextKind.PinDescription => "Pin açıklaması",
         InlineTextKind.TerminalNumber => "Klemens no",
+        InlineTextKind.DevicePart => "Marka / model",
+        InlineTextKind.DeviceOrderNumber => "Sipariş no",
+        InlineTextKind.BoxReference => "Kutu tanımı",
+        InlineTextKind.BoxDescription => "Kutu açıklaması",
         InlineTextKind.WireNumber => "Kablo no",
         InlineTextKind.PotentialName => "Potansiyel adı",
         InlineTextKind.PageLinkName => "Bağlantı adı",
@@ -72,6 +80,17 @@ public sealed partial class EditorSession
                         return new(InlineTextKind.PinName, p, p.Name, name, Multiline: false);
                     }
                     break;
+                case RectangleObject box when box.IsDeviceBox:
+                    var boxLines = layout.DesignBoxLabel(box);
+                    if (Hit(boxLines[0].Bounds) && (box.Dashed || box.DeviceReference.Length > 0))
+                    {
+                        return new(InlineTextKind.BoxReference, box, box.DeviceReference, boxLines[0], Multiline: false);
+                    }
+                    if (Hit(boxLines[1].Bounds) && (box.Dashed || box.DeviceDescription.Length > 0))
+                    {
+                        return new(InlineTextKind.BoxDescription, box, box.DeviceDescription, boxLines[1], Multiline: true);
+                    }
+                    break;
                 case DeviceObject d:
                     if (layout.DeviceLabel(d) is { } label)
                     {
@@ -82,6 +101,22 @@ public sealed partial class EditorSession
                         if (!TerminalStrips.IsTerminal(d) && !string.IsNullOrWhiteSpace(d.Description) && label.Lines.Count > 1 && Hit(label.Lines[1].Bounds))
                         {
                             return new(InlineTextKind.DeviceDescription, d, d.Description, label.Lines[1], Multiline: false);
+                        }
+                        // Marka/model ve sipariş no satırları cihaz kaydını düzenler
+                        if (!TerminalStrips.IsTerminal(d) && DeviceRegistry.Find(Document, d.Reference) is { } rec)
+                        {
+                            var parts = layout.PartInfoLines(d).ToList();
+                            foreach (var line in label.Lines.Skip(1).Where(l => Hit(l.Bounds)))
+                            {
+                                if (parts.Count > 0 && line.Text == parts[0] && (rec.Manufacturer.Length > 0 || rec.Model.Length > 0))
+                                {
+                                    return new(InlineTextKind.DevicePart, d, line.Text, line, Multiline: false);
+                                }
+                                if (rec.OrderNumber.Length > 0 && line.Text == rec.OrderNumber.Trim())
+                                {
+                                    return new(InlineTextKind.DeviceOrderNumber, d, line.Text, line, Multiline: false);
+                                }
+                            }
                         }
                     }
                     if (TerminalStrips.IsTerminal(d) && layout.PinLabels(d).FirstOrDefault() is { } number && Hit(number.Bounds))
@@ -202,6 +237,23 @@ public sealed partial class EditorSession
                 }
                 SetProperty(t, "Metin", () => t.Text, x => t.Text = x, text);
                 return null;
+            case (InlineTextKind.BoxReference, RectangleObject box):
+                SetProperty(box, "Kutu tanımı", () => box.DeviceReference, x => box.DeviceReference = x, NormalizeReference(text));
+                return null;
+            case (InlineTextKind.BoxDescription, RectangleObject box):
+                SetProperty(box, "Kutu açıklaması", () => box.DeviceDescription, x => box.DeviceDescription = x, text);
+                return null;
+            case (InlineTextKind.DevicePart, DeviceObject d) when DeviceRegistry.Find(Document, d.Reference) is { } rec:
+                var (maker, model) = SplitPart(rec.Manufacturer, text);
+                using (BeginBatch("Marka / model"))
+                {
+                    SetDocumentProperty("Üretici", () => rec.Manufacturer, v => rec.Manufacturer = v, maker);
+                    SetDocumentProperty("Model", () => rec.Model, v => rec.Model = v, model);
+                }
+                return null;
+            case (InlineTextKind.DeviceOrderNumber, DeviceObject d) when DeviceRegistry.Find(Document, d.Reference) is { } rec:
+                SetDocumentProperty("Sipariş no", () => rec.OrderNumber, v => rec.OrderNumber = v, text);
+                return null;
             case (InlineTextKind.Field, FieldObject f):
                 var info = Document.Project;
                 var page = _activePage;
@@ -210,6 +262,29 @@ public sealed partial class EditorSession
                 return null;
         }
         return "Bu yazı burada düzenlenemiyor.";
+    }
+
+    /// <summary>Cihaz tanımı yazımı: baştaki "-" yoksa eklenir ("A5" → "-A5"); boş kalabilir.</summary>
+    public static string NormalizeReference(string text)
+    {
+        var t = text.Trim();
+        return t.Length == 0 || t[0] is '-' or '=' or '+' ? t : "-" + t;
+    }
+
+    /// <summary>
+    /// "Marka model" satırını ayırır: mevcut marka ile başlıyorsa geri kalanı model; değilse ilk kelime marka,
+    /// tek kelimeyse yalnız model (marka korunur).
+    /// </summary>
+    public static (string Manufacturer, string Model) SplitPart(string currentManufacturer, string text)
+    {
+        var t = text.Trim();
+        var m = currentManufacturer.Trim();
+        if (m.Length > 0 && (t == m || t.StartsWith(m + " ", StringComparison.CurrentCultureIgnoreCase)))
+        {
+            return (m, t[m.Length..].Trim());
+        }
+        var space = t.IndexOf(' ', StringComparison.Ordinal);
+        return space < 0 ? (m, t) : (t[..space], t[(space + 1)..].Trim());
     }
 
     /// <summary>

@@ -81,6 +81,24 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         return new Rect2D(left, position.Y - height / 2, width, height);
     }
 
+    /// <summary>
+    /// Tasarım kutusunun köşe yazısı: [0] cihaz tanımı (boşsa "-A?" yer tutucusunun yeri), [1] açıklama (boşsa
+    /// tanımın altındaki boş satır). Çizim ve çift tık aynı yerleşimi kullanır.
+    /// </summary>
+    public IReadOnlyList<PlacedText> DesignBoxLabel(RectangleObject r)
+    {
+        var b = r.Bounds;
+        var x = b.Left + CornerInset;
+        var refLine = new PlacedText(r.DeviceReference.Length > 0 ? r.DeviceReference : DesignBoxPlaceholder,
+            new Point2D(x, b.Top + CornerInset + Text.ReferenceHeight / 2), Text.ReferenceHeight, TextAlign.Left, true);
+        var desc = new PlacedText(r.DeviceDescription.Length > 0 ? r.DeviceDescription : "Açıklama",
+            new Point2D(x, refLine.Position.Y + Text.ReferenceHeight / 2 + 0.5 + Text.DescriptionHeight / 2), Text.DescriptionHeight, TextAlign.Left, false);
+        return [refLine, desc];
+    }
+
+    /// <summary>Tanımı yazılmamış tasarım kutusunda soluk gösterilen yer tutucu.</summary>
+    public const string DesignBoxPlaceholder = "-A?";
+
     /// <summary>Köşe etiketinin kutu kenarından içeri uzaklığı (mm).</summary>
     public const double CornerInset = 1.5;
 

@@ -250,8 +250,13 @@ semboller ve etiketler, kırmızı kablolar, yeşil çapraz referanslar).
   etiket düzeni köşe etiketine dokunmaz. Eski kutulu cihazlarda Etiket konumu → Köşe seçin.
   Kütüphanedeki kutulu semboller (PLC CPU ve G/Ç modülleri, HMI, switch, sürücüler, güç kaynağı, enerji analizörü…)
   de etiketi köşede gösterir. Araç çubuğundaki **Cihaz / PLC kutusu** ile çizilen kesikli kutu henüz yalnızca bir
-  çizimdir; köşesinde soluk **-A?** yer tutucusu görünür (çıktıya basılmaz). Pinleri ekleyip hepsini seçin ve
-  *Seçimden cihaz oluştur* deyin: gerçek etiket (tanım, açıklama, marka/model) o köşeye gelir.
+  çizimdir; köşesinde soluk **-A?** yer tutucusu görünür (çıktıya basılmaz). **-A?**'ya çift tıklayıp cihaz
+  tanımını (ör. A5 → -A5), altına çift tıklayıp açıklamayı yazın; aynı alanlar kutu seçiliyken sağ panelde
+  *Cihaz kutusu* bölümündedir. Pinleri ekleyip hepsini seçin ve *Seçimden cihaz oluştur* deyin: cihaz bu tanımı ve
+  açıklamayı alır, köşeye marka/model de gelir.
+- **Yerinde düzenlenen yazılar (çift tık):** cihaz tanımı, işlev metni, marka/model satırı (ilk kelime marka, kalanı
+  model), sipariş no, tasarım kutusunun tanım/açıklaması, pin adı/açıklaması, klemens no, kablo no, potansiyel ve
+  sayfa bağlantısı adı, serbest metinler ve antet alanları.
 - **Proje → Etiketleri düzenle** (aktif sayfa / tüm proje, araç çubuğunda da var): etiketler semboller, kablolar,
   diğer etiketler ve metinlerle en az çakışacak yere alınır; gerekirse kablo demetinin dışına kaydırılır. Pin
   numaraları bağlantı ucunun boş yanına, kablo numaraları kablonun boş bir noktasına geçer. Elle konumlananlara

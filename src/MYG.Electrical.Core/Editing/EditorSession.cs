@@ -375,8 +375,14 @@ public sealed partial class EditorSession
         {
             return null;
         }
-        var reference = ReferenceGenerator.Next(symbol, Document, ActivePageNumber);
+        // Tasarım kutusuna tanım/açıklama yazıldıysa cihaz onları alır
+        var box = drawn.OfType<RectangleObject>().Where(r => r.IsDeviceBox).MaxBy(r => r.Width * r.Height);
+        var reference = box is { DeviceReference.Length: > 0 } ? box.DeviceReference : ReferenceGenerator.Next(symbol, Document, ActivePageNumber);
         var device = symbol.CreateDevice(origin.X, origin.Y, reference);
+        if (box is { DeviceDescription.Length: > 0 })
+        {
+            device.Description = box.DeviceDescription;
+        }
         var commands = new List<IEditCommand>
         {
             new RemoveObjectsCommand(_activePage, drawn),
