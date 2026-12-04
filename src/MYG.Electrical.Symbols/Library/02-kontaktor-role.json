@@ -583,6 +583,7 @@
         "röle"
       ],
       "referencePrefix": "K",
+      "role": "main",
       "primitives": [
         {
           "kind": "rect",
@@ -685,6 +686,7 @@
         "interface"
       ],
       "referencePrefix": "K",
+      "role": "main",
       "primitives": [
         {
           "kind": "rect",

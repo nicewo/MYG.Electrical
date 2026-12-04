@@ -259,21 +259,22 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         return rows;
     }
 
-    /// <summary>Kontak aynası satır aralığı (mm) ve sayfa altındaki yer: ana fonksiyonun kolonunda, antetin üstünde.</summary>
+    /// <summary>Kontak aynası satır aralığı (mm).</summary>
     public const double MirrorRowStep = 3.5;
 
-    public Point2D? ContactMirrorOrigin(DeviceObject main, int rowCount)
+    /// <summary>
+    /// Kontak aynasının ilk satırının ortası: bobinin (ana fonksiyonun) etiketinin hemen altında; sol uç numaraları
+    /// etiketin sol kenarına hizalanır, böylece bobinden aşağı inen iletkenin üstüne binmez. Etiket taşınınca ayna da gelir.
+    /// </summary>
+    public Point2D? ContactMirrorOrigin(DeviceObject main, IReadOnlyList<MirrorRow> rows)
     {
-        if (PageOf(main) is not { } page || rowCount == 0)
+        if (rows.Count == 0 || DeviceLabel(main) is not { } label)
         {
             return null;
         }
-        // Aynı kolondaki (alt alta) ana fonksiyonların aynaları üst üste binmesin: alttaki en altta, diğerleri üstünde
-        var below = page.Objects.OfType<DeviceObject>()
-            .Where(o => !ReferenceEquals(o, main) && Math.Abs(o.X - main.X) < 10 && (o.Y > main.Y || (o.Y == main.Y && o.X > main.X)))
-            .Sum(o => ContactMirrorRows(o) is { Count: > 0 } r ? r.Count + 0.5 : 0);
-        var area = PageLayout.DrawingArea(page);
-        return new Point2D(main.X, area.Bottom - 3 - (rowCount - 1 + below) * MirrorRowStep);
+        var h = Text.PinHeight;
+        var widest = rows.Max(r => r.Text?.Length ?? r.PinA.Length) * h * GeometryConstants.AverageCharWidthRatio;
+        return new Point2D(label.Bounds.Left + 3.6 + widest, label.Bounds.Bottom + 0.8 + h / 2);
     }
 
     /// <summary>Nesnenin bulunduğu sayfa (proje verilmediyse null).</summary>

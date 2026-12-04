@@ -42,7 +42,7 @@ public class EplanDisplayTests
     }
 
     [Fact]
-    public void Graphic_contact_mirror_lists_contacts_under_the_coil_column()
+    public void Graphic_contact_mirror_lists_contacts_under_the_coil_label()
     {
         var s = new EditorSession(ProjectDocument.CreateNew(), Catalog);
         var coil = s.PlaceSymbol(Catalog.Find(SymbolIds.Coil)!, new Point2D(100, 60));
@@ -52,9 +52,11 @@ public class EplanDisplayTests
         var layout = s.Annotations;
         var row = Assert.Single(layout.ContactMirrorRows(coil));
         Assert.Equal(("13", "14", false), (row.PinA, row.PinB, row.Nc));
-        var origin = layout.ContactMirrorOrigin(coil, 1)!.Value;
-        Assert.Equal(coil.X, origin.X);
-        Assert.True(origin.Y > PageLayout.DrawingArea(s.ActivePage).Bottom - 10);
+        // Ayna bobinin altında: etiketin hemen altında, iletkenin sağında
+        var label = layout.DeviceLabel(coil)!;
+        var origin = layout.ContactMirrorOrigin(coil, layout.ContactMirrorRows(coil))!.Value;
+        Assert.True(origin.X - 3.6 - 2 > coil.X, "iletkenin sağında");
+        Assert.InRange(origin.Y - label.Bounds.Bottom, 0.5, 3);
         // Ayna resimliyken etiketin altında metin satırı yazılmaz
         Assert.Single(layout.DeviceLabel(coil)!.Lines);
 

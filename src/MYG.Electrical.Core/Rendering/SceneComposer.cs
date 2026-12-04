@@ -472,13 +472,13 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
     }
 
     /// <summary>
-    /// Grafik kontak aynası: ana fonksiyonun kolonunda, sayfanın altında her kontak yolu için küçük kontak resmi,
+    /// Grafik kontak aynası: bobinin etiketinin altında her kontak yolu için küçük kontak resmi,
     /// iki yanında uç numaraları ve yeşil /sayfa.kolon konumu.
     /// </summary>
     private void ComposeContactMirror(DeviceObject d, AnnotationLayout layout, ISceneSink sink)
     {
         var rows = layout.ContactMirrorRows(d);
-        if (layout.ContactMirrorOrigin(d, rows.Count) is not { } origin)
+        if (layout.ContactMirrorOrigin(d, rows) is not { } origin)
         {
             return;
         }

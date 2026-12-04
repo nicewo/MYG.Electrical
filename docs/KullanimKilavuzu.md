@@ -119,8 +119,11 @@ alanındadır (`-{prefix}{n}`, sayfa numaralı: `={page}-{prefix}{n}`). **Proje 
 numaralandır** bütün etiketleri sayfa ve kolon sırasıyla yeniden verir.
 
 **Çok parçalı cihaz:** bir kontağın etiketini bobininkiyle aynı yapın (sağ panel → Tanım). Kontak o cihazın
-parçası olur, sıradaki numarayı alır (13-14, 23-24...). Bobinin altında kontak aynası, kontağın altında
-bobinin `/sayfa.kolon` konumu yazılır.
+parçası olur, sıradaki numarayı alır (13-14, 23-24...). Bobinin etiketinin altında kontak aynası (her kontak
+`13 ─╱─ 14 /2.4` gibi, hangi sayfa ve kolonda olduğuyla), kontağın etiketinin altında bobinin `/sayfa.kolon`
+konumu yazılır; etiket taşınınca ayna da gelir. Röleler EPLAN'daki gibi **bobin ve kontak ayrı** yerleştirilir:
+kütüphanede *Bobin* ve *Açık / Kapalı / Değişken kontak*. Eski birleşik "Röle (bobin + NO/CO)" sembolleri
+kütüphanede artık görünmez; eski projelerde çalışmaya devam eder ve ana fonksiyon sayılır.
 
 **Cihaz özellikleri:** cihaza çift tıklayın. Sekmeler: Genel (etiket, açıklama, yer, işlev metni), Elektriksel
 veri, Bağlantılar/Pinler (görünen pin adı düzenlenebilir), Üretici, Kontaklar (kullanılan/boş), Çapraz
@@ -232,8 +235,8 @@ vb.) programına doğrudan aktarılır.
 <img src="images/eplan-gorunum.png" alt="EPLAN görünümü" width="520">
 
 Proje özellikleri (boş alana tıklayınca sağ panel) → **Görünüm (EPLAN)**: kablo numarası eğik çentikle, T bağlantı
-eğik çizgiyle, sayfa bağlantısı dolu ok ve "3.9 / L1" düzeni, bobinlerin kontak aynası sayfanın altında küçük kontak
-resimleriyle (13 ─╱─ 14 /10.1). Hepsi ayrı ayrı açılıp kapanır; yeni projeler EPLAN görünümüyle başlar, eski
+eğik çizgiyle, sayfa bağlantısı dolu ok ve "3.9 / L1" düzeni, bobinlerin kontak aynası bobin etiketinin altında küçük
+kontak resimleriyle (13 ─╱─ 14 /10.1). Hepsi ayrı ayrı açılıp kapanır; yeni projeler EPLAN görünümüyle başlar, eski
 projeler açıldığında eski görünümünü korur. Renkler için **Araçlar → Renk ayarları → EPLAN renkleri** (mavi
 semboller ve etiketler, kırmızı kablolar, yeşil çapraz referanslar).
 

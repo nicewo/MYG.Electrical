@@ -5,6 +5,13 @@ public static class SymbolIds
 {
     public const string Contactor = "iec.contactor.3p";
     public const string Relay = "iec.relay";
+    public const string RelayCo = "iec.relay.co";
+
+    /// <summary>
+    /// Bobin ve kontağı tek sembolde birleşik eski röleler: kütüphanede gösterilmez (EPLAN gibi bobin ve kontaklar
+    /// ayrı yerleştirilir), eski projelerde çalışmaya devam eder.
+    /// </summary>
+    public static readonly IReadOnlySet<string> Legacy = new HashSet<string>(StringComparer.Ordinal) { Relay, RelayCo };
     public const string Fuse = "iec.fuse";
     public const string CircuitBreaker = "iec.mcb";
     public const string Motor = "iec.motor.3ph";

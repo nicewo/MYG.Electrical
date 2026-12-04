@@ -114,7 +114,7 @@ public sealed class LibraryViewModel : ObservableObject
         _devices = devices;
         _settings = settings;
         _place = place;
-        _symbolItems = catalog.All.Select(s => new LibraryItemViewModel(s, catalog, settings.IsFavorite(s.Id))).ToList();
+        _symbolItems = catalog.All.Where(s => !MYG.Electrical.Symbols.SymbolIds.Legacy.Contains(s.Id)).Select(s => new LibraryItemViewModel(s, catalog, settings.IsFavorite(s.Id))).ToList();
         _deviceItems = devices.All.Select(t => new LibraryItemViewModel(t, catalog, settings.IsFavorite(t.Id))).ToList();
         Manufacturers = [AllManufacturers, .. devices.Manufacturers];
         PlaceCommand = new RelayCommand(p => Place(p as LibraryItemViewModel ?? Selected), p => (p as LibraryItemViewModel ?? Selected) is not null);
@@ -217,7 +217,7 @@ public sealed class LibraryViewModel : ObservableObject
     /// </summary>
     public void Sync(string? selectId = null)
     {
-        foreach (var s in _catalog.All)
+        foreach (var s in _catalog.All.Where(s => !MYG.Electrical.Symbols.SymbolIds.Legacy.Contains(s.Id)))
         {
             var i = _symbolItems.FindIndex(x => x.Id == s.Id);
             if (i < 0)
