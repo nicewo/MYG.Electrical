@@ -41,7 +41,7 @@ public class ToolbarXamlTests
         window.UpdateLayout();
         try
         {
-            Assert.Equal(["file", "edit", "draw", "wire", "device", "page", "project", "view"], parsed.ToolBars.Select(t => (string)t.Tag));
+            Assert.Equal(["file", "edit", "draw", "wire", "arrange", "device", "page", "project", "view"], parsed.ToolBars.Select(t => (string)t.Tag));
             foreach (var bar in parsed.ToolBars)
             {
                 // Dar ekranda (CI) sağdaki gruplar » taşma menüsüne geçebilir; şablon yine kurulmuş olmalı

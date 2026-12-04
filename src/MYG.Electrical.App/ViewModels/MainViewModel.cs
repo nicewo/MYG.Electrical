@@ -76,6 +76,13 @@ public sealed class MainViewModel : ObservableObject
         SelectAllCommand = new RelayCommand(() => Session.SelectAll());
         RotateCommand = new RelayCommand(Rotate, () => ActiveTool.IsPlacementTool() || HasSelection());
         NudgeCommand = new RelayCommand(p => Nudge(p as string), _ => HasSelection());
+        AlignCommand = new RelayCommand(p => Arrange(() => Session.AlignSelection(Enum.Parse<AlignMode>(p?.ToString() ?? "Left")), "hizalandı"),
+            _ => Session.SelectedObjects.Count > 1);
+        DistributeCommand = new RelayCommand(p => Arrange(() => Session.DistributeSelection(p?.ToString() != "v"), "aralığı eşitlendi"),
+            _ => Session.SelectedObjects.Count > 2);
+        SameSizeCommand = new RelayCommand(p => Arrange(() => Session.MakeSameSize(p?.ToString() is "w" or "both", p?.ToString() is "h" or "both"), "boyutlandı"),
+            _ => Session.SelectedObjects.Count(o => o is RectangleObject or ImageObject) > 1);
+        ZOrderCommand = new RelayCommand(p => Session.MoveZOrder(Enum.Parse<ZOrderMove>(p?.ToString() ?? "ToFront")), _ => HasSelection());
         ZoomInCommand = new RelayCommand(() => Canvas?.ZoomIn());
         ZoomOutCommand = new RelayCommand(() => Canvas?.ZoomOut());
         ZoomFitCommand = new RelayCommand(() => Canvas?.ZoomToFit());
@@ -809,6 +816,10 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand PasteCommand { get; }
     public RelayCommand SelectAllCommand { get; }
     public RelayCommand RotateCommand { get; }
+    public RelayCommand AlignCommand { get; }
+    public RelayCommand DistributeCommand { get; }
+    public RelayCommand SameSizeCommand { get; }
+    public RelayCommand ZOrderCommand { get; }
     public RelayCommand ZoomInCommand { get; }
     public RelayCommand ZoomOutCommand { get; }
     public RelayCommand ZoomFitCommand { get; }
@@ -1184,6 +1195,15 @@ public sealed class MainViewModel : ObservableObject
     }
 
     private bool HasSelection() => Session.SelectedObjects.Count > 0;
+
+    /// <summary>Hizala / eşitle / boyut: sonucu ve yakalama durumunu durum çubuğuna yazar.</summary>
+    private void Arrange(Func<int> action, string verb)
+    {
+        var n = action();
+        StatusMessage = n == 0
+            ? "Değişen bir şey yok (zaten hizalı ya da yeterli nesne seçili değil)."
+            : $"{n} nesne {verb} — {(SnapEnabled ? $"ızgaraya göre ({Session.Settings.GridSpacing:0.#} mm)" : "tam değerle (yakalama kapalı)")}.";
+    }
 
     // ---------- Oturum bağlama ----------
 

@@ -119,6 +119,29 @@
                 <Separator />
                 <MenuItem Header="Tümünü seç" Command="{Binding SelectAllCommand}" InputGestureText="Ctrl+A" />
                 <MenuItem Header="Döndür 90° (seçim / yerleştirme önizlemesi)" Command="{Binding RotateCommand}" InputGestureText="R" />
+                <Separator />
+                <MenuItem Header="Hizala">
+                    <MenuItem Header="Sola" Command="{Binding AlignCommand}" CommandParameter="Left" />
+                    <MenuItem Header="Yatay ortaya" Command="{Binding AlignCommand}" CommandParameter="CenterX" />
+                    <MenuItem Header="Sağa" Command="{Binding AlignCommand}" CommandParameter="Right" />
+                    <Separator />
+                    <MenuItem Header="Üste" Command="{Binding AlignCommand}" CommandParameter="Top" />
+                    <MenuItem Header="Dikey ortaya" Command="{Binding AlignCommand}" CommandParameter="CenterY" />
+                    <MenuItem Header="Alta" Command="{Binding AlignCommand}" CommandParameter="Bottom" />
+                    <Separator />
+                    <MenuItem Header="Yatay aralıkları eşitle" Command="{Binding DistributeCommand}" CommandParameter="h" />
+                    <MenuItem Header="Dikey aralıkları eşitle" Command="{Binding DistributeCommand}" CommandParameter="v" />
+                    <Separator />
+                    <MenuItem Header="Aynı genişlik" Command="{Binding SameSizeCommand}" CommandParameter="w" />
+                    <MenuItem Header="Aynı yükseklik" Command="{Binding SameSizeCommand}" CommandParameter="h" />
+                    <MenuItem Header="Aynı boyut" Command="{Binding SameSizeCommand}" CommandParameter="both" />
+                </MenuItem>
+                <MenuItem Header="Sıra">
+                    <MenuItem Header="En öne getir" Command="{Binding ZOrderCommand}" CommandParameter="ToFront" />
+                    <MenuItem Header="Bir öne getir" Command="{Binding ZOrderCommand}" CommandParameter="Forward" />
+                    <MenuItem Header="Bir arkaya gönder" Command="{Binding ZOrderCommand}" CommandParameter="Backward" />
+                    <MenuItem Header="En arkaya gönder" Command="{Binding ZOrderCommand}" CommandParameter="ToBack" />
+                </MenuItem>
             </MenuItem>
             <MenuItem Header="_Görünüm">
                 <MenuItem Header="Yakınlaştır" Command="{Binding ZoomInCommand}" InputGestureText="Ctrl++" />
@@ -306,6 +329,26 @@
                 <Button Style="{StaticResource TbButton}" ToolTip="Klemens — aynı hizada sağa doğru ekledikçe blok numarası artar (-X1:1, 2, 3...)" Command="{Binding PlaceTerminalCommand}" CommandParameter="iec.terminal"><Path Style="{StaticResource TbIcon}" Data="M7,0 V5 M7,9 V14 M5,7 A2,2 0 1 1 9,7 A2,2 0 1 1 5,7" /></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Seçili klemensleri köprüle" Command="{Binding BridgeTerminalsCommand}"><Path Style="{StaticResource TbIcon}" Data="M3,0 V14 M11,0 V14 M3,9 H11 M2,9 A1,1 0 1 1 4,9 A1,1 0 1 1 2,9 M10,9 A1,1 0 1 1 12,9 A1,1 0 1 1 10,9" /></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Seçili klemenslerin köprüsünü kaldır" Command="{Binding RemoveBridgesCommand}"><Path Style="{StaticResource TbIcon}" Data="M3,0 V14 M11,0 V14 M3,9 H6 M8,9 H11 M5,6 L9,12" /></Button>
+            </ToolBar>
+            <ToolBar Style="{StaticResource DarkToolBar}" Tag="arrange" Header="Hizala" Band="0" BandIndex="4">
+                <Button Style="{StaticResource TbButton}" ToolTip="En öne getir" Command="{Binding ZOrderCommand}" CommandParameter="ToFront"><Path Style="{StaticResource TbIcon}" Data="M1,1 H9 V9 H1 Z M5,5 H14 V14 H5 Z M5,9 H9 V5" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="En arkaya gönder" Command="{Binding ZOrderCommand}" CommandParameter="ToBack"><Path Style="{StaticResource TbIcon}" Data="M5,5 H14 V14 H5 Z M1,1 H9 V9 H1 Z" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Bir öne getir" Command="{Binding ZOrderCommand}" CommandParameter="Forward"><Path Style="{StaticResource TbIcon}" Data="M3,5 H11 V13 H3 Z M7,0 V3 M5,2 L7,0 L9,2" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Bir arkaya gönder" Command="{Binding ZOrderCommand}" CommandParameter="Backward"><Path Style="{StaticResource TbIcon}" Data="M3,1 H11 V9 H3 Z M7,11 V15 M5,13 L7,15 L9,13" /></Button>
+                <Separator />
+                <Button Style="{StaticResource TbButton}" ToolTip="Sola hizala" Command="{Binding AlignCommand}" CommandParameter="Left"><Path Style="{StaticResource TbIcon}" Data="M1,0 V15 M1,3 H9 V6 H1 M1,9 H13 V12 H1" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Yatay ortaya hizala (yakalama açıkken bağlantı noktaları aynı dikeyde)" Command="{Binding AlignCommand}" CommandParameter="CenterX"><Path Style="{StaticResource TbIcon}" Data="M7.5,0 V15 M4,3 H11 V6 H4 Z M2,9 H13 V12 H2 Z" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Sağa hizala" Command="{Binding AlignCommand}" CommandParameter="Right"><Path Style="{StaticResource TbIcon}" Data="M14,0 V15 M14,3 H6 V6 H14 M14,9 H2 V12 H14" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Üste hizala" Command="{Binding AlignCommand}" CommandParameter="Top"><Path Style="{StaticResource TbIcon}" Data="M0,1 H15 M3,1 V9 H6 V1 M9,1 V13 H12 V1" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Dikey ortaya hizala (yakalama açıkken bağlantı noktaları aynı yatayda)" Command="{Binding AlignCommand}" CommandParameter="CenterY"><Path Style="{StaticResource TbIcon}" Data="M0,7.5 H15 M3,4 V11 H6 V4 Z M9,2 V13 H12 V2 Z" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Alta hizala" Command="{Binding AlignCommand}" CommandParameter="Bottom"><Path Style="{StaticResource TbIcon}" Data="M0,14 H15 M3,14 V6 H6 V14 M9,14 V2 H12 V14" /></Button>
+                <Separator />
+                <Button Style="{StaticResource TbButton}" ToolTip="Yatay aralıkları eşitle (en az 3 nesne)" Command="{Binding DistributeCommand}" CommandParameter="h"><Path Style="{StaticResource TbIcon}" Data="M1,3 H4 V12 H1 Z M6,3 H9 V12 H6 Z M11,3 H14 V12 H11 Z M4,14 H6 M9,14 H11" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Dikey aralıkları eşitle (en az 3 nesne)" Command="{Binding DistributeCommand}" CommandParameter="v"><Path Style="{StaticResource TbIcon}" Data="M3,1 V4 H12 V1 Z M3,6 V9 H12 V6 Z M3,11 V14 H12 V11 Z M14,4 V6 M14,9 V11" /></Button>
+                <Separator />
+                <Button Style="{StaticResource TbButton}" ToolTip="Aynı genişlik (dikdörtgen, resim)" Command="{Binding SameSizeCommand}" CommandParameter="w"><Path Style="{StaticResource TbIcon}" Data="M1,2 H14 V6 H1 Z M3,9 H12 V13 H3 Z M1,15 H14" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Aynı yükseklik (dikdörtgen, resim)" Command="{Binding SameSizeCommand}" CommandParameter="h"><Path Style="{StaticResource TbIcon}" Data="M2,1 H6 V14 H2 Z M9,3 H13 V12 H9 Z M15,1 V14" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Aynı boyut (dikdörtgen, resim)" Command="{Binding SameSizeCommand}" CommandParameter="both"><Path Style="{StaticResource TbIcon}" Data="M1,1 H8 V8 H1 Z M10,10 H14 V14 H10 Z M8,10 L10,8" /></Button>
             </ToolBar>
             <ToolBar Style="{StaticResource DarkToolBar}" Tag="device" Header="Cihaz tasarımı" Band="1" BandIndex="0">
                 <Button Style="{StaticResource TbButton}" ToolTip="Cihaz / PLC kutusu (kesikli dikdörtgen)" Command="{Binding DrawDeviceBoxCommand}"><Rectangle Width="15" Height="11" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" StrokeDashArray="3 2" /></Button>

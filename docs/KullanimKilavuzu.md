@@ -77,6 +77,11 @@ Kapak sayfası serbestçe tasarlanır; içindeki her şey seçilebilir, taşına
 - **Çoklu seçimi taşıma:** birden fazla nesne seçiliyken seçimin herhangi bir yerinden (sembol, etiket, pin numarası,
   pin yazısı) tutup sürükleyince hepsi birlikte taşınır. Bu sırada etiket ve yazılar tek başına taşınmaz; tek başına
   taşımak için önce yalnız o nesneyi seçin.
+- **Hizala araç çubuğu** (ve Düzen → Hizala / Sıra): seçimi sola, yatay ortaya, sağa, üste, dikey ortaya, alta
+  hizalar; 3+ nesnede yatay/dikey aralıkları eşitler (en dıştakiler yerinde kalır); dikdörtgen ve resimlerde aynı
+  genişlik/yükseklik/boyut (seçimdeki en büyüğü); en öne/en arkaya, bir öne/bir arkaya. **Izgaraya yakala açıksa**
+  her nesne tam ızgara adımı kadar kayar, ortalamada cihazların bağlantı noktaları aynı hizaya gelir (kablolar düz
+  çıkar); **kapalıysa** kenarlar tam değerle hizalanır. Her işlem tek Geri Al adımıdır.
 - **Çoklu seçimde ortak özellikler:** birden fazla nesne seçiliyken sağ panel, hepsinde bulunan düzenlenebilir
   özellikleri gösterir (yazı boyu, kalın, yön, hizalama, etiket konumu, pin numaraları, üretici/model…). Değerler
   aynıysa değer, farklıysa `*` yazar (onay kutusunda belirsiz ■). Yeni değer yazınca seçili nesnelerin hepsine
