@@ -47,7 +47,7 @@ jobs:
         run: dotnet build MYG.Electrical.slnx -c Release --no-restore -p:Version=${{ env.VERSION }}
 
       - name: Test
-        run: dotnet test --solution MYG.Electrical.slnx -c Release --no-build
+        run: dotnet test --solution MYG.Electrical.slnx -c Release --no-build --output Detailed
 
       - name: Release gerekli mi? (uygulama dosyaları değişti mi)
         id: changes

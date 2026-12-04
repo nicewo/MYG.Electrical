@@ -146,6 +146,19 @@ public class EplanDisplayTests
         public bool DrawImageData(string id, byte[] data, Rect2D rect) => true;
     }
 
+    [Fact(Timeout = 10000)]
+    public async Task Every_builtin_symbol_composes_without_project_context()
+    {
+        await Task.Run(() =>
+        {
+            var composer = new SceneComposer(Catalog);
+            foreach (var def in Catalog.All)
+            {
+                composer.ComposeObject(def.CreateDevice(100, 100, "-X1"), new RecordingSink(), SceneComposerOptions.Editor);
+            }
+        }, TestContext.Current.CancellationToken);
+    }
+
     private sealed class RecordingSink : ISceneSink
     {
         public int Lines { get; private set; }
