@@ -27,4 +27,8 @@
     <ProjectReference Include="..\..\src\MYG.Electrical.Drawing\MYG.Electrical.Drawing.csproj" />
     <ProjectReference Include="..\..\src\MYG.Electrical.Symbols\MYG.Electrical.Symbols.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- WPF testleri sırayla: eşzamanlı XAML/tema yüklemesi bazı runner imajlarında kilitleniyor -->
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
