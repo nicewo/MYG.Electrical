@@ -163,7 +163,8 @@ internal sealed class PdfSceneSink(XGraphics gfx, ILogger logger, string? fontFa
     {
         var pen = new XPen(Color(s.Color), s.Thickness)
         {
-            LineCap = XLineCap.Round,
+            // Kalın çizgi (kapaktaki bantlar) EPLAN'daki gibi düz uçlu; ince çizgiler yuvarlak uçlu birleşir
+            LineCap = s.Thickness >= 1 ? XLineCap.Flat : XLineCap.Round,
             LineJoin = XLineJoin.Round,
         };
         if (s.Dashed)

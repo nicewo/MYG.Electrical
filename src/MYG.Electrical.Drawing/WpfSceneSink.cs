@@ -205,8 +205,8 @@ public sealed class WpfSceneSink(DrawingContext dc, string? fontFamily = null) :
         {
             pen = new Pen(GetBrush(s.Color), s.Thickness)
             {
-                StartLineCap = PenLineCap.Round,
-                EndLineCap = PenLineCap.Round,
+                StartLineCap = s.Thickness >= 1 ? PenLineCap.Flat : PenLineCap.Round,
+                EndLineCap = s.Thickness >= 1 ? PenLineCap.Flat : PenLineCap.Round,
                 LineJoin = PenLineJoin.Round,
                 DashStyle = s.Dashed ? Dash : DashStyles.Solid,
             };
