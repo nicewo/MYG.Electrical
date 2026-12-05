@@ -48,6 +48,7 @@ public sealed class MainViewModel : ObservableObject
         Library = new LibraryViewModel(catalog, devices, settings, PlaceLibraryItem);
         BottomPanel = new BottomPanelViewModel(() => Session);
         _colorScheme = settings.GetColorScheme();
+        _pdfMonochrome = settings.Settings.PdfMonochrome;
         _shell = shell;
         _updates = updates;
         _dialogs = dialogs;
@@ -171,7 +172,7 @@ public sealed class MainViewModel : ObservableObject
         {
             return;
         }
-        var area = Core.Rendering.PageLayout.DrawingArea(Session.ActivePage);
+        var area = Core.Rendering.PageLayout.DrawingArea(Session.ActivePage, Session.Document.Settings.Frame);
         var center = Session.Snap(area.Center);
         var logo = key == TitleBlockFields.Logo;
         Session.AddObject(new FieldObject
@@ -482,7 +483,14 @@ public sealed class MainViewModel : ObservableObject
     public bool PdfMonochrome
     {
         get => _pdfMonochrome;
-        set => SetField(ref _pdfMonochrome, value);
+        set
+        {
+            if (SetField(ref _pdfMonochrome, value))
+            {
+                Settings.Settings.PdfMonochrome = value;
+                Settings.Save();
+            }
+        }
     }
 
     private void OpenColorSettings()
@@ -938,6 +946,7 @@ public sealed class MainViewModel : ObservableObject
         {
             // Çizimden oluşturulan (kullanıcı) cihaz sembolleri projeye gömülür: başka bilgisayarda da çizilsin
             ProjectSymbols.Embed(Session.Document, _catalog);
+            Session.Document.Project.ModifiedDate = DateTime.Today.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture);
             _files.Save(Session.Document, path);
             _filePath = path;
             Session.IsDirty = false;

@@ -22,6 +22,8 @@ public enum InlineTextKind
     Field,
     DevicePart,
     DeviceOrderNumber,
+    DeviceManufacturer,
+    DeviceModel,
     BoxReference,
     BoxDescription,
 }
@@ -43,6 +45,8 @@ public sealed record InlineTextTarget(InlineTextKind Kind, DrawingObject? Owner,
         InlineTextKind.TerminalNumber => "Klemens no",
         InlineTextKind.DevicePart => "Marka / model",
         InlineTextKind.DeviceOrderNumber => "Sipariş no",
+        InlineTextKind.DeviceManufacturer => "Üretici",
+        InlineTextKind.DeviceModel => "Model",
         InlineTextKind.BoxReference => "Kutu tanımı",
         InlineTextKind.BoxDescription => "Kutu açıklaması",
         InlineTextKind.WireNumber => "Kablo no",
@@ -98,9 +102,13 @@ public sealed partial class EditorSession
                         {
                             return new(InlineTextKind.DeviceReference, d, d.Reference, label.Lines[0], Multiline: false);
                         }
-                        if (!TerminalStrips.IsTerminal(d) && !string.IsNullOrWhiteSpace(d.Description) && label.Lines.Count > 1 && Hit(label.Lines[1].Bounds))
+                        // İşlev metni satırı: tanımdan sonra (EPLAN'da çapraz referans satırlarından sonra) metni aynı olan ilk satır
+                        var descLine = TerminalStrips.IsTerminal(d) || string.IsNullOrWhiteSpace(d.Description)
+                            ? null
+                            : label.Lines.Skip(1).Cast<PlacedText?>().FirstOrDefault(l => l!.Value.Text == d.Description);
+                        if (descLine is { } dl && Hit(dl.Bounds))
                         {
-                            return new(InlineTextKind.DeviceDescription, d, d.Description, label.Lines[1], Multiline: false);
+                            return new(InlineTextKind.DeviceDescription, d, d.Description, dl, Multiline: false);
                         }
                         // Marka/model ve sipariş no satırları cihaz kaydını düzenler
                         if (!TerminalStrips.IsTerminal(d) && DeviceRegistry.Find(Document, d.Reference) is { } rec)
@@ -108,6 +116,18 @@ public sealed partial class EditorSession
                             var parts = layout.PartInfoLines(d).ToList();
                             foreach (var line in label.Lines.Skip(1).Where(l => Hit(l.Bounds)))
                             {
+                                if (layout.Display.EplanLabels)
+                                {
+                                    var kind = line.Text == rec.Manufacturer.Trim() ? InlineTextKind.DeviceManufacturer
+                                        : line.Text == rec.Model.Trim() ? InlineTextKind.DeviceModel
+                                        : line.Text == rec.OrderNumber.Trim() ? InlineTextKind.DeviceOrderNumber
+                                        : (InlineTextKind?)null;
+                                    if (kind is { } k && parts.Contains(line.Text))
+                                    {
+                                        return new(k, d, line.Text, line, Multiline: false);
+                                    }
+                                    continue;
+                                }
                                 if (parts.Count > 0 && line.Text == parts[0] && (rec.Manufacturer.Length > 0 || rec.Model.Length > 0))
                                 {
                                     return new(InlineTextKind.DevicePart, d, line.Text, line, Multiline: false);
@@ -250,6 +270,12 @@ public sealed partial class EditorSession
                     SetDocumentProperty("Üretici", () => rec.Manufacturer, v => rec.Manufacturer = v, maker);
                     SetDocumentProperty("Model", () => rec.Model, v => rec.Model = v, model);
                 }
+                return null;
+            case (InlineTextKind.DeviceManufacturer, DeviceObject d) when DeviceRegistry.Find(Document, d.Reference) is { } rec:
+                SetDocumentProperty("Üretici", () => rec.Manufacturer, v => rec.Manufacturer = v, text);
+                return null;
+            case (InlineTextKind.DeviceModel, DeviceObject d) when DeviceRegistry.Find(Document, d.Reference) is { } rec:
+                SetDocumentProperty("Model", () => rec.Model, v => rec.Model = v, text);
                 return null;
             case (InlineTextKind.DeviceOrderNumber, DeviceObject d) when DeviceRegistry.Find(Document, d.Reference) is { } rec:
                 SetDocumentProperty("Sipariş no", () => rec.OrderNumber, v => rec.OrderNumber = v, text);

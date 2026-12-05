@@ -20,6 +20,9 @@ public sealed class ProjectSettings
 
     /// <summary>Kablo etiketi formatı (şemada gösterim, etiket listesi / yazıcı çıktısı).</summary>
     public Network.WireLabelSettings WireLabel { get; set; } = new();
+
+    /// <summary>Sayfa çerçevesi ve antet biçimi. Eski projeler Klasik kalır; yeni projeler EPLAN.</summary>
+    public FrameStyle Frame { get; set; } = FrameStyle.Classic;
 }
 
 /// <summary>
@@ -39,11 +42,18 @@ public sealed class DisplaySettings
     /// <summary>Bobin/ana fonksiyonun kontak aynası sayfanın altında küçük kontak resimleriyle (13 ─╱─ 14 /17.4).</summary>
     public bool GraphicContactMirror { get; set; }
 
+    /// <summary>
+    /// EPLAN tarzı cihaz etiketi: sembolün solunda sağa hizalı, tanım kalın değil; altında işlev metni, üretici,
+    /// model ve sipariş no ayrı satırlarda (-F1 / 1PC16 / SIEMENS / 5SL6116-7YA).
+    /// </summary>
+    public bool EplanLabels { get; set; }
+
     /// <summary>Hepsi açık mı.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool IsEplan => WireNumberTick && EplanJunctions && EplanPageLinks && GraphicContactMirror;
+    public bool IsEplan => WireNumberTick && EplanJunctions && EplanPageLinks && GraphicContactMirror && EplanLabels;
 
-    public void SetEplan(bool on) => (WireNumberTick, EplanJunctions, EplanPageLinks, GraphicContactMirror) = (on, on, on, on);
+    public void SetEplan(bool on) =>
+        (WireNumberTick, EplanJunctions, EplanPageLinks, GraphicContactMirror, EplanLabels) = (on, on, on, on, on);
 
     public DisplaySettings Clone() => (DisplaySettings)MemberwiseClone();
 }
@@ -85,5 +95,35 @@ public sealed class TextSettings
 
     public static double Clamp(double h) => double.IsFinite(h) ? Math.Clamp(h, MinHeight, MaxHeight) : 2.5;
 
+    /// <summary>
+    /// EPLAN çıktılarındaki ölçüler (firma projelerinden ölçüldü): tanım 2,5; işlev/üretici satırları 1,8;
+    /// pin 1,8; kablo adı 1,4; sayfa bağlantısı 2,5; çapraz referans 1,8; yazı tipi Tahoma.
+    /// </summary>
+    public void SetEplan()
+    {
+        FontFamily = "Tahoma";
+        ReferenceHeight = 2.5;
+        DescriptionHeight = 1.8;
+        CrossReferenceHeight = 1.8;
+        PinHeight = 1.8;
+        WireNumberHeight = 1.4;
+        PotentialNameHeight = 2.5;
+        LinkHeight = 2.5;
+    }
+
     public TextSettings Clone() => (TextSettings)MemberwiseClone();
+}
+
+/// <summary>Sayfa çerçevesi ve antet biçimi.</summary>
+public enum FrameStyle
+{
+    /// <summary>Cilt paylı çerçeve, 24 mm antet (eski sürümler).</summary>
+    Classic,
+
+    /// <summary>
+    /// EPLAN çıktısı gibi: kenardan 5 mm çerçeve, tam genişlik kolon şeridi (kapakta da), 14 mm antet (revizyon
+    /// tablosu, düzenleyen/kontrol, proje açıklaması, firma, sayfa açıklaması, proje no, = / +, Sayfa n / toplam),
+    /// köşelerde önceki ve sonraki sayfa numarası.
+    /// </summary>
+    Eplan,
 }

@@ -40,6 +40,9 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
     /// <summary>Projenin çizim biçimi (EPLAN görünümü).</summary>
     public DisplaySettings Display { get; } = document?.Settings?.Display ?? new DisplaySettings();
 
+    /// <summary>Sayfa çerçevesi biçimi (kolon hesabı, çizim alanı).</summary>
+    public FrameStyle Frame => document?.Settings?.Frame ?? FrameStyle.Classic;
+
     /// <summary>Metnin kapladığı alan (tahmini genişlik; kalın yazı biraz geniştir). Y metnin dikey ortasıdır.</summary>
     public static Rect2D TextBounds(string text, Point2D position, double height, TextAlign align, bool bold, double rotation)
     {
@@ -120,6 +123,19 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         {
             yield break;
         }
+        if (Display.EplanLabels)
+        {
+            // EPLAN: üretici ve model / sipariş no ayrı satırlarda (SIEMENS / 5SL6116-7YA)
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var v in new[] { rec.Manufacturer, rec.Model, rec.OrderNumber })
+            {
+                if (!string.IsNullOrWhiteSpace(v) && seen.Add(v.Trim()))
+                {
+                    yield return v.Trim();
+                }
+            }
+            yield break;
+        }
         var part = string.Join(" ", new[] { rec.Manufacturer, rec.Model }.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()));
         if (part.Length > 0)
         {
@@ -143,7 +159,8 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         ReferencePosition.Top => LabelPlacement.Top,
         ReferencePosition.InSymbol => LabelPlacement.Hidden,
         ReferencePosition.Corner => LabelPlacement.Corner,
-        _ => LabelPlacement.Right,
+        // EPLAN: etiket sembolün solunda, sağa hizalı
+        _ => Display.EplanLabels ? LabelPlacement.Left : LabelPlacement.Right,
     };
 
     /// <summary>
@@ -166,19 +183,28 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         {
             return null; // blok adı sırada yalnızca ilk klemensin yanında
         }
-        var lines = new List<(string Text, double Height, bool Bold)> { (d.Reference, Text.ReferenceHeight, true) };
+        var lines = new List<(string Text, double Height, bool Bold)> { (d.Reference, Text.ReferenceHeight, !Display.EplanLabels) };
         if (!terminal && !string.IsNullOrWhiteSpace(d.Description))
         {
             // İşlev metni (EPLAN "işlev tanımı"): PLC kanalının görevi, cihazın adı...
             lines.Add((d.Description, Text.DescriptionHeight, false));
         }
-        if (!terminal && (d.LabelPartInfo ?? where == LabelPlacement.Corner))
+        if (!terminal && (d.LabelPartInfo ?? (where == LabelPlacement.Corner || Display.EplanLabels)))
         {
             lines.AddRange(PartInfoLines(d).Select(t => (t, Text.DescriptionHeight, false)));
         }
         if (!terminal && !(Display.GraphicContactMirror && catalog.Find(d.SymbolId)?.Role == SymbolRole.Main))
         {
-            lines.AddRange(CrossReferenceLines(d).Select(t => (t, Text.CrossReferenceHeight, false)));
+            // EPLAN'da ana fonksiyonun konumu tanımın hemen altında (-K1 / /17.2 / SIEMENS ...)
+            var refs = CrossReferenceLines(d).Select(t => (t, Text.CrossReferenceHeight, false));
+            if (Display.EplanLabels)
+            {
+                lines.InsertRange(1, refs);
+            }
+            else
+            {
+                lines.AddRange(refs);
+            }
         }
 
         var bounds = Editing.ObjectBounds.SymbolBounds(d, catalog);
@@ -273,8 +299,18 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
             return null;
         }
         var h = Text.PinHeight;
-        var widest = rows.Max(r => r.Text?.Length ?? r.PinA.Length) * h * GeometryConstants.AverageCharWidthRatio;
-        return new Point2D(label.Bounds.Left + 3.6 + widest, label.Bounds.Bottom + 0.8 + h / 2);
+        var cw = h * GeometryConstants.AverageCharWidthRatio;
+        var y = label.Bounds.Bottom + 0.8 + h / 2;
+        if (label.Placement == LabelPlacement.Left)
+        {
+            // Etiket solda: ayna etiketin sağ kenarına yaslanır, bobinden inen iletkene taşmaz
+            var rightExtent = rows.Max(r => r.Text is null
+                ? 3.6 + (Math.Max(1, r.PinB.Length) + 1 + r.Location.Length) * cw + 1
+                : 2 + r.Location.Length * cw);
+            return new Point2D(label.Bounds.Right - rightExtent, y);
+        }
+        var widest = rows.Max(r => r.Text?.Length ?? r.PinA.Length) * cw;
+        return new Point2D(label.Bounds.Left + 3.6 + widest, y);
     }
 
     /// <summary>Nesnenin bulunduğu sayfa (proje verilmediyse null).</summary>

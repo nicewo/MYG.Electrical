@@ -1,5 +1,5 @@
 {
-  "formatVersion": 16,
+  "formatVersion": 17,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -10,7 +10,21 @@
     "preparedBy": "",
     "checkedBy": "",
     "date": "26.11.2026",
-    "logoPath": ""
+    "logoPath": "",
+    "description": "",
+    "brand": "",
+    "installationSite": "",
+    "projectManager": "",
+    "createdDate": "",
+    "modifiedDate": "",
+    "abbreviation": "",
+    "companyAddress": "",
+    "companyPhone": "",
+    "documentNumber": "",
+    "origin": "",
+    "plant": "",
+    "location": "",
+    "revisions": []
   },
   "projectSettings": {
     "referenceFormat": "-{prefix}{n}",
@@ -29,7 +43,8 @@
       "wireNumberTick": false,
       "eplanJunctions": false,
       "eplanPageLinks": false,
-      "graphicContactMirror": false
+      "graphicContactMirror": false,
+      "eplanLabels": false
     },
     "wireLabel": {
       "parts": [
@@ -42,7 +57,8 @@
       "preset": "Sadece kablo numarası",
       "showOnSchematic": false,
       "userTemplates": []
-    }
+    },
+    "frame": "classic"
   },
   "pages": [
     {

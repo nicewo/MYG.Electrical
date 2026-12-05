@@ -124,7 +124,7 @@ public static class ProjectReports
             {
                 continue;
             }
-            foreach (var w in wires.OrderBy(w => PageLayoutColumn(page, w)).ThenBy(w => Math.Min(w.Start.Y, w.End.Y)))
+            foreach (var w in wires.OrderBy(w => PageLayoutColumn(page, w, doc.Settings.Frame)).ThenBy(w => Math.Min(w.Start.Y, w.End.Y)))
             {
                 var data = page.FindWireData(w.From, w.To);
                 var potential = network.PotentialOf(w);
@@ -153,7 +153,7 @@ public static class ProjectReports
             {
                 continue;
             }
-            foreach (var w in wires.OrderBy(w => PageLayoutColumn(page, w)).ThenBy(w => Math.Min(w.Start.Y, w.End.Y)))
+            foreach (var w in wires.OrderBy(w => PageLayoutColumn(page, w, doc.Settings.Frame)).ThenBy(w => Math.Min(w.Start.Y, w.End.Y)))
             {
                 var context = WireLabelContext.Create(doc, network, page, w);
                 var label = WireLabelFormatter.Format(parts, context).Text;
@@ -197,7 +197,7 @@ public static class ProjectReports
         return new("PLC G/Ç listesi", ["PLC", "Adres / uç", "Tür", "İşlev", "Saha cihazı", "Potansiyel", "Konum"], rows);
     }
 
-    private static int PageLayoutColumn(Page page, WireConnection w) => Rendering.PageLayout.ColumnAt(page, Math.Min(w.Start.X, w.End.X));
+    private static int PageLayoutColumn(Page page, WireConnection w, FrameStyle frame) => Rendering.PageLayout.ColumnAt(page, Math.Min(w.Start.X, w.End.X), frame);
 
     /// <summary>Bir pinin bağlı olduğu diğer cihaz pinleri (aynı net, klemensler dahil): "-K1:A1, -S2:14".</summary>
     private static string Targets(ProjectDocument doc, ProjectNetwork network, PinRef pin)

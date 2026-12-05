@@ -13,7 +13,13 @@ public class LabelPlacementTests
 {
     private static readonly BuiltInSymbolLibrary Catalog = BuiltInSymbolLibrary.Instance;
 
-    private static EditorSession NewSession() => new(ProjectDocument.CreateNew("Test"), Catalog);
+    private static EditorSession NewSession()
+    {
+        // Bu testler klasik etiket (sağda) için; EPLAN etiketi (solda) ayrı test
+        var doc = ProjectDocument.CreateNew("Test");
+        doc.Settings.Display.EplanLabels = false;
+        return new(doc, Catalog);
+    }
 
     private static DeviceObject Place(EditorSession s, string symbol, double x, double y) => s.PlaceSymbol(Catalog.Find(symbol)!, new Point2D(x, y));
 

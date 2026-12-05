@@ -281,7 +281,7 @@ public sealed class ProjectNetwork
 
     /// <summary>Nesnenin sayfa.kolon konumu.</summary>
     public PageLocation LocationOf(Page page, double x) =>
-        new(Document.Pages.IndexOf(page) + 1, Rendering.PageLayout.ColumnAt(page, x));
+        new(Document.Pages.IndexOf(page) + 1, Rendering.PageLayout.ColumnAt(page, x, Document.Settings.Frame));
 
     public PageLocation? LocationOf(DrawingObject obj) =>
         _pageOf.TryGetValue(obj.Id, out var page) ? LocationOf(page, obj.Anchor.X) : null;

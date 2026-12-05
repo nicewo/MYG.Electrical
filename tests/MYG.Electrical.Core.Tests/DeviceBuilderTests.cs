@@ -209,8 +209,8 @@ public class DeviceBuilderTests
         Assert.Equal(LabelPlacement.Corner, layout.EffectivePlacement(plc));
         var frame = layout.DeviceFrame(plc);
         var label = layout.DeviceLabel(plc)!;
-        Assert.Equal(["-A1", "Delta AS228T-A"], label.Lines.Select(l => l.Text).Take(2));
-        Assert.True(label.Lines[0].Bold);
+        Assert.Equal(["-A1", "Delta", "AS228T-A"], label.Lines.Select(l => l.Text).Take(3)); // EPLAN: üretici, model ayrı
+        Assert.False(label.Lines[0].Bold);
         Assert.Equal(Core.Rendering.TextAlign.Left, label.Lines[0].Align);
         Assert.True(frame.Contains(new Point2D(label.Bounds.Left, label.Bounds.Top)), "köşe etiketi kutunun içinde");
         Assert.True(label.Bounds.Left - frame.Left < 3 && label.Bounds.Top - frame.Top < 3);
@@ -226,7 +226,7 @@ public class DeviceBuilderTests
         Assert.DoesNotContain(layout.DeviceLabel(plc)!.Lines, l => l.Text.Contains("Delta", StringComparison.Ordinal));
         plc.LabelPartInfo = true;
         plc.LabelPlacement = LabelPlacement.Right;
-        Assert.Contains(layout.DeviceLabel(plc)!.Lines, l => l.Text == "Delta AS228T-A");
+        Assert.Contains(layout.DeviceLabel(plc)!.Lines, l => l.Text == "AS228T-A");
 
         // Shift+R: üst → köşe
         plc.LabelPlacement = LabelPlacement.Top;

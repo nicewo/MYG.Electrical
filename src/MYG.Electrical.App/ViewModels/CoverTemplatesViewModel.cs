@@ -89,7 +89,7 @@ public sealed class CoverTemplatesViewModel : ObservableObject
     public RelayCommand OpenFolderCommand { get; }
 
     private string DefaultName => string.IsNullOrWhiteSpace(_settings.Settings.DefaultCoverTemplate) || !_store.Exists(_settings.Settings.DefaultCoverTemplate)
-        ? CoverTemplate.StandardName
+        ? CoverTemplate.EplanName
         : _settings.Settings.DefaultCoverTemplate;
 
     private void Reload(string? select)

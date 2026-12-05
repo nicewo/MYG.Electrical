@@ -353,25 +353,16 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
                 ? (link.LocalToGlobal(new(len, 0)), link.LocalToGlobal(new(0, -half * 0.75)), link.LocalToGlobal(new(0, half * 0.75)))
                 : (link.Anchor, link.LocalToGlobal(new(len, -half * 0.75)), link.LocalToGlobal(new(len, half * 0.75)));
             sink.DrawPolygon([tip, b1, b2], closed: true, stroke, color);
-            // Hedefler "/5.9" biçiminde gelir: solda "5.9 / AD", sağda "AD /5.9"
-            var refs = targets.Count == 0 ? string.Empty : string.Join(" ", targets);
-            var leftRefs = string.Join(" ", targets.Select(t => t.ToString().TrimStart('/')));
-            double W(string t) => t.Length * h * GeometryConstants.AverageCharWidthRatio;
-            if (align == TextAlign.Right)
+            // EPLAN çıktısındaki gibi her iki yanda "AD / 5.9": ad büyük, konum küçük. Gelen bağlantıda (sol kenar)
+            // yazı okun sağında, iletkenin üzerinde durur (EPLAN'da iletken yazının içinden geçer).
+            var refs = string.Join(" ", targets.Select(t => "/ " + t.ToString().TrimStart('/')));
+            var rh = Text.CrossReferenceHeight;
+            double W(string t, double height) => t.Length * height * GeometryConstants.AverageCharWidthRatio;
+            var start = align == TextAlign.Right ? link.Anchor + new Point2D(0.6, 0) : textPos;
+            sink.DrawText(link.Name, start, h, Colors.Reference, TextAlign.Left);
+            if (refs.Length > 0)
             {
-                sink.DrawText(link.Name, textPos, h, Colors.Reference, TextAlign.Right);
-                if (refs.Length > 0)
-                {
-                    sink.DrawText(leftRefs + " /", textPos - new Point2D(W(link.Name) + h * 0.4, 0), h, Colors.CrossReference, TextAlign.Right);
-                }
-            }
-            else
-            {
-                sink.DrawText(link.Name, textPos, h, Colors.Reference, TextAlign.Left);
-                if (refs.Length > 0)
-                {
-                    sink.DrawText(refs, textPos + new Point2D(W(link.Name) + h * 0.4, 0), h, Colors.CrossReference, TextAlign.Left);
-                }
+                sink.DrawText(refs, start + new Point2D(W(link.Name, h) + h * 0.3, 0), rh, Colors.CrossReference, TextAlign.Left);
             }
         }
         else

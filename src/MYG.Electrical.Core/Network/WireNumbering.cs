@@ -20,7 +20,7 @@ public static class WireNumbering
 
         var ordered = doc.Pages.SelectMany((page, pageIndex) =>
                 (network.Wires.TryGetValue(page, out var ws) ? ws : [])
-                .Select(w => (Page: page, PageIndex: pageIndex, Wire: w, Column: Rendering.PageLayout.ColumnAt(page, Math.Min(w.Start.X, w.End.X)))))
+                .Select(w => (Page: page, PageIndex: pageIndex, Wire: w, Column: Rendering.PageLayout.ColumnAt(page, Math.Min(w.Start.X, w.End.X), doc.Settings.Frame))))
             .OrderBy(x => x.PageIndex).ThenBy(x => x.Column)
             .ThenBy(x => Math.Min(x.Wire.Start.Y, x.Wire.End.Y)).ThenBy(x => Math.Min(x.Wire.Start.X, x.Wire.End.X))
             .ToList();

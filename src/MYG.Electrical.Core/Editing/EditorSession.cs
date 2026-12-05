@@ -406,7 +406,7 @@ public sealed partial class EditorSession
     {
         var placements = Document.Pages.SelectMany((p, pi) => p.Objects.OfType<DeviceObject>()
                 .Where(d => !string.IsNullOrWhiteSpace(d.Reference))
-                .Select(d => (Page: p, PageIndex: pi, Device: d, Column: Rendering.PageLayout.ColumnAt(p, d.X))))
+                .Select(d => (Page: p, PageIndex: pi, Device: d, Column: Rendering.PageLayout.ColumnAt(p, d.X, Document.Settings.Frame))))
             .ToList();
         var order = placements
             .GroupBy(x => x.Device.Reference, Devices.DeviceRegistry.ReferenceComparer)

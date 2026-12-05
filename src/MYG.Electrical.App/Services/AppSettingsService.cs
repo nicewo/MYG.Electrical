@@ -21,6 +21,9 @@ public sealed class AppSettings
     /// <summary>Yeni projelerin kapak şablonu (boş = yerleşik Standart).</summary>
     public string DefaultCoverTemplate { get; set; } = string.Empty;
 
+    /// <summary>PDF siyah-beyaz (EPLAN çıktısı gibi). Varsayılan açık.</summary>
+    public bool PdfMonochrome { get; set; } = true;
+
     public List<string> Favorites { get; set; } = [];
     public List<string> Recent { get; set; } = [];
 

@@ -149,17 +149,26 @@ public class InlineTextTests
         var device = s2.ReplaceWithDevice(drawn, r.Template, r.Origin)!;
         Assert.Equal("-A5", device.Reference);
         Assert.Equal("Fırın PLC", device.Description);
-        Assert.Equal(["-A5", "Fırın PLC", "Delta AS228T"], s2.Annotations.DeviceLabel(device)!.Lines.Select(l => l.Text));
+        Assert.Equal(["-A5", "Fırın PLC", "Delta", "AS228T"], s2.Annotations.DeviceLabel(device)!.Lines.Select(l => l.Text));
 
-        // Marka/model satırı da yerinde düzenlenir (cihaz kaydına yazılır)
-        var part = s2.Annotations.DeviceLabel(device)!.Lines[2];
-        var pt = s2.FindInlineText(part.Position, 0.3)!;
-        Assert.Equal(InlineTextKind.DevicePart, pt.Kind);
-        Assert.Null(s2.ApplyInlineText(pt, "Siemens S7-1214C"));
+        // EPLAN etiketi: üretici ve model satırları ayrı ayrı yerinde düzenlenir (cihaz kaydına yazılır)
+        var labelLines = s2.Annotations.DeviceLabel(device)!.Lines;
+        var maker = s2.FindInlineText(labelLines[2].Position, 0.3)!;
+        Assert.Equal(InlineTextKind.DeviceManufacturer, maker.Kind);
+        Assert.Null(s2.ApplyInlineText(maker, "Siemens"));
+        var model = s2.FindInlineText(s2.Annotations.DeviceLabel(device)!.Lines[3].Position, 0.3)!;
+        Assert.Equal(InlineTextKind.DeviceModel, model.Kind);
+        Assert.Null(s2.ApplyInlineText(model, "S7-1214C"));
         var rec = DeviceRegistry.Find(s2.Document, "-A5")!;
         Assert.Equal(("Siemens", "S7-1214C"), (rec.Manufacturer, rec.Model));
         s2.Undo();
+        s2.Undo();
         Assert.Equal(("Delta", "AS228T"), (rec.Manufacturer, rec.Model));
+
+        // Klasik etikette tek "marka model" satırı
+        s2.Document.Settings.Display.EplanLabels = false;
+        var part = s2.Annotations.DeviceLabel(device)!.Lines.Single(l => l.Text == "Delta AS228T");
+        Assert.Equal(InlineTextKind.DevicePart, s2.FindInlineText(part.Position, 0.3)!.Kind);
     }
 
     [Theory]

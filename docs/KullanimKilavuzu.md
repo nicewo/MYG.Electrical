@@ -245,6 +245,29 @@ kontak resimleriyle (13 ─╱─ 14 /10.1). Hepsi ayrı ayrı açılıp kapanı
 projeler açıldığında eski görünümünü korur. Renkler için **Araçlar → Renk ayarları → EPLAN renkleri** (mavi
 semboller ve etiketler, kırmızı kablolar, yeşil çapraz referanslar).
 
+**EPLAN çıktısı gibi baskı.** Yeni projeler EPLAN çıktısı görünümüyle başlar ve PDF varsayılan olarak
+**siyah-beyaz** çıkar (Dosya → PDF'i siyah-beyaz aktar, ayar hatırlanır):
+
+- **Çerçeve ve antet** (Görünüm (EPLAN) → Çerçeve ve antet: EPLAN / Klasik): kenardan 5 mm çerçeve, tam genişlik
+  0–9 kolon şeridi (kapakta da), 14 mm antet — revizyon tablosu (Değişiklik / Tarih / İsim, son 3 revizyon),
+  Tarih / Düzenleyen / Kontrol eden / Orijin, proje açıklaması, firma unvanı (iki satır), sayfa açıklaması, proje
+  no, `=` tesis ve `+` yer, "Sayfa n" ve "n / toplam". Antetin üstünde sol köşede önceki, sağ köşede sonraki sayfa
+  numarası. Sayfa bağlantısı her iki kenarda "AD / 3.0", gelen bağlantının yazısı okun sağında iletkenin üzerinde.
+- **Etiket EPLAN gibi:** cihaz etiketi sembolün solunda sağa hizalı, tanım kalın değil; altında ana fonksiyonun
+  yeri (/17.2), işlev metni (1PC16), üretici (SIEMENS), model ve sipariş no ayrı satırlarda. Her satıra çift tıklayıp
+  yerinde düzenleyebilirsiniz (cihaz kaydına yazılır).
+- **Yazı ölçüleri:** Yazılar → *EPLAN ölçüleri* (Tahoma; tanım 2,5 mm, alt satırlar 1,8, pin 1,8, kablo 1,4).
+- **Kapak:** yerleşik **EPLAN** kapak şablonu (Sayfa → Kapak şablonları): sağ üstte belge no, kalın bantlar arasında
+  logo, firma unvanı, adres ve telefon; gölgeli kutuda Şirket/Müşteri, Proje açıklaması, Proje numarası, Proje adı,
+  Marka, Kurulum yeri, Proje sorumlusu, Oluşturuldu, Düzenlenme tarihi, kısaltma, sayfa sayısı.
+- **Proje bilgileri** (boş alana tıklayınca sağ panel): proje açıklaması, marka, kurulum yeri, proje sorumlusu,
+  düzenleyen, kontrol eden, orijin, oluşturma / düzenlenme tarihi (kaydederken güncellenir), kısaltma, belge no,
+  `=` / `+`; **Revizyon tablosu** satırları "değişiklik; tarih; isim"; **Firma** bölümünde adres (satırlar "|" ile)
+  ve telefon.
+
+Eski projeler açıldığında klasik çerçevesini korur; Görünüm (EPLAN) bölümünden EPLAN'a geçirilebilir (kolon
+numaraları ve çapraz referanslar yeni çerçeveye göre yeniden hesaplanır).
+
 ## 5c. Etiketlerin yeri ve yazılar
 
 - **Cihaz etiketi** (etiket, işlev metni, çapraz referans): cihaz seçiliyken etiketin çevresinde noktalı çerçeve
@@ -332,6 +355,7 @@ Sonradan değiştirmek için resmi seçip sağ paneldeki **Resim ayarları…** 
 
 - **Dosya → Tüm projeyi PDF'e aktar** (Ctrl+P) veya **Aktif sayfayı PDF'e aktar**.
 - Çıktı vektöreldir, sayfalar gerçek ölçüsünde (A4–A1) ve kapak/antetle birlikte basılır.
+- Varsayılan olarak siyah-beyazdır (EPLAN çıktısı gibi); renkli için Dosya → PDF'i siyah-beyaz aktar işaretini kaldırın.
 - Sayfa sınırının dışına taşan nesneler için uyarı verilir.
 
 ## 10. Sorun giderme

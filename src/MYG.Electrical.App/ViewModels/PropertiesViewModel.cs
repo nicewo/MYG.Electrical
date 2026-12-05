@@ -590,7 +590,7 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
             if (visible)
             {
                 // Kapakta hiç yoksa sol üstte yeni alan; kullanıcı istediği yere taşır
-                var frame = Core.Rendering.PageLayout.Frame(page);
+                var frame = Core.Rendering.PageLayout.Frame(page, s.Document.Settings.Frame);
                 var stacked = page.Objects.OfType<FieldObject>().Count(f => f.X == frame.Left + 15);
                 var field = new FieldObject
                 {
@@ -617,14 +617,40 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
 
         Out.Add(new SectionRow("Proje · Kapak · Antet"));
         Out.Add(Field("Proje adı", () => info.Name, v => info.Name = v));
-        Out.Add(Field("Firma", () => info.Company, v => info.Company = v));
+        Out.Add(Field("Proje açıklaması", () => info.Description, v => info.Description = v));
         Out.Add(Field("Makine adı", () => info.MachineName, v => info.MachineName = v));
         Out.Add(Field("Proje no", () => info.ProjectNumber, v => info.ProjectNumber = v));
         Out.Add(Field("Müşteri", () => info.Customer, v => info.Customer = v));
-        Out.Add(Field("Hazırlayan", () => info.PreparedBy, v => info.PreparedBy = v));
+        Out.Add(Field("Marka", () => info.Brand, v => info.Brand = v));
+        Out.Add(Field("Kurulum yeri", () => info.InstallationSite, v => info.InstallationSite = v));
+        Out.Add(Field("Proje sorumlusu", () => info.ProjectManager, v => info.ProjectManager = v));
+        Out.Add(Field("Düzenleyen", () => info.PreparedBy, v => info.PreparedBy = v));
         Out.Add(Field("Kontrol eden", () => info.CheckedBy, v => info.CheckedBy = v));
+        Out.Add(Field("Orijin", () => info.Origin, v => info.Origin = v));
         Out.Add(Field("Tarih", () => info.Date, v => info.Date = v));
+        Out.Add(Field("Oluşturuldu", () => info.CreatedDate, v => info.CreatedDate = v));
+        Out.Add(Field("Düzenlenme tarihi", () => info.ModifiedDate, v => info.ModifiedDate = v));
         Out.Add(Field("Revizyon", () => info.Revision, v => info.Revision = v));
+        Out.Add(Field("Kısaltma", () => info.Abbreviation, v => info.Abbreviation = v));
+        Out.Add(Field("Belge no", () => info.DocumentNumber, v => info.DocumentNumber = v));
+        Out.Add(Field("= Tesis", () => info.Plant, v => info.Plant = v));
+        Out.Add(Field("+ Yer", () => info.Location, v => info.Location = v));
+
+        Out.Add(new SectionRow("Revizyon tablosu (antette son 3)"));
+        for (var i = 0; i < 3; i++)
+        {
+            var n = i;
+            Out.Add(new TextRow($"Rev. {n + 1}", () => RevisionText(info, n), v => SetRevision(info, n, v)));
+        }
+        Out.Add(new TextRow("İpucu", () => "Değişiklik; tarih; isim — ör. \"Klemens eklendi; 25.09.2026; MYG\"", null));
+
+        Out.Add(new SectionRow("Firma"));
+        Out.Add(Field("Firma", () => info.Company, v => info.Company = v));
+        Out.Add(new TextRow("Adres", () => info.CompanyAddress.Replace("\n", " | ", StringComparison.Ordinal),
+            v => s.SetDocumentProperty("Firma adresi", () => info.CompanyAddress, x => info.CompanyAddress = x,
+                string.Join("\n", v.Split('|').Select(l => l.Trim()).Where(l => l.Length > 0)))));
+        Out.Add(Field("Telefon", () => info.CompanyPhone, v => info.CompanyPhone = v));
+        Out.Add(new TextRow("Adres satırı", () => "Satırları \" | \" ile ayırın (kapakta alt alta yazılır)", null));
         Out.Add(new FileRow("Logo", () => info.LogoPath,
             v =>
             {
@@ -646,17 +672,56 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         BuildDisplayRows(settings.Display);
     }
 
+    private static string RevisionText(ProjectInfo info, int i) =>
+        i < info.Revisions.Count ? string.Join("; ", info.Revisions[i].Change, info.Revisions[i].Date, info.Revisions[i].Name) : string.Empty;
+
+    /// <summary>"değişiklik; tarih; isim" yazısını revizyon satırına işler (boş yazı satırı siler).</summary>
+    private void SetRevision(ProjectInfo info, int i, string text)
+    {
+        var s = _session!;
+        var before = info.Revisions.Select(r => new RevisionEntry { Change = r.Change, Date = r.Date, Name = r.Name }).ToList();
+        var after = before.Select(r => new RevisionEntry { Change = r.Change, Date = r.Date, Name = r.Name }).ToList();
+        var parts = text.Split(';').Select(p => p.Trim()).ToArray();
+        var entry = new RevisionEntry
+        {
+            Change = parts.ElementAtOrDefault(0) ?? string.Empty,
+            Date = parts.ElementAtOrDefault(1) ?? string.Empty,
+            Name = parts.ElementAtOrDefault(2) ?? string.Empty,
+        };
+        var empty = entry.Change.Length == 0 && entry.Date.Length == 0 && entry.Name.Length == 0;
+        if (i < after.Count)
+        {
+            if (empty)
+            {
+                after.RemoveAt(i);
+            }
+            else
+            {
+                after[i] = entry;
+            }
+        }
+        else if (!empty)
+        {
+            after.Add(entry);
+        }
+        s.SetDocumentProperty("Revizyon tablosu", () => before, v => info.Revisions = v.ToList(), after);
+    }
+
     /// <summary>Çizim biçimi: EPLAN görünümünün parçaları ayrı ayrı.</summary>
     private void BuildDisplayRows(DisplaySettings display)
     {
         var s = _session!;
         Out.Add(new SectionRow("Görünüm (EPLAN)"));
+        var settings = s.Document.Settings;
+        Out.Add(new ChoiceRow("Çerçeve ve antet", ["EPLAN", "Klasik"], () => settings.Frame == FrameStyle.Eplan ? "EPLAN" : "Klasik",
+            v => s.SetDocumentProperty("Çerçeve ve antet", () => settings.Frame, x => settings.Frame = x, v == "EPLAN" ? FrameStyle.Eplan : FrameStyle.Classic)));
         BoolRow Flag(string label, Func<bool> get, Action<bool> set) =>
             new(label, get, v => s.SetDocumentProperty(label, get, set, v));
         Out.Add(Flag("Kablo no eğik çentikle", () => display.WireNumberTick, v => display.WireNumberTick = v));
         Out.Add(Flag("T bağlantı eğik çizgiyle", () => display.EplanJunctions, v => display.EplanJunctions = v));
         Out.Add(Flag("Sayfa bağlantısı dolu ok", () => display.EplanPageLinks, v => display.EplanPageLinks = v));
-        Out.Add(Flag("Kontak aynası resimli (sayfa altında)", () => display.GraphicContactMirror, v => display.GraphicContactMirror = v));
+        Out.Add(Flag("Kontak aynası resimli (bobin altında)", () => display.GraphicContactMirror, v => display.GraphicContactMirror = v));
+        Out.Add(Flag("Etiket EPLAN gibi (solda; üretici, model ayrı satır)", () => display.EplanLabels, v => display.EplanLabels = v));
         Out.Add(new ButtonRow("Hepsini aç / kapat", () =>
         {
             var on = !display.IsEplan;
@@ -666,6 +731,7 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 display.EplanJunctions = v.EplanJunctions;
                 display.EplanPageLinks = v.EplanPageLinks;
                 display.GraphicContactMirror = v.GraphicContactMirror;
+                display.EplanLabels = v.EplanLabels;
             }, Enabled(on));
             foreach (var row in Rows)
             {
@@ -701,6 +767,26 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         Out.Add(Height("Kablo numarası (mm)", () => text.WireNumberHeight, v => text.WireNumberHeight = v));
         Out.Add(Height("Potansiyel adı (mm)", () => text.PotentialNameHeight, v => text.PotentialNameHeight = v));
         Out.Add(Height("Sayfa bağlantısı (mm)", () => text.LinkHeight, v => text.LinkHeight = v));
+        Out.Add(new ButtonRow("EPLAN ölçüleri (Tahoma; tanım 2,5 · alt satır 1,8 · kablo 1,4)", () =>
+        {
+            var eplan = text.Clone();
+            eplan.SetEplan();
+            s.SetDocumentProperty("EPLAN yazı ölçüleri", () => text.Clone(), v =>
+            {
+                text.FontFamily = v.FontFamily;
+                text.ReferenceHeight = v.ReferenceHeight;
+                text.DescriptionHeight = v.DescriptionHeight;
+                text.CrossReferenceHeight = v.CrossReferenceHeight;
+                text.PinHeight = v.PinHeight;
+                text.WireNumberHeight = v.WireNumberHeight;
+                text.PotentialNameHeight = v.PotentialNameHeight;
+                text.LinkHeight = v.LinkHeight;
+            }, eplan);
+            foreach (var row in Rows)
+            {
+                row.Refresh();
+            }
+        }));
         Out.Add(new TextRow("İpucu", () => "Boylar değişince Proje → Etiketleri düzenle ile çakışmaları giderin.", null));
     }
 }

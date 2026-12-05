@@ -51,7 +51,7 @@ public sealed class CoverTemplateTests : IDisposable
         var back = ProjectSerializer.DeserializeCoverTemplate(json);
         Assert.Equal(template.Objects.Count, back.Objects.Count);
         Assert.Equal([9, 8, 7], Assert.Single(back.Resources).Data);
-        Assert.Contains(back.Objects, o => o is TextObject { Text: "ELEKTRİK PROJESİ", Align: Core.Rendering.TextAlign.Center });
+        Assert.Contains(back.Objects, o => o is TextObject { Text: "Şirket / Müşteri" });
         Assert.Equal(json, ProjectSerializer.SerializeCoverTemplate(back));
     }
 
@@ -67,14 +67,14 @@ public sealed class CoverTemplateTests : IDisposable
     public void Store_lists_standard_first_and_saves_loads_deletes_user_templates()
     {
         var store = new CoverTemplateStore(_root);
-        Assert.Equal([CoverTemplate.StandardName], store.Names());
+        Assert.Equal([CoverTemplate.EplanName, CoverTemplate.StandardName], store.Names());
 
         var template = CoverTemplate.Standard();
         template.Name = "Data Otomasyon";
         store.Save(template);
         template.Name = "Ağır Sanayi";
         store.Save(template);
-        Assert.Equal([CoverTemplate.StandardName, "Ağır Sanayi", "Data Otomasyon"], store.Names());
+        Assert.Equal([CoverTemplate.EplanName, CoverTemplate.StandardName, "Ağır Sanayi", "Data Otomasyon"], store.Names());
 
         var (loaded, error) = store.Load("Data Otomasyon");
         Assert.Null(error);
@@ -83,13 +83,15 @@ public sealed class CoverTemplateTests : IDisposable
 
         store.Delete("Data Otomasyon");
         var (fallback, missing) = store.Load("Data Otomasyon");
-        Assert.Equal(CoverTemplate.StandardName, fallback.Name);
+        Assert.Equal(CoverTemplate.EplanName, fallback.Name);
+        Assert.Equal(CoverTemplate.StandardName, store.Load("Standart").Template.Name);
         Assert.NotNull(missing);
     }
 
     [Theory]
     [InlineData("")]
     [InlineData("standart")]
+    [InlineData("eplan")]
     [InlineData("a/b")]
     [InlineData("kapak?")]
     public void Invalid_template_names_are_refused(string name) =>
@@ -102,7 +104,7 @@ public sealed class CoverTemplateTests : IDisposable
         Directory.CreateDirectory(store.Folder);
         File.WriteAllText(Path.Combine(store.Folder, "Bozuk" + CoverTemplateStore.Extension), "{ yarım");
         var (t, error) = store.Load("Bozuk");
-        Assert.Equal(CoverTemplate.StandardName, t.Name);
+        Assert.Equal(CoverTemplate.EplanName, t.Name);
         Assert.Contains("okunamadı", error, StringComparison.Ordinal);
     }
 }

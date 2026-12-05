@@ -451,7 +451,7 @@ public sealed partial class DrawingCanvas : FrameworkElement
         }
         var doc = Session.Document;
         var page = Session.ActivePage;
-        PageFrameComposer.Compose(doc.Project, page, doc.Pages.IndexOf(page) + 1, doc.Pages.Count, new WpfSceneSink(dc, ProjectFont), Colors);
+        PageFrameComposer.Compose(doc, page, new WpfSceneSink(dc, ProjectFont), Colors);
     }
 
     private void RedrawWires()

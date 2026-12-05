@@ -11,13 +11,26 @@ public static class PageFrameComposer
     private const double ValueHeight = 3.2;
     private const double CellPadding = 1.2;
 
-    public static void Compose(ProjectInfo info, Page page, int pageNumber, int pageCount, ISceneSink sink, ColorScheme? colors = null)
+    /// <summary>Sayfanın çerçevesi, kolon şeridi ve anteti (proje ayarındaki biçimle).</summary>
+    public static void Compose(ProjectDocument doc, Page page, ISceneSink sink, ColorScheme? colors = null)
     {
+        var index = doc.Pages.IndexOf(page);
+        var number = index < 0 ? 1 : index + 1;
         if (colors is not null && !ReferenceEquals(colors, ColorScheme.Monochrome))
         {
             sink = new FrameColorSink(sink, colors);
         }
-        var frame = PageLayout.Frame(page);
+        if (doc.Settings.Frame == FrameStyle.Eplan)
+        {
+            EplanFrame.Compose(doc, page, number, sink);
+            return;
+        }
+        ComposeClassic(doc.Project, page, number, doc.Pages.Count, sink);
+    }
+
+    private static void ComposeClassic(ProjectInfo info, Page page, int pageNumber, int pageCount, ISceneSink sink)
+    {
+        var frame = PageLayout.Frame(page, FrameStyle.Classic);
         sink.DrawRectangle(frame, DrawingStyles.Frame);
 
         // Kapak içeriği sayfanın kendi nesneleridir (tasarlanabilir kapak, şablon); kolon şeridi yalnız şemada
@@ -46,7 +59,7 @@ public static class PageFrameComposer
 
     private static void ComposeTitleBlock(ProjectInfo info, Page page, int pageNumber, int pageCount, ISceneSink sink)
     {
-        var tb = PageLayout.TitleBlock(page);
+        var tb = PageLayout.TitleBlock(page, FrameStyle.Classic);
         sink.DrawRectangle(tb, DrawingStyles.Frame);
 
         string F(string key) => TitleBlockFields.Resolve(info, page, key);
@@ -59,7 +72,7 @@ public static class PageFrameComposer
             (4.0, ("Proje", F(TitleBlockFields.Project)), ("Makine", F(TitleBlockFields.Machine))),
             (5.0, ("Sayfa Başlığı", F(TitleBlockFields.PageTitle)), null),
             (3.0, ("Müşteri", F(TitleBlockFields.Customer)), ("Proje No", F(TitleBlockFields.ProjectNumber))),
-            (3.0, ("Hazırlayan", F(TitleBlockFields.PreparedBy)), ("Kontrol", F(TitleBlockFields.CheckedBy))),
+            (3.0, ("Düzenleyen", F(TitleBlockFields.PreparedBy)), ("Kontrol", F(TitleBlockFields.CheckedBy))),
             (2.2, ("Tarih", F(TitleBlockFields.Date)), ("Rev.", F(TitleBlockFields.Revision))),
             (1.6, ("Sayfa", pageText), null),
         ];

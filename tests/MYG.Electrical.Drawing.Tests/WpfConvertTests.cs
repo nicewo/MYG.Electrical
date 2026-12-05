@@ -47,7 +47,7 @@ public class WpfConvertTests
         {
             var sink = new WpfSceneSink(dc);
             var doc = Core.Pages.ProjectDocument.CreateNew();
-            PageFrameComposer.Compose(doc.Project, doc.Pages[1], 2, 2, sink);
+            PageFrameComposer.Compose(doc, doc.Pages[1], sink);
             var composer = new SceneComposer(Symbols.BuiltInSymbolLibrary.Instance);
             foreach (var def in Symbols.BuiltInSymbolLibrary.Instance.All)
             {

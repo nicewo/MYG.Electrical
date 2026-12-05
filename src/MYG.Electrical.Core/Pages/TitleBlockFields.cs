@@ -13,26 +13,62 @@ public static class TitleBlockFields
     public const string Date = "date";
     public const string Revision = "revision";
     public const string PageTitle = "pageTitle";
+    public const string Description = "description";
+    public const string Brand = "brand";
+    public const string InstallationSite = "installationSite";
+    public const string ProjectManager = "projectManager";
+    public const string CreatedDate = "createdDate";
+    public const string ModifiedDate = "modifiedDate";
+    public const string Abbreviation = "abbreviation";
+    public const string CompanyAddress = "companyAddress";
+    public const string CompanyPhone = "companyPhone";
+    public const string DocumentNumber = "documentNumber";
+    public const string Origin = "origin";
+
+    /// <summary>"=" tesis / fonksiyon yapı tanımı (sayfada farklı verilebilir).</summary>
+    public const string Plant = "plant";
+
+    /// <summary>"+" yer yapı tanımı (sayfada farklı verilebilir).</summary>
+    public const string Location = "location";
 
     /// <summary>Kapak başlığı: makine adı, yoksa proje adı.</summary>
     public const string Title = "title";
     public const string PageCount = "pageCount";
     public const string Logo = "logo";
 
+    /// <summary>Proje bilgisinde düz metin olarak tutulan alanlar: anahtar, etiket, okuma, yazma.</summary>
+    private static readonly (string Key, string Label, Func<ProjectInfo, string> Get, Action<ProjectInfo, string> Set)[] InfoFields =
+    [
+        (Company, "Firma", i => i.Company, (i, v) => i.Company = v),
+        (Project, "Proje adı", i => i.Name, (i, v) => i.Name = v),
+        (Machine, "Makine adı", i => i.MachineName, (i, v) => i.MachineName = v),
+        (Description, "Proje açıklaması", i => i.Description, (i, v) => i.Description = v),
+        (ProjectNumber, "Proje No", i => i.ProjectNumber, (i, v) => i.ProjectNumber = v),
+        (Customer, "Müşteri", i => i.Customer, (i, v) => i.Customer = v),
+        (Brand, "Marka", i => i.Brand, (i, v) => i.Brand = v),
+        (InstallationSite, "Kurulum yeri", i => i.InstallationSite, (i, v) => i.InstallationSite = v),
+        (ProjectManager, "Proje sorumlusu", i => i.ProjectManager, (i, v) => i.ProjectManager = v),
+        (PreparedBy, "Düzenleyen", i => i.PreparedBy, (i, v) => i.PreparedBy = v),
+        (CheckedBy, "Kontrol eden", i => i.CheckedBy, (i, v) => i.CheckedBy = v),
+        (Date, "Tarih", i => i.Date, (i, v) => i.Date = v),
+        (CreatedDate, "Oluşturuldu", i => i.CreatedDate, (i, v) => i.CreatedDate = v),
+        (ModifiedDate, "Düzenlenme tarihi", i => i.ModifiedDate, (i, v) => i.ModifiedDate = v),
+        (Revision, "Revizyon", i => i.Revision, (i, v) => i.Revision = v),
+        (Abbreviation, "Kısaltma", i => i.Abbreviation, (i, v) => i.Abbreviation = v),
+        (CompanyAddress, "Firma adresi", i => i.CompanyAddress, (i, v) => i.CompanyAddress = v),
+        (CompanyPhone, "Firma telefonu", i => i.CompanyPhone, (i, v) => i.CompanyPhone = v),
+        (DocumentNumber, "Belge no", i => i.DocumentNumber, (i, v) => i.DocumentNumber = v),
+        (Origin, "Orijin", i => i.Origin, (i, v) => i.Origin = v),
+        (Plant, "= Tesis", i => i.Plant, (i, v) => i.Plant = v),
+        (Location, "+ Yer", i => i.Location, (i, v) => i.Location = v),
+    ];
+
     /// <summary>Bilgi alanı olarak yerleştirilebilen alanlar (kapak tasarımı, "Bilgi alanı ekle").</summary>
     public static readonly IReadOnlyList<(string Key, string Label)> Placeable =
     [
         (Logo, "Logo"),
-        (Company, "Firma"),
         (Title, "Başlık (makine, yoksa proje)"),
-        (Project, "Proje adı"),
-        (Machine, "Makine adı"),
-        (ProjectNumber, "Proje No"),
-        (Customer, "Müşteri"),
-        (PreparedBy, "Hazırlayan"),
-        (CheckedBy, "Kontrol Eden"),
-        (Date, "Tarih"),
-        (Revision, "Revizyon"),
+        .. InfoFields.Select(f => (f.Key, f.Label)),
         (PageCount, "Sayfa sayısı"),
         (PageTitle, "Sayfa başlığı"),
     ];
@@ -48,17 +84,21 @@ public static class TitleBlockFields
         _ => page is null ? Resolve(doc.Project, new Page(), key) : Resolve(doc.Project, page, key),
     };
 
+    /// <summary>Sayfa bazında değiştirilebilen antet alanları (sayfa özelliklerinde).</summary>
     public static readonly IReadOnlyList<(string Key, string Label)> All =
     [
         (Company, "Firma"),
         (Project, "Proje"),
         (Machine, "Makine"),
+        (Description, "Proje açıklaması"),
         (ProjectNumber, "Proje No"),
         (Customer, "Müşteri"),
-        (PreparedBy, "Hazırlayan"),
+        (PreparedBy, "Düzenleyen"),
         (CheckedBy, "Kontrol"),
         (Date, "Tarih"),
         (Revision, "Rev."),
+        (Plant, "= Tesis"),
+        (Location, "+ Yer"),
         (PageTitle, "Sayfa Başlığı"),
     ];
 
@@ -69,20 +109,7 @@ public static class TitleBlockFields
         {
             return overridden;
         }
-        return key switch
-        {
-            Company => info.Company,
-            Project => info.Name,
-            Machine => info.MachineName,
-            ProjectNumber => info.ProjectNumber,
-            Customer => info.Customer,
-            PreparedBy => info.PreparedBy,
-            CheckedBy => info.CheckedBy,
-            Date => info.Date,
-            Revision => info.Revision,
-            PageTitle => page.Name,
-            _ => string.Empty,
-        };
+        return Raw(info, page, key);
     }
 
     /// <summary>
@@ -91,36 +118,49 @@ public static class TitleBlockFields
     /// </summary>
     public static bool TryAssign(ProjectInfo info, Page? page, string key, string value)
     {
-        switch (key)
+        if (key == Title)
         {
-            case Company: info.Company = value; break;
-            case Project: info.Name = value; break;
-            case Machine or Title: info.MachineName = value; break;
-            case ProjectNumber: info.ProjectNumber = value; break;
-            case Customer: info.Customer = value; break;
-            case PreparedBy: info.PreparedBy = value; break;
-            case CheckedBy: info.CheckedBy = value; break;
-            case Date: info.Date = value; break;
-            case Revision: info.Revision = value; break;
-            case PageTitle when page is not null: page.Name = value; break;
-            default: return false;
+            info.MachineName = value;
+            return true;
         }
-        return true;
+        if (key == PageTitle)
+        {
+            if (page is null)
+            {
+                return false;
+            }
+            page.Name = value;
+            return true;
+        }
+        foreach (var f in InfoFields)
+        {
+            if (f.Key == key)
+            {
+                f.Set(info, value);
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>Alanın kayıtlı ham değeri (yedeğe düşmeden): yerinde düzenlemenin geri alınması için.</summary>
-    public static string Raw(ProjectInfo info, Page? page, string key) => key switch
+    public static string Raw(ProjectInfo info, Page? page, string key)
     {
-        Company => info.Company,
-        Project => info.Name,
-        Machine or Title => info.MachineName,
-        ProjectNumber => info.ProjectNumber,
-        Customer => info.Customer,
-        PreparedBy => info.PreparedBy,
-        CheckedBy => info.CheckedBy,
-        Date => info.Date,
-        Revision => info.Revision,
-        PageTitle => page?.Name ?? string.Empty,
-        _ => string.Empty,
-    };
+        if (key == Title)
+        {
+            return info.MachineName;
+        }
+        if (key == PageTitle)
+        {
+            return page?.Name ?? string.Empty;
+        }
+        foreach (var f in InfoFields)
+        {
+            if (f.Key == key)
+            {
+                return f.Get(info);
+            }
+        }
+        return string.Empty;
+    }
 }

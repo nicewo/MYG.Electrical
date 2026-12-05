@@ -55,7 +55,8 @@ public class EplanDisplayTests
         // Ayna bobinin altında: etiketin hemen altında, iletkenin sağında
         var label = layout.DeviceLabel(coil)!;
         var origin = layout.ContactMirrorOrigin(coil, layout.ContactMirrorRows(coil))!.Value;
-        Assert.True(origin.X - 3.6 - 2 > coil.X, "iletkenin sağında");
+        Assert.Equal(LabelPlacement.Left, label.Placement); // EPLAN etiketi solda
+        Assert.True(origin.X + 3 < coil.X, "ayna etiketin altında, bobinden inen iletkenin solunda");
         Assert.InRange(origin.Y - label.Bounds.Bottom, 0.5, 3);
         // Ayna resimliyken etiketin altında metin satırı yazılmaz
         Assert.Single(layout.DeviceLabel(coil)!.Lines);
@@ -157,6 +158,59 @@ public class EplanDisplayTests
                 composer.ComposeObject(def.CreateDevice(100, 100, "-X1"), new RecordingSink(), SceneComposerOptions.Editor);
             }
         }, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public void New_project_prints_eplan_frame_title_block_and_cover()
+    {
+        var doc = ProjectDocument.CreateNew("Düz hat");
+        Assert.Equal(FrameStyle.Eplan, doc.Settings.Frame);
+        Assert.True(doc.Settings.Display.IsEplan);
+        Assert.Equal(2.5, doc.Settings.Text.ReferenceHeight);
+        doc.Project.ProjectNumber = "AP_2026_09-23";
+        doc.Project.Plant = "HAT1";
+        doc.Project.Revisions.Add(new RevisionEntry { Change = "Klemens eklendi", Date = "25.09.2026", Name = "MYG" });
+        doc.Pages.Add(Page.Create("SSR", PageType.Schematic));
+        var page = doc.Pages[1];
+
+        var sink = new RecordingSink();
+        PageFrameComposer.Compose(doc, page, sink);
+        foreach (var t in new[] { "Değişiklik", "Düzenleyen", "Kontrol eden", "Orijin", "Değiştirildi", "Şununla değiştirildi",
+            "=", "+", "HAT1", "AP_2026_09-23", "Güç Devresi", "Düz hat", "Klemens eklendi", "2", "2 / 3", "1", "3", "0", "9" })
+        {
+            Assert.Contains(t, sink.Texts);
+        }
+
+        // Kolon: kenardan 5 mm, tam genişlik, 10 kolon
+        var frame = PageLayout.Frame(page, FrameStyle.Eplan);
+        Assert.Equal(5, frame.Left);
+        Assert.Equal(0, PageLayout.ColumnAt(page, frame.Left + 1, FrameStyle.Eplan));
+        Assert.Equal(9, PageLayout.ColumnAt(page, frame.Right - 1, FrameStyle.Eplan));
+        Assert.Equal(14, PageLayout.TitleBlock(page, FrameStyle.Eplan).Height);
+
+        // Kapak: EPLAN düzeni
+        var cover = doc.Pages[0].Objects;
+        Assert.Contains(cover, o => o is TextObject { Text: "Proje sorumlusu" });
+        Assert.Contains(cover, o => o is FieldObject { Field: TitleBlockFields.DocumentNumber });
+
+        // Eski proje (biçim seçilmemiş) klasik kalır
+        Assert.Equal(FrameStyle.Classic, new ProjectSettings().Frame);
+    }
+
+    [Fact]
+    public void Eplan_labels_go_left_without_bold_with_maker_and_order_number_lines()
+    {
+        var s = new EditorSession(ProjectDocument.CreateNew(), Catalog);
+        var f = s.PlaceSymbol(Catalog.Find("iec.mcb.1p")!, new Point2D(100, 100));
+        f.Description = "1PC16";
+        var rec = Core.Devices.DeviceRegistry.Find(s.Document, f.Reference)!;
+        rec.Manufacturer = "SIEMENS";
+        rec.OrderNumber = "5SL6116-7YA";
+        var label = s.Annotations.DeviceLabel(f)!;
+        Assert.Equal(LabelPlacement.Left, label.Placement);
+        Assert.Equal([f.Reference, "1PC16", "SIEMENS", "5SL6116-7YA"], label.Lines.Select(l => l.Text));
+        Assert.False(label.Lines[0].Bold);
+        Assert.All(label.Lines, l => Assert.Equal(TextAlign.Right, l.Align));
     }
 
     private sealed class RecordingSink : ISceneSink

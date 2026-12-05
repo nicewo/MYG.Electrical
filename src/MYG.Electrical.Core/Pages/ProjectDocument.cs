@@ -21,7 +21,7 @@ public sealed class ProjectDocument
     /// Yeni bir alan veya nesne türü eklendiğinde bu değer artırılmalı ve
     /// ProjectSerializer.Migrate içine dönüşüm adımı yazılmalıdır.
     /// </summary>
-    public const int CurrentFormatVersion = 16;
+    public const int CurrentFormatVersion = 17;
     public const string FileExtension = ".myge";
 
     public int FormatVersion { get; set; } = CurrentFormatVersion;
@@ -70,12 +70,21 @@ public sealed class ProjectDocument
     /// <summary>Kapak + bir şema sayfası içeren yeni proje. Kapak, verilen şablonla (yoksa Standart) başlar.</summary>
     public static ProjectDocument CreateNew(string name = "Yeni Proje", CoverTemplate? cover = null)
     {
-        var doc = new ProjectDocument { Project = new ProjectInfo { Name = name, MachineName = name } };
-        doc.Settings.Display.SetEplan(true); // yeni projeler EPLAN görünümüyle başlar (eski dosyalar açılınca görünümü korunur)
+        var today = DateTime.Today.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture);
+        var doc = new ProjectDocument
+        {
+            Project = new ProjectInfo { Name = name, MachineName = name, Description = name, CreatedDate = today, ModifiedDate = today },
+        };
+        // Yeni projeler EPLAN çıktısı gibi başlar: çerçeve/antet, çizim biçimi, yazı ölçüleri
+        // (eski dosyalar açılınca kendi görünümünü korur); kağıt boyu kapak şablonundan (yerleşik: A3 yatay)
+        doc.Settings.Display.SetEplan(true);
+        doc.Settings.Text.SetEplan();
+        doc.Settings.Frame = FrameStyle.Eplan;
+        var template = cover ?? CoverTemplate.Eplan();
         var coverPage = Page.Create("Kapak", PageType.Cover);
-        (cover ?? CoverTemplate.Standard()).ApplyTo(doc, coverPage);
+        template.ApplyTo(doc, coverPage);
         doc.Pages.Add(coverPage);
-        doc.Pages.Add(Page.Create("Güç Devresi", PageType.Schematic));
+        doc.Pages.Add(Page.Create("Güç Devresi", PageType.Schematic, coverPage.Format, coverPage.Orientation));
         return doc;
     }
 }

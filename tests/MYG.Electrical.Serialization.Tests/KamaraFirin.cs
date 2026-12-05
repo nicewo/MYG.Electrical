@@ -127,7 +127,7 @@ public sealed class KamaraFirin
     private void Link(string name, double x, double y, double rotation) =>
         Session.AddObject(new PageLinkObject { X = x, Y = y, Rotation = rotation, Name = name }, select: false);
 
-    private void In(string name, double y, double x = 55) => Link(name, x, y, 180);
+    private void In(string name, double y, double x = 45) => Link(name, x, y, 180);
     private void Out(string name, double y, double x = 375) => Link(name, x, y, 0);
 
     private static Dictionary<string, string> Numbers(params (string Pin, string Label)[] map) => map.ToDictionary(m => m.Pin, m => m.Label);
@@ -344,10 +344,10 @@ public sealed class KamaraFirin
     private void PlcSupply()
     {
         NewPage("PLC Besleme");
-        In("DC24.1", 30, 50);
-        In("DC0.1", 40, 50);
-        In("DC24.2", 235, 50);
-        In("DC0.2", 245, 50);
+        In("DC24.1", 30, 45);
+        In("DC0.1", 40, 45);
+        In("DC24.2", 235, 45);
+        In("DC0.2", 245, 45);
         Link("ETH2", 140, 60, 270);
 
         K("s7-1200", 70, 90, "-PLC1", pins: Numbers(("L+2", "L+"), ("M2", "M")));
@@ -555,8 +555,8 @@ public sealed class KamaraFirin
     private void AnalogInputs()
     {
         NewPage("Saha Analog Input");
-        In("DC24.8", 30, 50);
-        In("DC0.8", 40, 50);
+        In("DC24.8", 30, 45);
+        In("DC0.8", 40, 45);
         J(55, 30, "LRD");
         J(95, 40, "LRD");
         Out("DC24.8", 30);
@@ -577,8 +577,8 @@ public sealed class KamaraFirin
     private void DigitalInputs()
     {
         NewPage("Saha Digital Input");
-        In("DC24.8", 30, 50);
-        In("DC0.8", 40, 50);
+        In("DC24.8", 30, 45);
+        In("DC0.8", 40, 45);
         J(55, 30, "LD");
         J(85, 40, "LD");
         K("klemens-tekli", 55, 240, "-X25");
@@ -616,8 +616,8 @@ public sealed class KamaraFirin
     private void FieldValves()
     {
         NewPage("Saha Valfler");
-        In("L1.3", 30, 50);
-        In("N", 40, 50);
+        In("L1.3", 30, 45);
+        In("N", 40, 45);
         string[] relays = ["-K18", "-K19", "-K20", "-K21"];
         for (var i = 0; i < relays.Length; i++)
         {

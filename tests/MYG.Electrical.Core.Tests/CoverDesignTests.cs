@@ -24,11 +24,13 @@ public class CoverDesignTests
         Assert.Contains(fields, f => f.Field == TitleBlockFields.Company);
         Assert.Contains(fields, f => f.Field == TitleBlockFields.Logo);
         var customer = Assert.Single(fields, f => f.Field == TitleBlockFields.Customer);
-        Assert.Contains(cover.Objects, o => o is TextObject { Text: "ELEKTRİK PROJESİ" });
+        Assert.Contains(cover.Objects, o => o is TextObject { Text: "Şirket / Müşteri" }); // EPLAN kapağı
+        Assert.Contains(fields, f => f.Field == TitleBlockFields.Description);
+        Assert.Contains(fields, f => f.Field == TitleBlockFields.PageCount);
 
         var texts = Render(doc, cover, SceneComposerOptions.Print);
         Assert.Contains("ACME", texts);
-        Assert.Contains("Pompa", texts);          // başlık: makine adı
+        Assert.Contains("Pompa", texts);          // proje adı / açıklaması
         Assert.Contains(doc.Project.Company, texts);
         Assert.Equal("ACME", customer.RenderedText);
     }

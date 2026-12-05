@@ -390,6 +390,9 @@ uyarısı, benzer potansiyel adları (`-0VDC` / `0VDC` / `+0VDC`) uyarısı, tan
 
 ## 13. Sonuç: MYG Electrical için öncelikli işler
 
+> Durum (05.12.2026): 1, 2, 4 ve 8. maddeler yapıldı — EPLAN çerçeve/antet, EPLAN kapak şablonu ve yeni proje
+> bilgileri, EPLAN etiketi (solda, üretici/model/sipariş ayrı satır), EPLAN yazı ölçüleri, varsayılan siyah-beyaz PDF.
+
 Örnek projeyi MYG Electrical'da aynı görünümle çizebilmek için, öncelik sırasıyla:
 
 1. **EPLAN tarzı antet şablonu** — ≈ 14 mm yükseklik, revizyon tablosu (Değişiklik/Tarih/İsim, 3 satır),

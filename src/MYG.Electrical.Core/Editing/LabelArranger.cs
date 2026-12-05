@@ -58,7 +58,7 @@ public static class LabelArranger
             && !string.IsNullOrWhiteSpace(d.Reference) && layout.DefaultPlacement(d) != LabelPlacement.Hidden
             && d.LabelPlacement != LabelPlacement.Hidden && layout.EffectivePlacement(d) != LabelPlacement.Corner;
 
-        var area = PageLayout.DrawingArea(page);
+        var area = PageLayout.DrawingArea(page, layout.Frame);
         var symbols = page.Objects.OfType<SymbolObject>().Select(s => (s.Id, Bounds: ObjectBounds.SymbolBounds(s, catalog))).ToList();
         var fixedRects = new List<Rect2D>();
         foreach (var o in page.Objects)

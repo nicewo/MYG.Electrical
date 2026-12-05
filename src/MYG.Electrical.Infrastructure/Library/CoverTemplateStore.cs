@@ -4,8 +4,8 @@ using MYG.Electrical.Infrastructure.Serialization;
 namespace MYG.Electrical.Infrastructure.Library;
 
 /// <summary>
-/// Kapak şablonları: <c>%AppData%\MYG.Electrical\Templates\Cover\&lt;ad&gt;.mygk</c>. Yerleşik "Standart" şablon
-/// dosyada tutulmaz, her zaman listededir. Dosya güvenli yazılır (geçici dosya + değiştirme).
+/// Kapak şablonları: <c>%AppData%\MYG.Electrical\Templates\Cover\&lt;ad&gt;.mygk</c>. Yerleşik "EPLAN" ve "Standart"
+/// şablonlar dosyada tutulmaz, her zaman listededir. Dosya güvenli yazılır (geçici dosya + değiştirme).
 /// </summary>
 public sealed class CoverTemplateStore(string rootFolder)
 {
@@ -16,7 +16,7 @@ public sealed class CoverTemplateStore(string rootFolder)
     /// <summary>Şablon adları: önce Standart, sonra kullanıcı şablonları alfabetik.</summary>
     public IReadOnlyList<string> Names()
     {
-        var names = new List<string> { CoverTemplate.StandardName };
+        var names = new List<string> { CoverTemplate.EplanName, CoverTemplate.StandardName };
         if (Directory.Exists(Folder))
         {
             names.AddRange(Directory.EnumerateFiles(Folder, "*" + Extension)
@@ -28,19 +28,19 @@ public sealed class CoverTemplateStore(string rootFolder)
         return names;
     }
 
-    public static bool IsStandard(string name) => string.Equals(name.Trim(), CoverTemplate.StandardName, StringComparison.CurrentCultureIgnoreCase);
+    public static bool IsStandard(string name) => CoverTemplate.IsBuiltIn(name);
 
     /// <summary>Şablonu okur; Standart, bulunamayan ya da bozuk şablon için Standart döner (hata mesajıyla).</summary>
     public (CoverTemplate Template, string? Error) Load(string? name)
     {
         if (string.IsNullOrWhiteSpace(name) || IsStandard(name))
         {
-            return (CoverTemplate.Standard(), null);
+            return (CoverTemplate.BuiltIn(name), null);
         }
         var path = PathOf(name);
         if (!File.Exists(path))
         {
-            return (CoverTemplate.Standard(), $"'{name}' kapak şablonu bulunamadı; Standart kullanıldı.");
+            return (CoverTemplate.Eplan(), $"'{name}' kapak şablonu bulunamadı; EPLAN kapağı kullanıldı.");
         }
         try
         {
@@ -50,7 +50,7 @@ public sealed class CoverTemplateStore(string rootFolder)
         }
         catch (Exception ex) when (ex is ProjectFormatException or IOException or UnauthorizedAccessException)
         {
-            return (CoverTemplate.Standard(), $"'{name}' kapak şablonu okunamadı ({ex.Message}); Standart kullanıldı.");
+            return (CoverTemplate.Eplan(), $"'{name}' kapak şablonu okunamadı ({ex.Message}); EPLAN kapağı kullanıldı.");
         }
     }
 
@@ -90,7 +90,7 @@ public sealed class CoverTemplateStore(string rootFolder)
         }
         if (IsStandard(name))
         {
-            throw new ArgumentException($"'{CoverTemplate.StandardName}' yerleşik şablonun adı; başka bir ad seçin.");
+            throw new ArgumentException($"'{name.Trim()}' yerleşik şablonun adı; başka bir ad seçin.");
         }
         if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.IndexOfAny(['\\', '/', ':', '*', '?', '"', '<', '>', '|']) >= 0)
         {
