@@ -198,6 +198,12 @@ Programda **Yardım → Örnek projeler**:
   (12 modül), iki frekans inverteri, 12 brülör grubu (ateşleme röleleri, yandı/arıza girişleri, saha klemensleri),
   servo valfler ve saha analog/dijital girişleri. EPLAN tarzı PLC kanal kutuları, sayfa.kolon çapraz referansları
   ve kablo numaralarıyla. DRC, özgün projedeki bir hatayı da gösterir: `I7.3` adresi iki farklı girişe verilmiş.
+- [`samples/DuzHatSirlama.myge`](samples/DuzHatSirlama.myge): firmanın EPLAN'da çizdiği 19 sayfalık porselen
+  düz hat sırlama panosunun yeniden çizimi, EPLAN çerçeve/antet ve kapağıyla. Ana şalter, priz/lamba/klima,
+  voltmetreler, 24 VDC; iki SSR ısıtıcı grubu (kompakt şalter, ampermetreler, SSR, kontaktör, buat, 10 ısıtıcı,
+  Entes multimetre); 16 VEICHI AC10 inverter ve motorlar; VEICHI VH210 CPU ve 5 VH-0808ETN modül; Delta DTC,
+  röle çıkışları, yedek röleler ve HMI. Kablolar sinyal adıyla (R, KMD, X10, M1-U1), PLC giriş kabloları BEYAZ,
+  çıkış kabloları YEŞİL, motor damarları KAHVE / SİYAH / GRİ / S-Y.
 - [`samples/PompaIstasyonu.myge`](samples/PompaIstasyonu.myge): 7 sayfalık pompa istasyonu — 22 kW ve 2.2 kW
 sürücüler, kontaktörle yol verilen motor (motor koruma, termik), faz sırası rölesi, akım trafoları ve enerji
 analizörü, 24 VDC güç kaynağı ve dağıtım, start/stop/acil stop kumandası, PLC CPU + DI/DO modülleri, kapı ve

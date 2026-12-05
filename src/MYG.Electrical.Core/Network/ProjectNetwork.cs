@@ -80,6 +80,7 @@ public sealed class ProjectNetwork
         var switched = new List<(int, int)>();
         var links = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
         var potentials = new List<(int Node, PotentialObject Source)>();
+        var plcPins = new List<(int Node, PinFunction Function)>();
 
         foreach (var page in Document.Pages)
         {
@@ -95,6 +96,14 @@ public sealed class ProjectNetwork
                         }
                         if (catalog.Find(d.SymbolId) is { } def)
                         {
+                            if (IsPlc(def))
+                            {
+                                _plcDevices.Add(d.Id);
+                                foreach (var cp in d.ConnectionPoints.Where(c => c.Function is PinFunction.Input or PinFunction.Output))
+                                {
+                                    plcPins.Add((Node(new PinRef(d.Id, cp.Id)), cp.Function));
+                                }
+                            }
                             foreach (var c in def.InternalConnections)
                             {
                                 var pair = (Node(new PinRef(d.Id, c.A)), Node(new PinRef(d.Id, c.B)));
@@ -163,6 +172,12 @@ public sealed class ProjectNetwork
         _net = Enumerable.Range(0, _nodes.Count).Select(netUf.Find).ToArray();
         _group = Enumerable.Range(0, _nodes.Count).Select(groupUf.Find).ToArray();
 
+        foreach (var (node, function) in plcPins)
+        {
+            var net = _net[node];
+            _plcSignal[net] = _plcSignal.TryGetValue(net, out var existing) && existing != function ? null : function;
+        }
+
         foreach (var (node, source) in potentials)
         {
             Add(_groupSources, _group[node], source);
@@ -177,6 +192,44 @@ public sealed class ProjectNetwork
             }
             list.Add(p);
         }
+    }
+
+    private readonly Dictionary<int, PinFunction?> _plcSignal = [];
+
+    private readonly HashSet<Guid> _plcDevices = [];
+
+    /// <summary>Yerleşim bir PLC cihazı mı (sembol kategorisine göre).</summary>
+    public bool IsPlcDevice(DeviceObject d) => _plcDevices.Contains(d.Id);
+
+    /// <summary>PLC cihazı: sembol kategorisi "PLC" ile başlar (PLC ve Otomasyon, PLC CPU, G/Ç modülü...).</summary>
+    public static bool IsPlc(SymbolDefinition def) =>
+        def.Category.StartsWith("PLC", StringComparison.OrdinalIgnoreCase)
+        || def.Id.Contains(".plc", StringComparison.OrdinalIgnoreCase) || def.Id.Contains("-plc", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// İletkenin bağlı olduğu PLC ucu türü: PLC girişine giden (klemenslerden geçse de) iletken Input, çıkışından
+    /// gelen Output; PLC'ye bağlı değilse ya da ikisi birden ise null.
+    /// </summary>
+    public PinFunction? PlcSignalOf(WireConnection wire) =>
+        NetOf(wire.From) is { } net && _plcSignal.TryGetValue(net, out var f) ? f : null;
+
+    /// <summary>
+    /// Kablonun rengi: elle verilen renk, yoksa proje kuralı (PLC giriş / çıkış kablosu rengi). Boş olabilir.
+    /// </summary>
+    public string WireColor(Page page, WireConnection wire)
+    {
+        var data = page.FindWireData(wire.From, wire.To);
+        if (!string.IsNullOrWhiteSpace(data?.Color))
+        {
+            return data.Color.Trim();
+        }
+        var settings = Document.Settings;
+        return PlcSignalOf(wire) switch
+        {
+            PinFunction.Input => settings.PlcInputWireColor,
+            PinFunction.Output => settings.PlcOutputWireColor,
+            _ => string.Empty,
+        };
     }
 
     /// <summary>Pinin net kimliği; bilinmeyen pin için null.</summary>

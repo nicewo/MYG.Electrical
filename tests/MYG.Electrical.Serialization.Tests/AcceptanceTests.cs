@@ -110,6 +110,7 @@ public class AcceptanceTests
     public void S06_wire_numbering_gives_net_numbers_and_potential_names_and_is_undoable()
     {
         var m = new ReferenceMachine();
+        m.Doc.Settings.WireNaming = Core.Pages.WireNamingMode.Sequential;
         var changed = m.Session.NumberWires(renumberAll: true);
         var all = m.Doc.Pages.SelectMany(p => p.WireData).ToList();
         Assert.Equal(m.Session.Network.Wires.Values.Sum(w => w.Count), changed);

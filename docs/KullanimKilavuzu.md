@@ -265,6 +265,16 @@ semboller ve etiketler, kırmızı kablolar, yeşil çapraz referanslar).
   `=` / `+`; **Revizyon tablosu** satırları "değişiklik; tarih; isim"; **Firma** bölümünde adres (satırlar "|" ile)
   ve telefon.
 
+**Kablo adı ve rengi (firma alışkanlığı).** Proje özellikleri → *Numaralandırma* → **Kablo adı: Sinyal adı**
+seçiliyken *Proje → Kabloları numaralandır* kablolara numara yerine sinyal adı verir: potansiyel adı (R, N, KMD,
++24VDC), PLC adresi (X10, Y40 — PLC pininin açıklaması, yoksa pin adı), sayfa bağlantısı adı (RESET, COM2+),
+motor kablosunda motorun ucu (M1-U1), diğerlerinde kablonun çıktığı cihaz ucu (F4-2). Görünüm (EPLAN) bölümünde
+**PLC giriş kablosu rengi** (yeni projelerde BEYAZ) ve **PLC çıkış kablosu rengi** (YEŞİL): sembol kategorisi
+"PLC" ile başlayan cihazların giriş/çıkış uçlarına bağlı iletkenler — klemenslerden geçse de — bu rengi alır;
+elle renk verilmiş kablo kendi rengini korur. **Kablo rengini yaz** açıkken renk şemada kablonun yanında (numaranın
+karşı tarafında) küçük yazıyla görünür (BEYAZ, YEŞİL, KAHVE, S-Y); kablo listesi, kablo etiketleri ve etiket
+şablonundaki *Damar rengi* parçası da bu rengi kullanır.
+
 Eski projeler açıldığında klasik çerçevesini korur; Görünüm (EPLAN) bölümünden EPLAN'a geçirilebilir (kolon
 numaraları ve çapraz referanslar yeni çerçeveye göre yeniden hesaplanır).
 

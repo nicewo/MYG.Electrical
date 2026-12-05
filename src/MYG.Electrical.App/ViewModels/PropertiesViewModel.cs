@@ -667,6 +667,10 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         Out.Add(new TextRow("Kablo no şablonu", () => settings.WireNumberFormat,
             v => s.SetDocumentProperty("Kablo numarası şablonu", () => settings.WireNumberFormat, x => settings.WireNumberFormat = x,
                 string.IsNullOrWhiteSpace(v) ? ProjectSettings.DefaultWireNumberFormat : v.Trim())));
+        Out.Add(new ChoiceRow("Kablo adı", ["Sinyal adı (R, X10, M1-U1)", "Sıra numarası"],
+            () => settings.WireNaming == WireNamingMode.Signal ? "Sinyal adı (R, X10, M1-U1)" : "Sıra numarası",
+            v => s.SetDocumentProperty("Kablo adı biçimi", () => settings.WireNaming, x => settings.WireNaming = x,
+                v.StartsWith("Sinyal", StringComparison.Ordinal) ? WireNamingMode.Signal : WireNamingMode.Sequential)));
         Out.Add(new TextRow("Yer tutucular", () => "{prefix} sınıf harfi (K, F, Q...), {n} sıra, {page} sayfa, {column} kolon (kablo)", null));
         BuildTextRows(settings.Text);
         BuildDisplayRows(settings.Display);
@@ -722,6 +726,11 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         Out.Add(Flag("Sayfa bağlantısı dolu ok", () => display.EplanPageLinks, v => display.EplanPageLinks = v));
         Out.Add(Flag("Kontak aynası resimli (bobin altında)", () => display.GraphicContactMirror, v => display.GraphicContactMirror = v));
         Out.Add(Flag("Etiket EPLAN gibi (solda; üretici, model ayrı satır)", () => display.EplanLabels, v => display.EplanLabels = v));
+        Out.Add(Flag("Kablo rengini yaz (KAHVE, BEYAZ...)", () => display.ShowWireColor, v => display.ShowWireColor = v));
+        Out.Add(new TextRow("PLC giriş kablosu rengi", () => settings.PlcInputWireColor,
+            v => s.SetDocumentProperty("PLC giriş kablosu rengi", () => settings.PlcInputWireColor, x => settings.PlcInputWireColor = x, v.Trim().ToUpper(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")))));
+        Out.Add(new TextRow("PLC çıkış kablosu rengi", () => settings.PlcOutputWireColor,
+            v => s.SetDocumentProperty("PLC çıkış kablosu rengi", () => settings.PlcOutputWireColor, x => settings.PlcOutputWireColor = x, v.Trim().ToUpper(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")))));
         Out.Add(new ButtonRow("Hepsini aç / kapat", () =>
         {
             var on = !display.IsEplan;
@@ -732,6 +741,7 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 display.EplanPageLinks = v.EplanPageLinks;
                 display.GraphicContactMirror = v.GraphicContactMirror;
                 display.EplanLabels = v.EplanLabels;
+                display.ShowWireColor = v.ShowWireColor;
             }, Enabled(on));
             foreach (var row in Rows)
             {

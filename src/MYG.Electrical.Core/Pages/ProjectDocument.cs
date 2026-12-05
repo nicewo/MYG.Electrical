@@ -21,7 +21,7 @@ public sealed class ProjectDocument
     /// Yeni bir alan veya nesne türü eklendiğinde bu değer artırılmalı ve
     /// ProjectSerializer.Migrate içine dönüşüm adımı yazılmalıdır.
     /// </summary>
-    public const int CurrentFormatVersion = 17;
+    public const int CurrentFormatVersion = 18;
     public const string FileExtension = ".myge";
 
     public int FormatVersion { get; set; } = CurrentFormatVersion;
@@ -80,6 +80,9 @@ public sealed class ProjectDocument
         doc.Settings.Display.SetEplan(true);
         doc.Settings.Text.SetEplan();
         doc.Settings.Frame = FrameStyle.Eplan;
+        doc.Settings.PlcInputWireColor = "BEYAZ";   // firma alışkanlığı: PLC girişleri beyaz,
+        doc.Settings.PlcOutputWireColor = "YEŞİL";  // çıkışları yeşil kablo
+        doc.Settings.WireNaming = WireNamingMode.Signal;
         var template = cover ?? CoverTemplate.Eplan();
         var coverPage = Page.Create("Kapak", PageType.Cover);
         template.ApplyTo(doc, coverPage);

@@ -1,6 +1,7 @@
 using System.Globalization;
 using MYG.Electrical.Core.AutoWire;
 using MYG.Electrical.Core.Devices;
+using MYG.Electrical.Core.Model;
 using MYG.Electrical.Core.Pages;
 
 namespace MYG.Electrical.Core.Network;
@@ -60,6 +61,10 @@ public static class WireNumbering
             {
                 number = existing.Number;
             }
+            else if (doc.Settings.WireNaming == WireNamingMode.Signal && SignalName(doc, network, net.Key) is { } signal)
+            {
+                number = signal;
+            }
             else
             {
                 var first = net.First();
@@ -87,6 +92,68 @@ public static class WireNumbering
         }
 
         return newLists.Where(kv => !SameNumbers(kv.Key.WireData, kv.Value)).ToDictionary(kv => kv.Key, kv => kv.Value);
+    }
+
+    /// <summary>
+    /// Sinyal adı (EPLAN projelerindeki alışkanlık): PLC ucuna bağlı iletken PLC adresini (pin açıklaması, yoksa
+    /// pin adı: X10, Y40), sayfa
+    /// bağlantısı olan iletken bağlantının adını (RESET, COM1+), diğerleri akış yönündeki cihaz ucunun adını alır
+    /// (M1-U1, K1-2, F4-2). Cihaz ucu bulunamazsa null (sıra numarası verilir).
+    /// </summary>
+    public static string? SignalName(ProjectDocument doc, ProjectNetwork network, int net)
+    {
+        var plc = new List<string>();
+        var links = new List<string>();
+        var devices = new List<(DeviceObject Device, Model.GlobalPin Pin)>();
+        foreach (var pin in network.PinsInNet(net))
+        {
+            if (!network.PageOf.TryGetValue(pin.OwnerId, out var page))
+            {
+                continue;
+            }
+            switch (page.Find(pin.OwnerId))
+            {
+                case Model.PageLinkObject link when !string.IsNullOrWhiteSpace(link.Name):
+                    links.Add(link.Name.Trim());
+                    break;
+                case DeviceObject d when !Devices.TerminalStrips.IsTerminal(d):
+                    var cp = d.ConnectionPoints.FirstOrDefault(c => c.Id == pin.PinId);
+                    var global = d.GetGlobalPins().Where(g => g.PinId == pin.PinId).Select(g => (GlobalPin?)g).FirstOrDefault();
+                    if (cp is { Function: Model.PinFunction.Input or Model.PinFunction.Output } && network.IsPlcDevice(d))
+                    {
+                        plc.Add(string.IsNullOrWhiteSpace(cp.Description) ? d.PinLabel(pin.PinId) : cp.Description.Trim());
+                    }
+                    else if (global is { } gp)
+                    {
+                        devices.Add((d, gp));
+                    }
+                    break;
+            }
+        }
+        if (plc.Count > 0)
+        {
+            return plc.Order(StringComparer.Ordinal).First();
+        }
+        if (links.Count > 0)
+        {
+            return links.Order(StringComparer.Ordinal).First();
+        }
+        // Motor kablosu motorun adını alır (M1-U1); diğerlerinde akış yönündeki (aşağı / sağa bakan ucu olan)
+        // cihaz: kablo ondan çıkar
+        var motor = devices.FirstOrDefault(x => x.Device.SymbolId.Contains("motor", StringComparison.OrdinalIgnoreCase)
+            && !x.Device.SymbolId.Contains("surucu", StringComparison.OrdinalIgnoreCase));
+        if (motor.Device is { } m && !string.IsNullOrWhiteSpace(m.Reference))
+        {
+            return $"{m.Reference.TrimStart('-', '=', '+')}-{m.PinLabel(motor.Pin.PinId)}";
+        }
+        var source = devices.Where(x => x.Pin.Direction is Model.PinDirection.Down or Model.PinDirection.Right)
+            .OrderBy(x => x.Device.Reference, StringComparer.Ordinal).Select(x => ((DeviceObject, Model.GlobalPin)?)x).FirstOrDefault()
+            ?? devices.Select(x => ((DeviceObject, Model.GlobalPin)?)x).FirstOrDefault();
+        if (source is not { } s || string.IsNullOrWhiteSpace(s.Item1.Reference))
+        {
+            return null;
+        }
+        return $"{s.Item1.Reference.TrimStart('-', '=', '+')}-{s.Item1.PinLabel(s.Item2.PinId)}";
     }
 
     private static WireData? Find(List<WireData> list, WireConnection w) => list.FirstOrDefault(d => d.Connects(w.From, w.To));

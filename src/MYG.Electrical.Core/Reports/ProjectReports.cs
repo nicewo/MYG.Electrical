@@ -130,7 +130,7 @@ public static class ProjectReports
                 var potential = network.PotentialOf(w);
                 rows.Add(
                 [
-                    data?.Number ?? "", EndName(doc, w.From), EndName(doc, w.To), potential?.Name ?? "", data?.Color ?? "",
+                    data?.Number ?? "", EndName(doc, w.From), EndName(doc, w.To), potential?.Name ?? "", network.WireColor(page, w),
                     data?.CrossSection ?? "", data?.CableType ?? "", network.LocationOf(page, Math.Min(w.Start.X, w.End.X)).ToString(),
                     data?.Description ?? "",
                 ]);
@@ -166,7 +166,7 @@ public static class ProjectReports
                 foreach (var (side, end) in new[] { ("Kaynak", context.From), ("Hedef", context.To) })
                 {
                     rows.Add([label, number, side, end.Name, context.Potential?.Name ?? string.Empty,
-                        context.Data?.CrossSection ?? string.Empty, context.Data?.Color ?? string.Empty, location]);
+                        context.Data?.CrossSection ?? string.Empty, network.WireColor(page, w), location]);
                 }
             }
         }

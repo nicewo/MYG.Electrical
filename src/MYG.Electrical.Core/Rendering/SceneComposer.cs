@@ -221,6 +221,13 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
                     sink.DrawLine(p + new Point2D(-0.9, -0.9), p + new Point2D(0.9, 0.9), new StrokeStyle(color, DrawingStyles.ThinLine));
                 }
             }
+            if (layout.Display.ShowWireColor && page is not null && Network is not null && Network.WireColor(page, w) is { Length: > 0 } wireColor)
+            {
+                // Renk numaranın karşı yanında (yatayda altta, dikeyde solda), küçük yazıyla
+                var data = wireData ?? new Devices.WireData { A = w.From, B = w.To };
+                var c = layout.WireNumber(w, data, flipped: !data.NumberFlipped, text: wireColor);
+                sink.DrawText(c.Text, c.Position, c.Height * 0.85, Colors.Text, c.Align);
+            }
         }
     }
 
@@ -362,7 +369,7 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
             sink.DrawText(link.Name, start, h, Colors.Reference, TextAlign.Left);
             if (refs.Length > 0)
             {
-                sink.DrawText(refs, start + new Point2D(W(link.Name, h) + h * 0.3, 0), rh, Colors.CrossReference, TextAlign.Left);
+                sink.DrawText(refs, start + new Point2D(W(link.Name, h) + h * 0.6, 0), rh, Colors.CrossReference, TextAlign.Left);
             }
         }
         else

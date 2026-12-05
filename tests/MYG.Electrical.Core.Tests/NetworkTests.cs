@@ -113,6 +113,7 @@ public class NetworkTests
     public void Wire_numbering_gives_one_number_per_net_and_potential_names()
     {
         var c = ControlCircuit();
+        c.Doc.Settings.WireNaming = WireNamingMode.Sequential; // sıra numarası davranışı
         var s = new EditorSession(c.Doc, Lib);
         s.ActivePage = c.Page;
 
@@ -133,6 +134,7 @@ public class NetworkTests
     public void Locked_numbers_are_kept_and_numbering_only_missing_continues_counter()
     {
         var c = ControlCircuit();
+        c.Doc.Settings.WireNaming = WireNamingMode.Sequential;
         c.Page.Objects.Remove(c.Plus);
         c.Page.Objects.Remove(c.Zero);
         var s = new EditorSession(c.Doc, Lib);

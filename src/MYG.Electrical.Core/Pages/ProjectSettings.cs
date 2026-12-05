@@ -23,6 +23,17 @@ public sealed class ProjectSettings
 
     /// <summary>Sayfa çerçevesi ve antet biçimi. Eski projeler Klasik kalır; yeni projeler EPLAN.</summary>
     public FrameStyle Frame { get; set; } = FrameStyle.Classic;
+
+    /// <summary>
+    /// PLC girişine / çıkışından giden kabloların rengi (renk verilmemiş kablolar için; klemenslerden geçen iletken
+    /// boyunca). Şemada kablonun yanında, raporlarda ve kablo etiketlerinde görünür. Boşsa kural yok.
+    /// </summary>
+    public string PlcInputWireColor { get; set; } = string.Empty;
+
+    public string PlcOutputWireColor { get; set; } = string.Empty;
+
+    /// <summary>Kablo numaralandırma biçimi: sıra numarası (eski) ya da sinyal adı (EPLAN projelerindeki gibi).</summary>
+    public WireNamingMode WireNaming { get; set; } = WireNamingMode.Sequential;
 }
 
 /// <summary>
@@ -48,12 +59,15 @@ public sealed class DisplaySettings
     /// </summary>
     public bool EplanLabels { get; set; }
 
+    /// <summary>Kablo rengi (elle verilen ya da PLC kuralından) kablonun yanında küçük yazıyla (KAHVE, BEYAZ...).</summary>
+    public bool ShowWireColor { get; set; }
+
     /// <summary>Hepsi açık mı.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool IsEplan => WireNumberTick && EplanJunctions && EplanPageLinks && GraphicContactMirror && EplanLabels;
+    public bool IsEplan => WireNumberTick && EplanJunctions && EplanPageLinks && GraphicContactMirror && EplanLabels && ShowWireColor;
 
     public void SetEplan(bool on) =>
-        (WireNumberTick, EplanJunctions, EplanPageLinks, GraphicContactMirror, EplanLabels) = (on, on, on, on, on);
+        (WireNumberTick, EplanJunctions, EplanPageLinks, GraphicContactMirror, EplanLabels, ShowWireColor) = (on, on, on, on, on, on);
 
     public DisplaySettings Clone() => (DisplaySettings)MemberwiseClone();
 }
@@ -126,4 +140,14 @@ public enum FrameStyle
     /// köşelerde önceki ve sonraki sayfa numarası.
     /// </summary>
     Eplan,
+}
+
+/// <summary>Kablolara numara verme biçimi.</summary>
+public enum WireNamingMode
+{
+    /// <summary>Potansiyel adı, yoksa şablondaki sıra numarası ({n}).</summary>
+    Sequential,
+
+    /// <summary>Potansiyel adı, PLC adresi (X10), sayfa bağlantısı adı, akış yönündeki cihaz ucu (M1-U1); yoksa sıra no.</summary>
+    Signal,
 }

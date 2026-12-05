@@ -243,7 +243,7 @@ public static class WireLabelTokens
         new("WireNumber", "Kablo no", "Kablo", c => c.Data?.Number ?? string.Empty),
         new("CableType", "Kablo tipi", "Kablo", c => c.Data?.CableType ?? string.Empty),
         new("CrossSection", "Kesit", "Kablo", c => c.Data?.CrossSection ?? string.Empty),
-        new("Color", "Damar rengi", "Kablo", c => c.Data?.Color ?? string.Empty),
+        new("Color", "Damar rengi", "Kablo", c => c.Network is not null ? c.Network.WireColor(c.Page, c.Wire) : c.Data?.Color ?? string.Empty),
         new("Description", "Kablo açıklaması", "Kablo", c => c.Data?.Description ?? string.Empty),
 
         new("FromDevice", "Kaynak cihaz", "Kaynak", c => c.From.Device?.Reference ?? string.Empty),

@@ -275,6 +275,7 @@
                 <MenuItem Header="Örnek projeler">
                     <MenuItem Header="Pompa istasyonu (7 sayfa)" Command="{Binding OpenSampleCommand}" CommandParameter="PompaIstasyonu.myge" />
                     <MenuItem Header="Kamara fırını, gaz brülörlü (17 sayfa)" Command="{Binding OpenSampleCommand}" CommandParameter="KamaraFirin.myge" />
+                    <MenuItem Header="Düz hat sırlama, 16 inverter (19 sayfa, EPLAN görünümü)" Command="{Binding OpenSampleCommand}" CommandParameter="DuzHatSirlama.myge" />
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="GitHub kaynak kodu" Command="{Binding SourceCodeCommand}" />

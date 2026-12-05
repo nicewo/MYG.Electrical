@@ -1,5 +1,5 @@
 {
-  "formatVersion": 17,
+  "formatVersion": 18,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -44,7 +44,8 @@
       "eplanJunctions": false,
       "eplanPageLinks": false,
       "graphicContactMirror": false,
-      "eplanLabels": false
+      "eplanLabels": false,
+      "showWireColor": false
     },
     "wireLabel": {
       "parts": [
@@ -58,7 +59,10 @@
       "showOnSchematic": false,
       "userTemplates": []
     },
-    "frame": "classic"
+    "frame": "classic",
+    "plcInputWireColor": "",
+    "plcOutputWireColor": "",
+    "wireNaming": "sequential"
   },
   "pages": [
     {
