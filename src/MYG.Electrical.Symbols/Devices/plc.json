@@ -5,8 +5,8 @@
   "devices": [
     {
       "id": "dev.plc.gen.cpu8",
-      "name": "Genel PLC CPU 8 DI / 8 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Genel",
+      "name": "CPU 8 DI / 8 DO",
+      "category": "PLC ve Otomasyon/Genel",
       "keywords": [
         "PLC",
         "CPU"
@@ -18,8 +18,8 @@
     },
     {
       "id": "dev.plc.gen.cpu16",
-      "name": "Genel PLC CPU 16 DI / 16 DO (2 sayfa)",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Genel",
+      "name": "CPU 16 DI / 16 DO",
+      "category": "PLC ve Otomasyon/Genel",
       "keywords": [
         "PLC",
         "CPU"
@@ -34,8 +34,8 @@
     },
     {
       "id": "dev.plc.gen.di8",
-      "name": "Genel dijital giriş modülü 8 DI",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Genel",
+      "name": "Giriş modülü 8 DI",
+      "category": "PLC ve Otomasyon/Genel",
       "keywords": [
         "DI",
         "giriş modülü"
@@ -44,8 +44,8 @@
     },
     {
       "id": "dev.plc.gen.do8",
-      "name": "Genel dijital çıkış modülü 8 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Genel",
+      "name": "Çıkış modülü 8 DO",
+      "category": "PLC ve Otomasyon/Genel",
       "keywords": [
         "DO",
         "çıkış modülü"
@@ -54,8 +54,8 @@
     },
     {
       "id": "dev.plc.gen.dio8",
-      "name": "Genel G/Ç modülü 8 DI / 8 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Genel",
+      "name": "G/Ç modülü 8 DI / 8 DO",
+      "category": "PLC ve Otomasyon/Genel",
       "keywords": [
         "G/Ç modülü"
       ],
@@ -63,8 +63,8 @@
     },
     {
       "id": "dev.plc.gen.di16",
-      "name": "Genel dijital giriş modülü 16 DI (2 sayfa)",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Genel",
+      "name": "Giriş modülü 16 DI",
+      "category": "PLC ve Otomasyon/Genel",
       "keywords": [
         "DI",
         "giriş modülü"
@@ -76,8 +76,8 @@
     },
     {
       "id": "dev.plc.gen.do16",
-      "name": "Genel dijital çıkış modülü 16 DO (2 sayfa)",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Genel",
+      "name": "Çıkış modülü 16 DO",
+      "category": "PLC ve Otomasyon/Genel",
       "keywords": [
         "DO",
         "çıkış modülü"
@@ -89,8 +89,8 @@
     },
     {
       "id": "dev.plc.gen.ai4",
-      "name": "Genel analog giriş modülü 4 AI",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Genel",
+      "name": "Analog giriş modülü 4 AI",
+      "category": "PLC ve Otomasyon/Genel",
       "keywords": [
         "analog giriş"
       ],
@@ -101,8 +101,8 @@
     },
     {
       "id": "dev.plc.gen.ao2",
-      "name": "Genel analog çıkış modülü 2 AO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Genel",
+      "name": "Analog çıkış modülü 2 AO",
+      "category": "PLC ve Otomasyon/Genel",
       "keywords": [
         "analog çıkış"
       ],
@@ -113,8 +113,8 @@
     },
     {
       "id": "dev.plc.delta.as228t",
-      "name": "Delta AS228T-A CPU 16 DI / 12 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Delta AS",
+      "name": "AS228T-A",
+      "category": "PLC ve Otomasyon/Delta",
       "manufacturer": "DELTA",
       "model": "AS228T-A",
       "orderNumber": "AS228T-A",
@@ -135,8 +135,8 @@
     },
     {
       "id": "dev.plc.delta.as228p",
-      "name": "Delta AS228P-A CPU 16 DI / 12 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Delta AS",
+      "name": "AS228P-A",
+      "category": "PLC ve Otomasyon/Delta",
       "manufacturer": "DELTA",
       "model": "AS228P-A",
       "orderNumber": "AS228P-A",
@@ -157,8 +157,8 @@
     },
     {
       "id": "dev.plc.delta.as228r",
-      "name": "Delta AS228R-A CPU 16 DI / 12 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Delta AS",
+      "name": "AS228R-A",
+      "category": "PLC ve Otomasyon/Delta",
       "manufacturer": "DELTA",
       "model": "AS228R-A",
       "orderNumber": "AS228R-A",
@@ -179,8 +179,8 @@
     },
     {
       "id": "dev.plc.delta.dvp12se11r",
-      "name": "Delta DVP12SE11R 8 DI / 4 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Delta DVP",
+      "name": "DVP12SE11R",
+      "category": "PLC ve Otomasyon/Delta",
       "manufacturer": "DELTA",
       "model": "DVP12SE11R",
       "orderNumber": "DVP12SE11R",
@@ -198,8 +198,8 @@
     },
     {
       "id": "dev.plc.delta.dvp12se11t",
-      "name": "Delta DVP12SE11T 8 DI / 4 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Delta DVP",
+      "name": "DVP12SE11T",
+      "category": "PLC ve Otomasyon/Delta",
       "manufacturer": "DELTA",
       "model": "DVP12SE11T",
       "orderNumber": "DVP12SE11T",
@@ -217,8 +217,8 @@
     },
     {
       "id": "dev.plc.delta.dvp12sa211r",
-      "name": "Delta DVP12SA211R 8 DI / 4 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Delta DVP",
+      "name": "DVP12SA211R",
+      "category": "PLC ve Otomasyon/Delta",
       "manufacturer": "DELTA",
       "model": "DVP12SA211R",
       "orderNumber": "DVP12SA211R",
@@ -236,8 +236,8 @@
     },
     {
       "id": "dev.plc.delta.dvp12sa211t",
-      "name": "Delta DVP12SA211T 8 DI / 4 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Delta DVP",
+      "name": "DVP12SA211T",
+      "category": "PLC ve Otomasyon/Delta",
       "manufacturer": "DELTA",
       "model": "DVP12SA211T",
       "orderNumber": "DVP12SA211T",
@@ -255,8 +255,8 @@
     },
     {
       "id": "dev.plc.delta.dvp12sa11r",
-      "name": "Delta DVP12SA11R 8 DI / 4 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Delta DVP",
+      "name": "DVP12SA11R",
+      "category": "PLC ve Otomasyon/Delta",
       "manufacturer": "DELTA",
       "model": "DVP12SA11R",
       "orderNumber": "DVP12SA11R",
@@ -274,8 +274,8 @@
     },
     {
       "id": "dev.plc.siemens.1211c.dcdcdc",
-      "name": "Siemens CPU 1211C DC/DC/DC 6 DI / 4 DQ / 2 AI",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Siemens S7-1200",
+      "name": "CPU 1211C DC/DC/DC",
+      "category": "PLC ve Otomasyon/Siemens",
       "manufacturer": "SIEMENS",
       "model": "CPU 1211C DC/DC/DC",
       "orderNumber": "6ES7211-1AE40-0XB0",
@@ -293,8 +293,8 @@
     },
     {
       "id": "dev.plc.siemens.1212c.dcdcdc",
-      "name": "Siemens CPU 1212C DC/DC/DC 8 DI / 6 DQ / 2 AI",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Siemens S7-1200",
+      "name": "CPU 1212C DC/DC/DC",
+      "category": "PLC ve Otomasyon/Siemens",
       "manufacturer": "SIEMENS",
       "model": "CPU 1212C DC/DC/DC",
       "orderNumber": "6ES7212-1AE40-0XB0",
@@ -312,8 +312,8 @@
     },
     {
       "id": "dev.plc.siemens.1214c.dcdcdc",
-      "name": "Siemens CPU 1214C DC/DC/DC 14 DI / 10 DQ / 2 AI",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Siemens S7-1200",
+      "name": "CPU 1214C DC/DC/DC",
+      "category": "PLC ve Otomasyon/Siemens",
       "manufacturer": "SIEMENS",
       "model": "CPU 1214C DC/DC/DC",
       "orderNumber": "6ES7214-1AG40-0XB0",
@@ -334,8 +334,8 @@
     },
     {
       "id": "dev.plc.siemens.1214c.dcdcrly",
-      "name": "Siemens CPU 1214C DC/DC/RLY 14 DI / 10 DQ / 2 AI",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/Siemens S7-1200",
+      "name": "CPU 1214C DC/DC/RLY",
+      "category": "PLC ve Otomasyon/Siemens",
       "manufacturer": "SIEMENS",
       "model": "CPU 1214C DC/DC/RLY",
       "orderNumber": "6ES7214-1HG40-0XB0",
@@ -356,8 +356,8 @@
     },
     {
       "id": "dev.plc.veichi.vc5-1616mat",
-      "name": "VEICHI VC5-1616MAT CPU 16 DI / 16 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/VEICHI",
+      "name": "VC5-1616MAT",
+      "category": "PLC ve Otomasyon/VEICHI",
       "manufacturer": "VEICHI",
       "model": "VC5-1616MAT",
       "orderNumber": "VC5-1616MAT-8",
@@ -377,8 +377,8 @@
     },
     {
       "id": "dev.plc.veichi.vc-0808ent",
-      "name": "VEICHI VC-0808ENT G/Ç modülü 8 DI / 8 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/VEICHI",
+      "name": "VC-0808ENT",
+      "category": "PLC ve Otomasyon/VEICHI",
       "manufacturer": "VEICHI",
       "model": "VC-0808ENT",
       "orderNumber": "VC-0808ENT",
@@ -390,8 +390,8 @@
     },
     {
       "id": "dev.plc.veichi.vc-0808enr",
-      "name": "VEICHI VC-0808ENR G/Ç modülü 8 DI / 8 DO röle",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/VEICHI",
+      "name": "VC-0808ENR",
+      "category": "PLC ve Otomasyon/VEICHI",
       "manufacturer": "VEICHI",
       "model": "VC-0808ENR",
       "orderNumber": "VC-0808ENR",
@@ -403,8 +403,8 @@
     },
     {
       "id": "dev.plc.veichi.vc-0016ent",
-      "name": "VEICHI VC-0016ENT çıkış modülü 16 DO (2 sayfa)",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/VEICHI",
+      "name": "VC-0016ENT",
+      "category": "PLC ve Otomasyon/VEICHI",
       "manufacturer": "VEICHI",
       "model": "VC-0016ENT",
       "orderNumber": "VC-0016ENT",
@@ -419,8 +419,8 @@
     },
     {
       "id": "dev.plc.veichi.vc-1600enn",
-      "name": "VEICHI VC-1600ENN giriş modülü 16 DI (2 sayfa)",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/VEICHI",
+      "name": "VC-1600ENN",
+      "category": "PLC ve Otomasyon/VEICHI",
       "manufacturer": "VEICHI",
       "model": "VC-1600ENN",
       "orderNumber": "VC-1600ENN",
@@ -435,8 +435,8 @@
     },
     {
       "id": "dev.plc.veichi.vh210-0808tn",
-      "name": "VEICHI VH210-0808TN CPU 8 DI / 8 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/VEICHI",
+      "name": "VH210-0808TN",
+      "category": "PLC ve Otomasyon/VEICHI",
       "manufacturer": "VEICHI",
       "model": "VH210-0808TN",
       "orderNumber": "VH210-0808TN",
@@ -448,8 +448,8 @@
     },
     {
       "id": "dev.plc.veichi.vh-0808etn",
-      "name": "VEICHI VH-0808ETN G/Ç modülü 8 DI / 8 DO",
-      "category": "PLC ve Otomasyon/PLC (EPLAN düzeni)/VEICHI",
+      "name": "VH-0808ETN",
+      "category": "PLC ve Otomasyon/VEICHI",
       "manufacturer": "VEICHI",
       "model": "VH-0808ETN",
       "orderNumber": "VH-0808ETN",

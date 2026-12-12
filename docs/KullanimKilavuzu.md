@@ -171,7 +171,7 @@ kontaklar (`NO 13-14; NC 21-22; CO 11-12-14`) ve özellikler (her satırda `Gü�
 
 ## 5-PLC. PLC ve G/Ç modülleri (EPLAN düzeni)
 
-Cihazlar → **PLC ve Otomasyon / PLC (EPLAN düzeni)**: firma EPLAN projelerindeki gibi A4 yatay sayfaya tek kutu
+Cihazlar → **PLC ve Otomasyon** altında marka (Delta, Siemens, VEICHI, Genel), içinde model: firma EPLAN projelerindeki gibi A4 yatay sayfaya tek kutu
 (sayfanın soluna, x ≈ 25 mm'ye koyun): üst kenarda 8 giriş, alt kenarda 8 çıkış (25 mm aralık), solda besleme ve
 haberleşme uçları, sağda ortak uçlar (S/S, C0, COM, UP/ZP, 3L+/3M), içinde dik model yazısı.
 
@@ -179,7 +179,7 @@ haberleşme uçları, sağda ortak uçlar (S/S, C0, COM, UP/ZP, 3L+/3M), içinde
   1214C DC/DC/DC ve DC/DC/RLY; VEICHI VC5-1616MAT, VC-0808ENT/ENR, VC-0016ENT, VC-1600ENN, VH210-0808TN,
   VH-0808ETN; ayrıca markasız 8/16 kanallı CPU, giriş, çıkış, analog modüller.
 - **8'den fazla kanal:** cihaz sayfa başına bir parçadır (AS228T: 1. sayfa X0.0–X0.7 / Y0.0–Y0.7, 2. sayfa X0.8–X0.15 /
-  Y0.8–Y0.11). İkinci parçayı Semboller sekmesinden aynı kategoriden alıp aynı etiketi verin.
+  Y0.8–Y0.11). İkinci parçayı ("AS228T-A sayfa 2") Semboller sekmesinden aynı marka altından alıp aynı etiketi verin.
 - **Pin işlevi:** pin kodunun (X0.0) altındaki büyük yazı ("PANO ACİL STOP") yerleşime aittir: kutunun içinde kanalın
   yerine çift tıklayıp yazın (Shift+Enter yeni satır) veya sağ paneldeki **Pin işlevleri** bölümünden girin. Uzun
   yazı kanal genişliğine göre satırlara bölünür; "|" ile elle de bölünür. Boyu: Yazılar → Pin işlev yazısı.

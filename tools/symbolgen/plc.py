@@ -118,7 +118,7 @@ def plc(sid, name, category, model, inputs=(), outputs=(), top_left=(), bottom_l
         part_sid = sid if k == 0 else f"{sid}.{k + 1}"
         span = lambda xs: f"{xs[0][0]}–{xs[-1][0]}" if xs else ""
         ranges = ", ".join(s for s in (span(ins[k]), span(outs[k])) if s)
-        part_name = name if n == 1 else f"{name} ({k + 1}/{n}: {ranges})"
+        part_name = name if n == 1 else f"{name} sayfa {k + 1}"
         role = "standalone" if n == 1 else ("main" if k == 0 else "contact")
         desc = description if k == 0 else f"{name} cihazının {k + 1}. sayfa parçası ({ranges}). Etiketi ana parçayla aynı olmalı."
         symbols.append(box_symbol(part_sid, part_name, category, model,
@@ -186,66 +186,66 @@ def device(did, name, category, symbols, manufacturer="", model="", order="", de
 
 
 # ---------------------------------------------------------------- genel (markasız)
-G = C + "/PLC (EPLAN düzeni)/Genel"
-device("dev.plc.gen.cpu8", "Genel PLC CPU 8 DI / 8 DO", G,
-       plc("plc.gen.cpu8", "Genel PLC CPU 8 DI / 8 DO", G, "PLC CPU",
+G = C + "/Genel"
+device("dev.plc.gen.cpu8", "CPU 8 DI / 8 DO", G,
+       plc("plc.gen.cpu8", "CPU 8 DI / 8 DO", G, "PLC CPU",
            inputs=io(decimal("X", 8)), outputs=io(decimal("Y", 8)),
            top_left=[("+24V", "+"), ("0V", "-"), ("PE", "pe")], bottom_left=[("ETH", "com"), ("A", "com"), ("B", "com")],
            right_parts=[([("S/S", "c")], [("COM", "c")])],
            description="Markasız PLC CPU (EPLAN düzeni): 8 giriş üstte, 8 çıkış altta. Pin işlevlerini yerleştirdikten sonra yazın.",
            keywords=["PLC", "CPU", "genel"]),
        keywords=["PLC", "CPU"], props={"Besleme": "24VDC"})
-device("dev.plc.gen.cpu16", "Genel PLC CPU 16 DI / 16 DO (2 sayfa)", G,
-       plc("plc.gen.cpu16", "Genel PLC CPU 16 DI / 16 DO", G, "PLC CPU",
+device("dev.plc.gen.cpu16", "CPU 16 DI / 16 DO", G,
+       plc("plc.gen.cpu16", "CPU 16 DI / 16 DO", G, "PLC CPU",
            inputs=io(octal("X", 16)), outputs=io(octal("Y", 16)),
            top_left=[("+24V", "+"), ("0V", "-"), ("PE", "pe")], bottom_left=[("ETH", "com"), ("A", "com"), ("B", "com")],
            right_parts=[([("S/S", "c")], [("COM0", "c")]), ([("S/S1", "c")], [("COM1", "c")])],
            keywords=["PLC", "CPU", "genel", "16"]),
        keywords=["PLC", "CPU"], props={"Besleme": "24VDC"})
-device("dev.plc.gen.di8", "Genel dijital giriş modülü 8 DI", G,
-       plc("plc.gen.di8", "Genel dijital giriş modülü 8 DI", G, "DI 8",
+device("dev.plc.gen.di8", "Giriş modülü 8 DI", G,
+       plc("plc.gen.di8", "Giriş modülü 8 DI", G, "DI 8",
            inputs=io(decimal("X", 8)), top_left=[("+24V", "+"), ("0V", "-")], right_parts=[([("S/S", "c")], ())],
            keywords=["DI", "giriş modülü", "genel"]),
        keywords=["DI", "giriş modülü"])
-device("dev.plc.gen.do8", "Genel dijital çıkış modülü 8 DO", G,
-       plc("plc.gen.do8", "Genel dijital çıkış modülü 8 DO", G, "DO 8",
+device("dev.plc.gen.do8", "Çıkış modülü 8 DO", G,
+       plc("plc.gen.do8", "Çıkış modülü 8 DO", G, "DO 8",
            outputs=io(decimal("Y", 8)), top_left=[("+24V", "+"), ("0V", "-")], right_parts=[((), [("COM", "c")])],
            keywords=["DO", "çıkış modülü", "genel"]),
        keywords=["DO", "çıkış modülü"])
-device("dev.plc.gen.dio8", "Genel G/Ç modülü 8 DI / 8 DO", G,
-       plc("plc.gen.dio8", "Genel G/Ç modülü 8 DI / 8 DO", G, "DI 8 / DO 8",
+device("dev.plc.gen.dio8", "G/Ç modülü 8 DI / 8 DO", G,
+       plc("plc.gen.dio8", "G/Ç modülü 8 DI / 8 DO", G, "DI 8 / DO 8",
            inputs=io(decimal("X", 8)), outputs=io(decimal("Y", 8)), top_left=[("+24V", "+"), ("0V", "-")],
            right_parts=[([("S/S", "c")], [("COM", "c")])], keywords=["DIO", "G/Ç modülü", "genel"]),
        keywords=["G/Ç modülü"])
-device("dev.plc.gen.di16", "Genel dijital giriş modülü 16 DI (2 sayfa)", G,
-       plc("plc.gen.di16", "Genel dijital giriş modülü 16 DI", G, "DI 16",
+device("dev.plc.gen.di16", "Giriş modülü 16 DI", G,
+       plc("plc.gen.di16", "Giriş modülü 16 DI", G, "DI 16",
            inputs=io(decimal("X", 16)), top_left=[("+24V", "+"), ("0V", "-")],
            right_parts=[([("S/S", "c")], ()), ([("S/S1", "c")], ())], keywords=["DI", "16", "genel"]),
        keywords=["DI", "giriş modülü"])
-device("dev.plc.gen.do16", "Genel dijital çıkış modülü 16 DO (2 sayfa)", G,
-       plc("plc.gen.do16", "Genel dijital çıkış modülü 16 DO", G, "DO 16",
+device("dev.plc.gen.do16", "Çıkış modülü 16 DO", G,
+       plc("plc.gen.do16", "Çıkış modülü 16 DO", G, "DO 16",
            outputs=io(decimal("Y", 16)), top_left=[("+24V", "+"), ("0V", "-")],
            right_parts=[((), [("COM0", "c")]), ((), [("COM1", "c")])], keywords=["DO", "16", "genel"]),
        keywords=["DO", "çıkış modülü"])
-device("dev.plc.gen.ai4", "Genel analog giriş modülü 4 AI", G,
-       plc("plc.gen.ai4", "Genel analog giriş modülü 4 AI", G, "AI 4",
+device("dev.plc.gen.ai4", "Analog giriş modülü 4 AI", G,
+       plc("plc.gen.ai4", "Analog giriş modülü 4 AI", G, "AI 4",
            inputs=io(["AI0", "AI1", "AI2", "AI3"]), top_left=[("+24V", "+"), ("0V", "-")], right_parts=[([("AG", "-")], ())],
            keywords=["AI", "analog giriş", "4-20mA", "0-10V"]),
        keywords=["analog giriş"], props={"Giriş": "4-20mA / 0-10V"})
-device("dev.plc.gen.ao2", "Genel analog çıkış modülü 2 AO", G,
-       plc("plc.gen.ao2", "Genel analog çıkış modülü 2 AO", G, "AO 2",
+device("dev.plc.gen.ao2", "Analog çıkış modülü 2 AO", G,
+       plc("plc.gen.ao2", "Analog çıkış modülü 2 AO", G, "AO 2",
            outputs=io(["AO0", "AO1"]), top_left=[("+24V", "+"), ("0V", "-")], right_parts=[((), [("AG", "-")])],
            keywords=["AO", "analog çıkış", "0-10V"]),
        keywords=["analog çıkış"], props={"Çıkış": "4-20mA / 0-10V"})
 
 # ---------------------------------------------------------------- Delta AS200 (AS228)
 # AS228T/P/R-A: 16 DI X0.0–X0.15 (S/S), 12 DO Y0.0–Y0.11; klemens düzeni: Y0.0–Y0.3 C0, Y0.4–Y0.7 C1, Y0.8–Y0.11 C2.
-DA = C + "/PLC (EPLAN düzeni)/Delta AS"
+DA = C + "/Delta"
 AS_COMM = [("ETH", "com"), ("D+", "com"), ("D-", "com"), ("SG", "com")]
 for suffix, out_type in (("T", "transistör NPN (sink) 0,5 A"), ("P", "transistör PNP (source) 0,5 A"), ("R", "röle 2 A")):
     model = f"AS228{suffix}-A"
-    device(f"dev.plc.delta.as228{suffix.lower()}", f"Delta {model} CPU 16 DI / 12 DO", DA,
-           plc(f"plc.delta.as228{suffix.lower()}", f"Delta {model}", DA, f"DELTA {model}",
+    device(f"dev.plc.delta.as228{suffix.lower()}", model, DA,
+           plc(f"plc.delta.as228{suffix.lower()}", model, DA, f"DELTA {model}",
                inputs=io(word16("X", 16)), outputs=io(word16("Y", 12)),
                top_left=[("+24V", "+"), ("0V", "-"), ("PE", "pe")], bottom_left=AS_COMM,
                right_parts=[([("S/S", "c")], [("C0", "c"), ("C1", "c")]), ([("S/S1", "c")], [("C2", "c")])],
@@ -257,12 +257,12 @@ for suffix, out_type in (("T", "transistör NPN (sink) 0,5 A"), ("P", "transist�
            keywords=["Delta", "AS228", "PLC"])
 
 # ---------------------------------------------------------------- Delta DVP-SE / SA2 / SA (8 DI / 4 DO)
-DD = C + "/PLC (EPLAN düzeni)/Delta DVP"
+DD = C + "/Delta"
 
 
 def dvp(sid, model, outputs_right, bottom_left, desc, family, out_type):
-    device(f"dev.plc.delta.{sid}", f"Delta {model} 8 DI / 4 DO", DD,
-           plc(f"plc.delta.{sid}", f"Delta {model}", DD, f"DELTA {model}",
+    device(f"dev.plc.delta.{sid}", model, DD,
+           plc(f"plc.delta.{sid}", model, DD, f"DELTA {model}",
                inputs=io(octal("X", 8)), outputs=io(octal("Y", 4)),
                top_left=[("+24V", "+"), ("0V", "-"), ("PE", "pe")], bottom_left=bottom_left,
                right_parts=[([("S/S", "c")], outputs_right)], description=desc,
@@ -283,8 +283,8 @@ dvp("dvp12sa211r", "DVP12SA211R", [("C0", "c")], SA2_COMM,
 dvp("dvp12sa211t", "DVP12SA211T", [("UP", "+"), ("ZP", "-")], SA2_COMM,
     "DVP-SA2: 8 giriş X0–X7 (S/S), 4 transistör çıkış Y0–Y3 (UP/ZP harici 24VDC), RS-485 COM2/COM3.", "SA2", "transistör NPN")
 # DVP-SA (eski): röle çıkış ortakları C0 (Y0), C1 (Y1), C2 (Y2, Y3)
-device("dev.plc.delta.dvp12sa11r", "Delta DVP12SA11R 8 DI / 4 DO", DD,
-       plc("plc.delta.dvp12sa11r", "Delta DVP12SA11R", DD, "DELTA DVP12SA11R",
+device("dev.plc.delta.dvp12sa11r", "DVP12SA11R", DD,
+       plc("plc.delta.dvp12sa11r", "DVP12SA11R", DD, "DELTA DVP12SA11R",
            inputs=io(octal("X", 8)), outputs=io(octal("Y", 4)),
            top_left=[("+24V", "+"), ("0V", "-"), ("PE", "pe")],
            bottom_left=[("SG", "com"), ("D+", "com"), ("D-", "com"), ("C2", "c")],
@@ -295,7 +295,7 @@ device("dev.plc.delta.dvp12sa11r", "Delta DVP12SA11R 8 DI / 4 DO", DD,
        props={"Giriş": "8 DI 24VDC", "Çıkış": "4 DO röle", "Besleme": "24VDC"}, keywords=["Delta", "DVP", "SA"])
 
 # ---------------------------------------------------------------- Siemens S7-1200
-DS = C + "/PLC (EPLAN düzeni)/Siemens S7-1200"
+DS = C + "/Siemens"
 
 
 def s7(sid, model, order, di, dq, out_right, out_type, desc):
@@ -304,8 +304,8 @@ def s7(sid, model, order, di, dq, out_right, out_type, desc):
     parts = [([("1M", "c")], out_right)]
     if max(di, dq) > 8:
         parts.append(((), ()))
-    device(f"dev.plc.siemens.{sid}", f"Siemens {model} {di} DI / {dq} DQ / 2 AI", DS,
-           plc(f"plc.siemens.{sid}", f"Siemens {model}", DS, f"SIEMENS {model.split()[1]}",
+    device(f"dev.plc.siemens.{sid}", model, DS,
+           plc(f"plc.siemens.{sid}", model, DS, f"SIEMENS {model.split()[1]}",
                inputs=io(ins), outputs=io(outs),
                top_left=[("L+", "+"), ("M", "-"), ("PE", "pe")],
                bottom_left=[("PN", "com"), ("2M", "-"), ("AI0", "g"), ("AI1", "g")],
@@ -325,9 +325,9 @@ s7("1214c.dcdcrly", "CPU 1214C DC/DC/RLY", "6ES7214-1HG40-0XB0", 14, 10, [("1L",
    "14 DI I0.0–I1.5 (1M), 10 röle DQ: Q0.0–Q0.4 1L, Q0.5–Q1.1 2L; 2 AI (2M), PROFINET. 2 sayfa.")
 
 # ---------------------------------------------------------------- VEICHI
-DV = C + "/PLC (EPLAN düzeni)/VEICHI"
-device("dev.plc.veichi.vc5-1616mat", "VEICHI VC5-1616MAT CPU 16 DI / 16 DO", DV,
-       plc("plc.veichi.vc5-1616mat", "VEICHI VC5-1616MAT", DV, "VEICHI VC5",
+DV = C + "/VEICHI"
+device("dev.plc.veichi.vc5-1616mat", "VC5-1616MAT", DV,
+       plc("plc.veichi.vc5-1616mat", "VC5-1616MAT", DV, "VEICHI VC5",
            inputs=io(octal("X", 16)), outputs=io(octal("Y", 16)),
            top_left=[("L", "l"), ("N", "n"), ("24V", "+"), ("COM", "-")], bottom_left=[("ETH", "com"), ("485+", "com"), ("485-", "com"), ("SG", "com")],
            right_parts=[([("S/S", "c"), ("PE", "pe")], [("COM0", "c"), ("COM1", "c")]), ((), [("COM2", "c")])],
@@ -337,33 +337,33 @@ device("dev.plc.veichi.vc5-1616mat", "VEICHI VC5-1616MAT CPU 16 DI / 16 DO", DV,
            keywords=["VEICHI", "VC5", "PLC", "CPU", "EtherCAT"]),
        manufacturer="VEICHI", model="VC5-1616MAT", order="VC5-1616MAT-8",
        props={"Giriş": "16 DI 24VDC", "Çıkış": "16 DO transistör", "Besleme": "220VAC"}, keywords=["VEICHI", "VC5"])
-device("dev.plc.veichi.vc-0808ent", "VEICHI VC-0808ENT G/Ç modülü 8 DI / 8 DO", DV,
-       plc("plc.veichi.vc-0808ent", "VEICHI VC-0808ENT", DV, "VEICHI VC-0808ENT",
+device("dev.plc.veichi.vc-0808ent", "VC-0808ENT", DV,
+       plc("plc.veichi.vc-0808ent", "VC-0808ENT", DV, "VEICHI VC-0808ENT",
            inputs=rel(octal("X", 8)), outputs=rel(octal("Y", 8)), right_parts=[([("S/S", "c")], [("COM0", "c")])],
            description="Genişleme modülü: 8 giriş X0–X7 (S/S), 8 transistör çıkış Y0–Y7 (COM0). Adresler CPU'dan devam eder.",
            keywords=["VEICHI", "VC", "genişleme", "0808ENT"]),
        manufacturer="VEICHI", model="VC-0808ENT", order="VC-0808ENT", keywords=["VEICHI", "VC"])
-device("dev.plc.veichi.vc-0808enr", "VEICHI VC-0808ENR G/Ç modülü 8 DI / 8 DO röle", DV,
-       plc("plc.veichi.vc-0808enr", "VEICHI VC-0808ENR", DV, "VEICHI VC-0808ENR",
+device("dev.plc.veichi.vc-0808enr", "VC-0808ENR", DV,
+       plc("plc.veichi.vc-0808enr", "VC-0808ENR", DV, "VEICHI VC-0808ENR",
            inputs=rel(octal("X", 8)), outputs=rel(octal("Y", 8)), right_parts=[([("S/S", "c")], [("COM0", "c")])],
            description="Genişleme modülü: 8 giriş X0–X7 (S/S), 8 röle çıkış Y0–Y7 (COM0).",
            keywords=["VEICHI", "VC", "genişleme", "0808ENR"]),
        manufacturer="VEICHI", model="VC-0808ENR", order="VC-0808ENR", keywords=["VEICHI", "VC"])
-device("dev.plc.veichi.vc-0016ent", "VEICHI VC-0016ENT çıkış modülü 16 DO (2 sayfa)", DV,
-       plc("plc.veichi.vc-0016ent", "VEICHI VC-0016ENT", DV, "VEICHI VC-0016ENT",
+device("dev.plc.veichi.vc-0016ent", "VC-0016ENT", DV,
+       plc("plc.veichi.vc-0016ent", "VC-0016ENT", DV, "VEICHI VC-0016ENT",
            outputs=rel(octal("Y", 16)), right_parts=[((), [("COM0", "c")]), ((), [("COM1", "c")])],
            description="Genişleme modülü: 16 transistör çıkış, Y0–Y7 COM0, Y10–Y17 COM1.",
            keywords=["VEICHI", "VC", "genişleme", "0016ENT"]),
        manufacturer="VEICHI", model="VC-0016ENT", order="VC-0016ENT", keywords=["VEICHI", "VC"])
-device("dev.plc.veichi.vc-1600enn", "VEICHI VC-1600ENN giriş modülü 16 DI (2 sayfa)", DV,
-       plc("plc.veichi.vc-1600enn", "VEICHI VC-1600ENN", DV, "VEICHI VC-1600ENN",
+device("dev.plc.veichi.vc-1600enn", "VC-1600ENN", DV,
+       plc("plc.veichi.vc-1600enn", "VC-1600ENN", DV, "VEICHI VC-1600ENN",
            inputs=rel(octal("X", 16)), right_parts=[([("S/S", "c")], ()), ((), ())],
            description="Genişleme modülü: 16 giriş X0–X7, X10–X17 (S/S).",
            keywords=["VEICHI", "VC", "genişleme", "1600ENN"]),
        manufacturer="VEICHI", model="VC-1600ENN", order="VC-1600ENN", keywords=["VEICHI", "VC"])
 # Firma projesindeki (Düz Hat Sırlama) VH serisi: klemens adları EPLAN çiziminden
-device("dev.plc.veichi.vh210-0808tn", "VEICHI VH210-0808TN CPU 8 DI / 8 DO", DV,
-       plc("plc.veichi.vh210-0808tn", "VEICHI VH210-0808TN", DV, "VEICHI VH210",
+device("dev.plc.veichi.vh210-0808tn", "VH210-0808TN", DV,
+       plc("plc.veichi.vh210-0808tn", "VH210-0808TN", DV, "VEICHI VH210",
            inputs=io(decimal("X", 8)), outputs=io(decimal("Y", 8)),
            top_left=[("A", "com"), ("B", "com"), ("+24V", "+"), ("0V", "-")],
            bottom_left=[("ETHERNET", "com"), ("GND", "com"), ("RX", "com"), ("TX", "com")],
@@ -371,8 +371,8 @@ device("dev.plc.veichi.vh210-0808tn", "VEICHI VH210-0808TN CPU 8 DI / 8 DO", DV,
            description="VH210 CPU: 8 giriş X0–X7 (SS), 8 transistör çıkış Y0–Y7 (COM), RS-485 A/B, Ethernet.",
            keywords=["VEICHI", "VH210", "PLC", "CPU"]),
        manufacturer="VEICHI", model="VH210-0808TN", order="VH210-0808TN", keywords=["VEICHI", "VH210"])
-device("dev.plc.veichi.vh-0808etn", "VEICHI VH-0808ETN G/Ç modülü 8 DI / 8 DO", DV,
-       plc("plc.veichi.vh-0808etn", "VEICHI VH-0808ETN", DV, "VEICHI 0808ETN",
+device("dev.plc.veichi.vh-0808etn", "VH-0808ETN", DV,
+       plc("plc.veichi.vh-0808etn", "VH-0808ETN", DV, "VEICHI 0808ETN",
            inputs=rel([f"A{i + 1}" for i in range(8)]),
            outputs=rel([f"B{i + 1}" for i in range(8)]),
            right_parts=[([("A9", "+")], [("B9", "c")])],
