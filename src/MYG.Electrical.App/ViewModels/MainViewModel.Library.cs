@@ -1,0 +1,280 @@
+using System.Diagnostics;
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+using MYG.Electrical.App.Mvvm;
+using MYG.Electrical.App.Services;
+using MYG.Electrical.Core.Devices;
+using MYG.Electrical.Core.Model;
+using MYG.Electrical.Core.Symbols;
+using MYG.Electrical.Infrastructure.Library;
+
+namespace MYG.Electrical.App.ViewModels;
+
+/// <summary>
+/// Kullanıcı kütüphanesi: klasör seçimi (bulut klasörü → birden fazla bilgisayar), klasör izleme ve canlı
+/// yeniden yükleme, cihaz düzenleme ve silme.
+/// </summary>
+public sealed partial class MainViewModel
+{
+    private LibraryWatcher? _libraryWatcher;
+
+    public RelayCommand LibraryFolderCommand { get; }
+    public RelayCommand OpenLibraryFolderCommand { get; }
+
+    /// <summary>Kullanılan kütüphane klasörü (durum çubuğu ve menü ipucu).</summary>
+    public string LibraryFolderText => Settings.LibraryRoot;
+
+    private void StartLibraryWatcher()
+    {
+        _libraryWatcher?.Dispose();
+        _libraryWatcher = null;
+        var root = Settings.LibraryRoot;
+        try
+        {
+            if (!Settings.LibraryUnavailable)
+            {
+                Directory.CreateDirectory(root);
+            }
+            _libraryWatcher = new LibraryWatcher(root);
+            _libraryWatcher.Changed += (_, _) => Application.Current?.Dispatcher.BeginInvoke(() => ReloadUserLibrary(announce: true));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            _log.Warning(ex, "Kütüphane klasörü izlenemiyor: {Folder}", root);
+        }
+    }
+
+    /// <summary>
+    /// Kütüphane klasöründeki kullanıcı sembol ve cihazlarını yeniden okur (başka bilgisayarda eklenen, değişen,
+    /// silinen). Okunamayan dosya varsa (eşitleme sürerken yarım dosya) silme yapılmaz, sonraki değişiklikte tamamlanır.
+    /// </summary>
+    private void ReloadUserLibrary(bool announce)
+    {
+        var root = Settings.LibraryRoot;
+        var warnings = new List<string>();
+        var symbols = SymbolLibraryLoader.ReadDirectory(Path.Combine(root, "Symbols"), warnings);
+        var symbolChanges = 0;
+        if (_catalog is SymbolCatalog catalog)
+        {
+            foreach (var s in symbols)
+            {
+                var current = catalog.Find(s.Id);
+                if (current is { IsUserDefined: false } || (current is not null && SameJson(current, s)))
+                {
+                    continue;
+                }
+                if (catalog.AddOrReplace(s))
+                {
+                    symbolChanges++;
+                }
+            }
+        }
+        var readFailed = warnings.Count > 0;
+        var templates = DeviceLibraryLoader.ReadDirectory(Path.Combine(root, "Devices"), warnings, _catalog);
+        bool deviceChanged;
+        if (readFailed || warnings.Count > 0)
+        {
+            // Yarım dosya: yalnız ekle/değiştir, silme
+            deviceChanged = false;
+            foreach (var t in templates)
+            {
+                if (Devices.Find(t.Id) is not { } cur || (cur.IsUserDefined && !SameJson(cur, t)))
+                {
+                    deviceChanged |= Devices.AddOrReplace(t);
+                }
+            }
+            foreach (var w in warnings)
+            {
+                _log.Warning("Kütüphane yeniden yükleme: {Warning}", w);
+            }
+        }
+        else
+        {
+            deviceChanged = Devices.ReloadUser(templates);
+        }
+        if (symbolChanges == 0 && !deviceChanged)
+        {
+            return;
+        }
+        Library.Sync();
+        if (symbolChanges > 0)
+        {
+            Canvas?.RefreshAll();
+        }
+        _log.Information("Kütüphane yeniden yüklendi: {Symbols} sembol değişti, cihazlar {Devices}", symbolChanges, deviceChanged ? "değişti" : "aynı");
+        if (announce)
+        {
+            StatusMessage = "Kütüphane güncellendi (kütüphane klasöründe değişiklik: başka bilgisayar veya eşitleme).";
+        }
+    }
+
+    private static bool SameJson<T>(T a, T b) =>
+        JsonSerializer.Serialize(a, SymbolLibraryLoader.JsonOptions) == JsonSerializer.Serialize(b, SymbolLibraryLoader.JsonOptions);
+
+    private List<string> LibraryCategories() =>
+        Devices.All.Select(d => d.Category).Concat(_catalog.All.Select(c => c.Category))
+            .Concat(CreateDeviceViewModel.AllKinds.Select(k => k.Value.Category))
+            .Distinct().Order(StringComparer.CurrentCulture).ToList();
+
+    /// <summary>Kütüphanedeki cihazı düzenler; yerleşik cihazda kullanıcı kopyası oluşturur.</summary>
+    private void EditLibraryDevice(LibraryItemViewModel item)
+    {
+        if (item.Template is not { } template)
+        {
+            return;
+        }
+        var used = Session.Document.Devices.Count(r => r.TemplateId == template.Id);
+        var vm = new EditDeviceViewModel(template, LibraryCategories(), used, Settings.LibraryRoot);
+        if (!_dialogs.ShowEditDevice(vm))
+        {
+            return;
+        }
+        var info = vm.ToInfo();
+        var updated = template.IsUserDefined
+            ? template.WithInfo(info)
+            : template.WithInfo(info, DeviceBuilder.Unique(DeviceBuilder.UserDevicePrefix + DeviceBuilder.Slug(info.Name),
+                id => Devices.Find(id) is not null || File.Exists(_userLibrary.DeviceFileOf(id))));
+        try
+        {
+            _userLibrary.SaveDevice(updated);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Error(ex, "Cihaz kaydedilemedi: {Id}", updated.Id);
+            _dialogs.ShowError($"Cihaz kütüphaneye kaydedilemedi:\n{ex.Message}");
+            return;
+        }
+        Devices.AddOrReplace(updated);
+        Library.Sync(updated.Id);
+        var applied = vm.UpdateProject ? Session.ApplyDeviceTemplate(template, updated) : 0;
+        StatusMessage = (template.IsUserDefined ? $"'{updated.Name}' güncellendi." : $"'{updated.Name}' kullanıcı kütüphanesine kopya olarak kaydedildi.")
+            + (applied > 0 ? $" Projede {applied} cihaz güncellendi (geri alınabilir)." : "");
+        _log.Information("Kütüphane cihazı düzenlendi: {Id} → {File}", updated.Id, _userLibrary.DeviceFileOf(updated.Id));
+    }
+
+    /// <summary>Kullanıcı cihazını kütüphaneden siler. Projelerdeki cihazlar etkilenmez (sembol projeye gömülü).</summary>
+    private void DeleteLibraryDevice(LibraryItemViewModel item)
+    {
+        if (item.Template is not { IsUserDefined: true } template)
+        {
+            return;
+        }
+        var used = Session.Document.Devices.Count(r => r.TemplateId == template.Id);
+        if (!_dialogs.Confirm($"'{template.Name}' kütüphaneden silinsin mi?\n\n" +
+                              (used > 0 ? $"Açık projede bu cihazdan {used} adet var; onlar projede kalır. " : "") +
+                              "Kütüphane klasörü paylaşılıyorsa diğer bilgisayarlardan da kalkar."))
+        {
+            return;
+        }
+        // Cihazın kendi sembolü (çizimden oluşturulmuş) başka cihaz kullanmıyorsa o da silinir
+        var symbol = _catalog.Find(template.Symbol);
+        var removeSymbol = symbol is { IsUserDefined: true } && symbol.Id.StartsWith(DeviceBuilder.UserSymbolPrefix, StringComparison.Ordinal)
+                           && !Devices.All.Any(d => d.Id != template.Id && (d.Symbol == symbol.Id || d.Parts.Contains(symbol.Id)));
+        try
+        {
+            _userLibrary.DeleteDevice(template.Id);
+            if (removeSymbol)
+            {
+                _userLibrary.DeleteSymbol(symbol!.Id);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Error(ex, "Cihaz silinemedi: {Id}", template.Id);
+            _dialogs.ShowError($"Cihaz silinemedi:\n{ex.Message}");
+            return;
+        }
+        Devices.Remove(template.Id);
+        // Açık projede kullanılan sembol katalogda kalır (çizim bozulmasın); yeniden açılışta projeden gelir
+        if (removeSymbol && _catalog is SymbolCatalog catalog && !UsesSymbol(symbol!.Id))
+        {
+            catalog.Remove(symbol.Id);
+        }
+        Library.Sync();
+        StatusMessage = $"'{template.Name}' kütüphaneden silindi.";
+        _log.Information("Kütüphane cihazı silindi: {Id}", template.Id);
+    }
+
+    private bool UsesSymbol(string symbolId) =>
+        Session.Document.Pages.SelectMany(p => p.Objects).OfType<SymbolObject>().Any(o => o.SymbolId == symbolId);
+
+    /// <summary>
+    /// Kütüphane klasörünü değiştirir (bulut klasörü seçilirse diğer bilgisayarlar da aynı klasörü seçer).
+    /// Boş klasöre geçerken mevcut kütüphane kopyalanabilir; dolu klasöre geçerken bu bilgisayardakiler eklenebilir.
+    /// </summary>
+    private void ChooseLibraryFolder()
+    {
+        var current = Settings.LibraryRoot;
+        var picked = _dialogs.PickFolder("Kütüphane klasörü (semboller, cihazlar, kapak şablonları) — bulut klasörü seçebilirsiniz", current);
+        if (picked is null)
+        {
+            return;
+        }
+        picked = Path.GetFullPath(picked);
+        if (string.Equals(picked.TrimEnd('\\', '/'), current.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+        var copied = 0;
+        var currentHas = !Settings.LibraryUnavailable && UserLibraryStore.HasContent(current);
+        if (currentHas)
+        {
+            var targetHas = UserLibraryStore.HasContent(picked);
+            var answer = _dialogs.AskYesNoCancel(targetHas
+                    ? $"Seçilen klasörde zaten kütüphane var:\n{picked}\n\nBu bilgisayardaki kütüphanede olup orada olmayan sembol, cihaz ve şablonlar da oraya eklensin mi?\n(Aynı adlı dosyalara dokunulmaz.)"
+                    : $"Seçilen klasör boş:\n{picked}\n\nBu bilgisayardaki kütüphane (sembol, cihaz, kapak şablonları) oraya kopyalansın mı?",
+                "Kütüphane klasörü");
+            if (answer is null)
+            {
+                return;
+            }
+            if (answer == true)
+            {
+                try
+                {
+                    copied = UserLibraryStore.CopyLibrary(current, picked);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    _log.Error(ex, "Kütüphane kopyalanamadı: {From} → {To}", current, picked);
+                    _dialogs.ShowError($"Kütüphane kopyalanamadı:\n{ex.Message}");
+                    return;
+                }
+            }
+        }
+        Settings.Settings.LibraryFolder = string.Equals(picked.TrimEnd('\\', '/'), AppSettingsService.AppDataFolder.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase)
+            ? string.Empty
+            : picked;
+        Settings.Save();
+        SwitchLibrary();
+        StatusMessage = $"Kütüphane klasörü: {Settings.LibraryRoot}" + (copied > 0 ? $" ({copied} öğe kopyalandı)" : "")
+            + $" · {Devices.All.Count(d => d.IsUserDefined)} kullanıcı cihazı.";
+        _log.Information("Kütüphane klasörü değişti: {Folder} ({Copied} öğe kopyalandı)", Settings.LibraryRoot, copied);
+    }
+
+    private void SwitchLibrary()
+    {
+        var root = Settings.LibraryRoot;
+        _userLibrary = new UserLibraryStore(root);
+        _coverTemplates = new CoverTemplateStore(root);
+        StartLibraryWatcher();
+        ReloadUserLibrary(announce: false);
+        Library.Sync();
+        OnPropertyChanged(nameof(LibraryFolderText));
+    }
+
+    private void OpenLibraryFolder()
+    {
+        var root = Settings.LibraryRoot;
+        try
+        {
+            Directory.CreateDirectory(root);
+            Process.Start(new ProcessStartInfo(root) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            _dialogs.ShowError($"Klasör açılamadı:\n{root}\n{ex.Message}");
+        }
+    }
+}

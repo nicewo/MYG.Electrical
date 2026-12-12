@@ -63,6 +63,9 @@ public sealed class LibraryItemViewModel : ObservableObject
     public DeviceTemplate? Template { get; }
     public bool IsDevice => Template is not null;
 
+    /// <summary>Kullanıcı kütüphanesindeki cihaz (silinebilir, yerinde düzenlenir); yerleşik cihaz kopyalanarak düzenlenir.</summary>
+    public bool IsUserDevice => Template?.IsUserDefined == true;
+
     public ImageSource? Preview => SymbolPreview.Create(Symbol, _catalog);
 
     public bool IsFavorite
@@ -108,7 +111,8 @@ public sealed class LibraryViewModel : ObservableObject
     private string _manufacturer = AllManufacturers;
     private LibraryItemViewModel? _selected;
 
-    public LibraryViewModel(ISymbolCatalog catalog, DeviceLibrary devices, AppSettingsService settings, Action<LibraryItemViewModel> place)
+    public LibraryViewModel(ISymbolCatalog catalog, DeviceLibrary devices, AppSettingsService settings, Action<LibraryItemViewModel> place,
+        Action<LibraryItemViewModel>? edit = null, Action<LibraryItemViewModel>? delete = null)
     {
         _catalog = catalog;
         _devices = devices;
@@ -116,7 +120,11 @@ public sealed class LibraryViewModel : ObservableObject
         _place = place;
         _symbolItems = catalog.All.Where(s => !MYG.Electrical.Symbols.SymbolIds.Legacy.Contains(s.Id)).Select(s => new LibraryItemViewModel(s, catalog, settings.IsFavorite(s.Id))).ToList();
         _deviceItems = devices.All.Select(t => new LibraryItemViewModel(t, catalog, settings.IsFavorite(t.Id))).ToList();
-        Manufacturers = [AllManufacturers, .. devices.Manufacturers];
+        _manufacturers = [AllManufacturers, .. devices.Manufacturers];
+        EditCommand = new RelayCommand(p => { if ((p as LibraryItemViewModel ?? Selected) is { IsDevice: true } i) { edit?.Invoke(i); } },
+            p => edit is not null && (p as LibraryItemViewModel ?? Selected) is { IsDevice: true });
+        DeleteCommand = new RelayCommand(p => { if ((p as LibraryItemViewModel ?? Selected) is { IsUserDevice: true } i) { delete?.Invoke(i); } },
+            p => delete is not null && (p as LibraryItemViewModel ?? Selected) is { IsUserDevice: true });
         PlaceCommand = new RelayCommand(p => Place(p as LibraryItemViewModel ?? Selected), p => (p as LibraryItemViewModel ?? Selected) is not null);
         ToggleFavoriteCommand = new RelayCommand(p => ToggleFavorite(p as LibraryItemViewModel ?? Selected), p => (p as LibraryItemViewModel ?? Selected) is not null);
         ShowSymbolsCommand = new RelayCommand(() => Mode = LibraryMode.Symbols);
@@ -125,8 +133,20 @@ public sealed class LibraryViewModel : ObservableObject
     }
 
     public ObservableCollection<object> Roots { get; } = [];
-    public IReadOnlyList<string> Manufacturers { get; }
+    private IReadOnlyList<string> _manufacturers;
+    public IReadOnlyList<string> Manufacturers
+    {
+        get => _manufacturers;
+        private set => SetField(ref _manufacturers, value);
+    }
+
     public RelayCommand PlaceCommand { get; }
+
+    /// <summary>Cihazı düzenle (yerleşik cihazda kullanıcı kopyası oluşturur).</summary>
+    public RelayCommand EditCommand { get; }
+
+    /// <summary>Kullanıcı cihazını kütüphaneden sil.</summary>
+    public RelayCommand DeleteCommand { get; }
     public RelayCommand ToggleFavoriteCommand { get; }
     public RelayCommand ShowSymbolsCommand { get; }
     public RelayCommand ShowDevicesCommand { get; }
@@ -217,6 +237,19 @@ public sealed class LibraryViewModel : ObservableObject
     /// </summary>
     public void Sync(string? selectId = null)
     {
+        // Silinenler (başka bilgisayarda silinen ya da bu bilgisayarda silinen kullanıcı öğeleri)
+        _symbolItems.RemoveAll(i => _catalog.Find(i.Id) is null);
+        _deviceItems.RemoveAll(i => _devices.Find(i.Id) is null);
+        if (_selected is not null && FindItem(_selected.Id) is null)
+        {
+            Selected = null;
+        }
+        var manufacturers = new List<string> { AllManufacturers };
+        manufacturers.AddRange(_devices.Manufacturers);
+        if (!manufacturers.SequenceEqual(_manufacturers))
+        {
+            Manufacturers = manufacturers;
+        }
         foreach (var s in _catalog.All.Where(s => !MYG.Electrical.Symbols.SymbolIds.Legacy.Contains(s.Id)))
         {
             var i = _symbolItems.FindIndex(x => x.Id == s.Id);

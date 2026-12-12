@@ -146,6 +146,48 @@ public sealed class DeviceLibrary
         _byId[template.Id] = template;
         return true;
     }
+    /// <summary>Kullanıcı cihazını kaldırır; yerleşik olanı kaldırmaz.</summary>
+    public bool Remove(string id)
+    {
+        if (!_byId.TryGetValue(id, out var existing) || !existing.IsUserDefined)
+        {
+            return false;
+        }
+        _all.Remove(existing);
+        _byId.Remove(id);
+        return true;
+    }
+
+    /// <summary>
+    /// Kullanıcı cihazlarını diskten okunan listeyle eşitler (başka bilgisayarda eklenen/değişen/silinen cihazlar).
+    /// Yerleşik cihazlara dokunmaz. Değişiklik olduysa true.
+    /// </summary>
+    public bool ReloadUser(IEnumerable<DeviceTemplate> user)
+    {
+        var incoming = new Dictionary<string, DeviceTemplate>(StringComparer.Ordinal);
+        foreach (var t in user)
+        {
+            incoming.TryAdd(t.Id, t);
+        }
+        var changed = false;
+        foreach (var old in _all.Where(t => t.IsUserDefined && !incoming.ContainsKey(t.Id)).ToList())
+        {
+            changed |= Remove(old.Id);
+        }
+        foreach (var t in incoming.Values)
+        {
+            if (_byId.TryGetValue(t.Id, out var existing) && existing.IsUserDefined && SameContent(existing, t))
+            {
+                continue;
+            }
+            changed |= AddOrReplace(t);
+        }
+        return changed;
+    }
+
+    private static bool SameContent(DeviceTemplate a, DeviceTemplate b) =>
+        System.Text.Json.JsonSerializer.Serialize(a, SymbolLibraryLoader.JsonOptions) == System.Text.Json.JsonSerializer.Serialize(b, SymbolLibraryLoader.JsonOptions);
+
     public IReadOnlyList<string> Warnings { get; }
     public DeviceTemplate? Find(string id) => _byId.GetValueOrDefault(id);
 

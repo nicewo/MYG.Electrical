@@ -58,6 +58,19 @@ public sealed class SymbolCatalog : ISymbolCatalog
         return true;
     }
 
+    /// <summary>Kullanıcı sembolünü kaldırır (yerleşik olanı kaldırmaz).</summary>
+    public bool Remove(string id)
+    {
+        if (!_byId.TryGetValue(id, out var existing) || !existing.IsUserDefined)
+        {
+            return false;
+        }
+        _all.Remove(existing);
+        _byId.Remove(id);
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
     /// <summary>Katalog değişti (kütüphane paneli yenilenir).</summary>
     public event EventHandler? Changed;
 

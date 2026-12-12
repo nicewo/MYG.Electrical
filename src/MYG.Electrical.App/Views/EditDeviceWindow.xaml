@@ -1,0 +1,55 @@
+<Window x:Class="MYG.Electrical.App.Views.EditDeviceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding Title}" Icon="/Assets/myg-electrical.ico" SizeToContent="Height" Width="560"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize"
+        Background="{StaticResource AnthraciteBrush}" Foreground="{StaticResource TextBrush}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+    <StackPanel Margin="14">
+        <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,10" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="130" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="Ad" VerticalAlignment="Center" />
+            <TextBox x:Name="NameBox" Grid.Column="1" Text="{Binding Name}" Margin="0,3" FontWeight="SemiBold" />
+            <TextBlock Grid.Row="1" Text="Kategori" VerticalAlignment="Center" />
+            <ComboBox Grid.Row="1" Grid.Column="1" IsEditable="True" ItemsSource="{Binding Categories}" Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}" Margin="0,3"
+                      ToolTip="Ağaçta görüneceği yer; '/' ile alt kategori: Motor ve Sürücü/Delta" />
+            <TextBlock Grid.Row="2" Text="Üretici" VerticalAlignment="Center" />
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Manufacturer}" Margin="0,3" />
+            <TextBlock Grid.Row="3" Text="Model" VerticalAlignment="Center" />
+            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Model}" Margin="0,3" />
+            <TextBlock Grid.Row="4" Text="Sipariş no" VerticalAlignment="Center" />
+            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding OrderNumber}" Margin="0,3" />
+            <TextBlock Grid.Row="5" Text="Açıklama" VerticalAlignment="Center" />
+            <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Description}" Margin="0,3" />
+            <TextBlock Grid.Row="6" Text="Katalog (bağlantı)" VerticalAlignment="Center" />
+            <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Datasheet}" Margin="0,3" ToolTip="Veri sayfası adresi veya dosya yolu" />
+            <TextBlock Grid.Row="7" Text="Anahtar kelimeler" VerticalAlignment="Center" />
+            <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding Keywords}" Margin="0,3" ToolTip="Virgülle ayırın; kütüphane aramasında kullanılır" />
+            <TextBlock Grid.Row="8" Text="Kontaklar" VerticalAlignment="Center" />
+            <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding Contacts}" Margin="0,3" ToolTip="Ör. NO 13-14; NO 23-24; NC 31-32; CO 11-12-14 (boş = takip yok)" />
+            <TextBlock Grid.Row="9" Text="Özellikler" VerticalAlignment="Top" Margin="0,6,0,0" />
+            <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding Properties}" Margin="0,3" AcceptsReturn="True" Height="90"
+                     VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap" FontFamily="Consolas"
+                     ToolTip="Her satıra bir özellik: Güç = 1,5 kW" />
+        </Grid>
+        <CheckBox Content="{Binding UpdateProjectText}" IsChecked="{Binding UpdateProject}" Margin="0,10,0,0"
+                  Visibility="{Binding HasProjectUse, Converter={StaticResource BoolToVis}}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <TextBlock x:Name="ErrorText" Foreground="#FFD32F2F" VerticalAlignment="Center" Margin="0,0,12,0" TextWrapping="Wrap" MaxWidth="300" />
+            <Button Content="Kaydet" IsDefault="True" MinWidth="100" Margin="0,0,8,0" Click="OnOk" />
+            <Button Content="İptal" IsCancel="True" MinWidth="90" />
+        </StackPanel>
+    </StackPanel>
+</Window>

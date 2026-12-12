@@ -1,0 +1,94 @@
+using MYG.Electrical.App.Mvvm;
+using MYG.Electrical.Core.Devices;
+
+namespace MYG.Electrical.App.ViewModels;
+
+/// <summary>
+/// Kütüphanedeki cihazı düzenleme penceresi: ad, kategori, ticari bilgiler, anahtar kelimeler, özellikler ve
+/// kontak kapasitesi. Yerleşik cihaz düzenlenince kullanıcı kopyası olarak kaydedilir.
+/// </summary>
+public sealed class EditDeviceViewModel : ObservableObject
+{
+    public EditDeviceViewModel(DeviceTemplate template, IReadOnlyList<string> categories, int usedInProject, string libraryFolder)
+    {
+        IsCopy = !template.IsUserDefined;
+        Categories = categories;
+        UsedInProject = usedInProject;
+        Name = IsCopy ? template.Name + " (kopya)" : template.Name;
+        Category = template.Category;
+        Manufacturer = template.Manufacturer;
+        Model = template.Model;
+        OrderNumber = template.OrderNumber;
+        Description = template.Description;
+        Datasheet = template.Datasheet;
+        Keywords = string.Join(", ", template.Keywords);
+        Properties = string.Join(Environment.NewLine, template.Properties.Select(p => $"{p.Key} = {p.Value}"));
+        Contacts = ContactSlot.Format(template.Contacts);
+        UpdateProject = usedInProject > 0;
+        Title = IsCopy ? $"Cihazı düzenle: {template.Name} (yerleşik → kullanıcı kopyası)" : $"Cihazı düzenle: {template.Name}";
+        Note = (IsCopy
+                ? "Bu cihaz programla gelen yerleşik kütüphanede; değişiklikler kullanıcı kütüphanesine yeni bir cihaz olarak kaydedilir, yerleşik olan kalır."
+                : "Değişiklikler kullanıcı kütüphanesine kaydedilir.")
+            + $" Kütüphane klasörü: {libraryFolder}";
+    }
+
+    public string Title { get; }
+    public string Note { get; }
+    public bool IsCopy { get; }
+    public IReadOnlyList<string> Categories { get; }
+    public int UsedInProject { get; }
+    public bool HasProjectUse => UsedInProject > 0;
+    public string UpdateProjectText => $"Açık projede bu cihazdan konmuş {UsedInProject} cihazı da güncelle (üretici, model, sipariş no...)";
+
+    public string Name { get; set; }
+    public string Category { get; set; }
+    public string Manufacturer { get; set; }
+    public string Model { get; set; }
+    public string OrderNumber { get; set; }
+    public string Description { get; set; }
+    public string Datasheet { get; set; }
+    public string Keywords { get; set; }
+
+    /// <summary>Her satırda "anahtar = değer".</summary>
+    public string Properties { get; set; }
+
+    /// <summary>"NO 13-14; NC 21-22".</summary>
+    public string Contacts { get; set; }
+
+    public bool UpdateProject { get; set; }
+
+    public string? Validate()
+    {
+        if (string.IsNullOrWhiteSpace(Name))
+        {
+            return "Cihaz adını yazın.";
+        }
+        if (!ContactSlot.TryParseList(Contacts ?? string.Empty, out _, out var error))
+        {
+            return error;
+        }
+        var bad = PropertyLines().FirstOrDefault(l => !l.Contains('='));
+        return bad is not null ? $"Özellik satırı 'anahtar = değer' olmalı: {bad}" : null;
+    }
+
+    private IEnumerable<string> PropertyLines() =>
+        (Properties ?? string.Empty).Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    public DeviceInfo ToInfo()
+    {
+        ContactSlot.TryParseList(Contacts ?? string.Empty, out var contacts, out _);
+        var properties = new Dictionary<string, string>();
+        foreach (var line in PropertyLines())
+        {
+            var i = line.IndexOf('=');
+            if (i > 0)
+            {
+                properties[line[..i].Trim()] = line[(i + 1)..].Trim();
+            }
+        }
+        return new DeviceInfo(Name, Category ?? string.Empty, Manufacturer ?? string.Empty, Model ?? string.Empty, OrderNumber ?? string.Empty,
+            Description ?? string.Empty, Datasheet ?? string.Empty,
+            (Keywords ?? string.Empty).Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+            properties, contacts);
+    }
+}

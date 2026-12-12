@@ -1,0 +1,57 @@
+using MYG.Electrical.Core.Devices;
+
+namespace MYG.Electrical.Core.Editing;
+
+public sealed partial class EditorSession
+{
+    /// <summary>
+    /// Kütüphanede düzenlenen cihazın ticari bilgilerini projede o şablondan konmuş cihazlara uygular
+    /// (üretici, model, sipariş no, kategori, katalog). Açıklama yalnızca projede değiştirilmediyse güncellenir.
+    /// Kimlik değiştiyse (yerleşik cihazın kullanıcı kopyası) cihazlar yeni şablona bağlanır.
+    /// Tek geri alma adımı. Güncellenen cihaz sayısını döndürür.
+    /// </summary>
+    public int ApplyDeviceTemplate(DeviceTemplate old, DeviceTemplate updated)
+    {
+        var records = Document.Devices.Where(r => r.TemplateId == old.Id).ToList();
+        if (records.Count == 0)
+        {
+            return 0;
+        }
+        var oldDescription = old.Description.Length > 0 ? old.Description : old.Name;
+        var newDescription = updated.Description.Length > 0 ? updated.Description : updated.Name;
+        var count = 0;
+        using (BeginBatch($"Kütüphaneden güncelle: {updated.Name}"))
+        {
+            foreach (var r in records)
+            {
+                var before = (r.Manufacturer, r.Model, r.OrderNumber, r.Category, r.Datasheet, r.Description, r.TemplateId);
+                SetDocumentProperty("Cihaz şablonu", () => r.TemplateId, v => r.TemplateId = v, updated.Id);
+                SetDocumentProperty("Üretici", () => r.Manufacturer, v => r.Manufacturer = v, updated.Manufacturer);
+                SetDocumentProperty("Model", () => r.Model, v => r.Model = v, updated.Model);
+                SetDocumentProperty("Sipariş no", () => r.OrderNumber, v => r.OrderNumber = v, updated.OrderNumber);
+                SetDocumentProperty("Kategori", () => r.Category, v => r.Category = v, updated.Category);
+                SetDocumentProperty("Katalog", () => r.Datasheet, v => r.Datasheet = v, updated.Datasheet);
+                if (r.Description == oldDescription)
+                {
+                    SetDocumentProperty("Açıklama", () => r.Description, v => r.Description = v, newDescription);
+                }
+                if (ContactSlot.Format(r.Contacts) == ContactSlot.Format(old.Contacts) && ContactSlot.Format(updated.Contacts) != ContactSlot.Format(r.Contacts))
+                {
+                    var contacts = updated.Contacts.Select(c => c.Clone()).ToList();
+                    SetDocumentProperty("Kontaklar", () => r.Contacts, v => r.Contacts = v, contacts);
+                    count++;
+                    continue;
+                }
+                if (before != (r.Manufacturer, r.Model, r.OrderNumber, r.Category, r.Datasheet, r.Description, r.TemplateId))
+                {
+                    count++;
+                }
+            }
+        }
+        if (count > 0)
+        {
+            NotifyPageChanged();
+        }
+        return count;
+    }
+}

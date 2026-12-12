@@ -43,17 +43,26 @@ public partial class App : Application
         };
         _log.Information("MYG Electrical başlatıldı ({Version})", typeof(App).Assembly.GetName().Version);
 
-        // Yerleşik IEC kütüphanesi + kullanıcı sembolleri (%AppData%\MYG.Electrical\Symbols\*.json)
-        var userSymbols = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MYG.Electrical", "Symbols");
-        var catalog = BuiltInSymbolLibrary.CreateCatalog(userSymbols);
+        var settings = new AppSettingsService(_log);
+        ApplyLanguage(settings.Settings.Language);
+        // Kütüphane klasörü (ayarlardan; bulut klasörü olabilir). Erişilemiyorsa uyarıp yine de açılır.
+        var libraryRoot = settings.LibraryRoot;
+        _log.Information("Kütüphane klasörü: {Folder}", libraryRoot);
+        if (settings.LibraryUnavailable)
+        {
+            _log.Warning("Kütüphane klasörüne erişilemiyor: {Folder}", libraryRoot);
+            MessageBox.Show($"Kütüphane klasörüne erişilemiyor:\n{libraryRoot}\n\nBulut sürücüsü bağlı değil ya da klasör taşınmış olabilir. " +
+                            "Kullanıcı sembolleri ve cihazları bu açılışta yüklenmeyecek.\nAraçlar → Kütüphane klasörü… ile değiştirebilirsiniz.",
+                "MYG Electrical", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        // Yerleşik IEC kütüphanesi + kullanıcı sembolleri (<kütüphane>\Symbols\*.json)
+        var catalog = BuiltInSymbolLibrary.CreateCatalog(Path.Combine(libraryRoot, "Symbols"));
         _log.Information("Sembol kütüphanesi: {Count} sembol", catalog.All.Count);
         foreach (var warning in catalog.Warnings)
         {
             _log.Warning("Sembol kütüphanesi: {Warning}", warning);
         }
-        var settings = new AppSettingsService(_log);
-        ApplyLanguage(settings.Settings.Language);
-        var devices = BuiltInDeviceLibrary.Create(catalog, Path.Combine(AppSettingsService.AppDataFolder, "Devices"));
+        var devices = BuiltInDeviceLibrary.Create(catalog, Path.Combine(libraryRoot, "Devices"));
         _log.Information("Cihaz kütüphanesi: {Count} cihaz", devices.All.Count);
         foreach (var warning in devices.Warnings)
         {

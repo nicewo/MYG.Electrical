@@ -49,6 +49,19 @@ public sealed class DialogService : IDialogService
     public bool ShowCreateDevice(ViewModels.CreateDeviceViewModel vm) =>
         new Views.CreateDeviceWindow(vm) { Owner = Owner }.ShowDialog() == true;
 
+    public bool ShowEditDevice(ViewModels.EditDeviceViewModel vm) =>
+        new Views.EditDeviceWindow(vm) { Owner = Owner }.ShowDialog() == true;
+
+    public string? PickFolder(string title, string? initialFolder)
+    {
+        var dlg = new OpenFolderDialog { Title = title, Multiselect = false };
+        if (initialFolder is not null && System.IO.Directory.Exists(initialFolder))
+        {
+            dlg.InitialDirectory = initialFolder;
+        }
+        return dlg.ShowDialog(Owner) == true ? dlg.FolderName : null;
+    }
+
     public bool ShowWireLabelDesigner(ViewModels.WireLabelDesignerViewModel vm) =>
         new Views.WireLabelDesignerWindow(vm) { Owner = Owner }.ShowDialog() == true;
 

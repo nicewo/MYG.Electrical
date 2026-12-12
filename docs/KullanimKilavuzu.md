@@ -52,8 +52,8 @@ Kapak sayfası serbestçe tasarlanır; içindeki her şey seçilebilir, taşına
   varsayılan olsun" işaretliyse yeni projeler ve yeni kapak sayfaları bu tasarımla başlar; alanlar yeni projenin
   bilgileriyle dolar. Aynı pencereden bir şablonu açık projenin kapağına uygulayabilir (Ctrl+Z ile geri alınır),
   varsayılanı değiştirebilir (★), silebilirsiniz. **Standart** yerleşik şablondur, silinmez.
-- Şablonlar `%AppData%\MYG.Electrical\Templates\Cover\*.mygk` dosyalarıdır (içindeki resimlerle birlikte);
-  başka bilgisayara kopyalanabilir. Pencerede **Klasörü aç**.
+- Şablonlar kütüphane klasöründe `Templates\Cover\*.mygk` dosyalarıdır (içindeki resimlerle birlikte; varsayılan
+  `%AppData%\MYG.Electrical`, bkz. **5e. Kütüphane klasörü**). Pencerede **Klasörü aç**.
 
 - **Örnek projeler:** Yardım → Örnek projeler → *Pompa istasyonu* veya *Kamara fırını* (17 sayfa, EPLAN'dan
   yeniden çizim). Örnek, kaydedilmemiş yeni proje olarak açılır.
@@ -134,8 +134,19 @@ kütüphanede artık görünmez; eski projelerde çalışmaya devam eder ve ana 
 veri, Bağlantılar/Pinler (görünen pin adı düzenlenebilir), Üretici, Kontaklar (kullanılan/boş), Çapraz
 referanslar, Dokümantasyon (datasheet, notlar). Tamam tek adımda geri alınabilir.
 
-**Kendi sembol ve cihazlarınız:** `%AppData%\MYG.Electrical\Symbols\` ve `...\Devices\` klasörlerine JSON
-dosyası koyun ve programı yeniden açın (biçim: `docs/SymbolLibrary.md`).
+**Kendi sembol ve cihazlarınız:** kütüphane klasöründeki `Symbols\` ve `Devices\` klasörlerine JSON
+dosyası koyun (biçim: `docs/SymbolLibrary.md`); program klasörü izler, birkaç saniye içinde listeye gelir.
+
+**Cihazı düzenlemek:** Cihazlar sekmesinde cihaza sağ tık → **Cihazı düzenle…** (veya alttaki önizlemede
+**Düzenle**). Ad, kategori, üretici, model, sipariş no, açıklama, katalog bağlantısı, anahtar kelimeler,
+kontaklar (`NO 13-14; NC 21-22; CO 11-12-14`) ve özellikler (her satırda `Güç = 1,5 kW`) değiştirilir.
+- Kendi cihazınız yerinde güncellenir. Programla gelen (yerleşik) cihaz düzenlenince **kullanıcı kopyası**
+  olarak kaydedilir, yerleşik olan kalır.
+- Açık projede o cihazdan konmuş cihazlar varsa "projedekileri de güncelle" seçeneği çıkar: üretici, model,
+  sipariş no, kategori, katalog ve (projede değiştirilmediyse) açıklama ile kontaklar güncellenir; Ctrl+Z ile tek
+  adımda geri alınır.
+- Sağ tık → **Kütüphaneden sil**: yalnız kendi cihazlarınız silinir. Projelerdeki cihazlar silinmez (sembol
+  projeye gömülüdür).
 
 ## 5a. Kendi PLC'nizi / cihazınızı çizmek (EPLAN tarzı)
 
@@ -154,8 +165,8 @@ Kütüphanede olmayan bir PLC'yi (ör. **Delta AS228T**) sayfada çizip kütüph
 6. Cihaz sol listedeki **Cihazlar** sekmesinde seçtiğiniz kategoride görünür; çift tık veya sürükle-bırakla
    istediğiniz sayfaya konur. Çizim de (işaretliyse) yeni cihazla değiştirilir, bağlı kablolar yerinde kalır.
 
-Kayıt yeri: `%AppData%\MYG.Electrical\Symbols\kullanici.json` ve `...\Devices\kullanici.json`. Proje
-kaydedilirken kullanılan kullanıcı cihazları **projeye de gömülür**; proje başka bilgisayarda açılınca çizilir.
+Kayıt yeri: kütüphane klasöründe her cihaz kendi dosyasında, `Devices\userdev.delta-as228t.json` ve
+`Symbols\user.delta-as228t.json` (bkz. 5e). Proje kaydedilirken kullanılan kullanıcı cihazları **projeye de gömülür**; proje başka bilgisayarda açılınca çizilir.
 
 **Birden fazla sayfaya yayılan PLC:** girişleri ve çıkışları ayrı kutular olarak çizin. Birini "ana parça",
 diğerini "ek parça" olarak oluşturun; yerleştirdikten sonra ek parçaya ana parçanın etiketini verin (-A1).
@@ -178,6 +189,27 @@ Siemens V20 gibi bir sürücüyü, güç kaynağını veya ölçü cihazını da
 taşıyabilir, boylarını ve **yönlerini** (yatay, dikey ↓, ters, dikey ↑) sağ panelden (*Pin yazıları*) değiştirebilirsiniz;
 fare yazının üstündeyken **Ctrl+R** 90° döndürür. Son yaptığınız ayar aynı yöndeki sonraki
 pinlere de uygulanır. Cihaz oluşturulunca yazılar aynı yerde ve boyda kalır.
+
+## 5e. Kütüphane klasörü (bulut, birden fazla bilgisayar)
+
+Sembol, cihaz ve kapak şablonları tek bir **kütüphane klasöründe** tutulur. Varsayılan
+`%AppData%\MYG.Electrical`; **Araçlar → Kütüphane klasörü…** ile değiştirilir. OneDrive, Google Drive veya
+Dropbox klasörü seçerseniz tüm bilgisayarlar aynı kütüphaneyi kullanır:
+
+1. Birinci bilgisayarda Araçlar → Kütüphane klasörü… → bulut klasöründe ör. `MYG Kütüphane` klasörünü seçin.
+   Klasör boşsa "bu bilgisayardaki kütüphane kopyalansın mı?" sorusuna **Evet** deyin.
+2. Diğer bilgisayarlarda aynı klasörü seçin. Klasör doluysa "bu bilgisayarda olup orada olmayanlar da
+   eklensin mi?" sorusuna **Evet** derseniz o bilgisayardaki cihazlar da ortak kütüphaneye katılır (aynı adlı
+   dosyalara dokunulmaz).
+3. Artık bir bilgisayarda eklenen, düzenlenen veya silinen cihaz, eşitleme gelince diğerlerinde birkaç saniye
+   içinde (program açıkken) listede görünür; durum çubuğunda "Kütüphane güncellendi" yazar.
+
+Klasör yapısı: `Symbols\`, `Devices\` (her cihaz/sembol ayrı `.json` dosyası, böylece iki bilgisayar farklı
+cihazları aynı anda değiştirse de birbirini ezmez), `Templates\Cover\` (kapak şablonları). Ayarlar (dil, renkler,
+favoriler, araç çubukları) bilgisayara özeldir, paylaşılmaz. Bulut sürücüsü bağlı değilken program açılırsa uyarı
+verir, kullanıcı cihazları o açılışta gelmez; projeler yine açılır (kullanılan cihazlar projeye gömülü).
+**Araçlar → Kütüphane klasörünü aç** klasörü Explorer'da açar. Eski sürümlerin `kullanici.json` dosyaları
+okunmaya devam eder; içlerindeki bir cihaz düzenlenince kendi dosyasına taşınır.
 
 ## 5b. Potansiyeller, sayfa bağlantıları, kablo numaraları
 

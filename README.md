@@ -79,12 +79,13 @@ Aşağıdaki görüntüler programın kendi ürettiği PDF çıktısıdır (`sam
   (endüktif/kapasitif/optik sensörler, limit switch, basınç/seviye/akış şalteri, termostat, PT100, termokupl,
   transmitter, enkoder, kapı ve emniyet switchi), kumanda (butonlar, seçici, lamba, buzzer, korna), klemens ve
   konnektör, ölçüm (analizör, akım trafosu, sayaç), enerji (güç kaynağı, 24 VDC dağıtım, trafo, priz) ve diğerleri.
-- Semboller **JSON**: kendi sembolünüzü `%AppData%\MYG.Electrical\Symbols\*.json` dosyasına ekleyin, kod değişmez
+- Semboller **JSON**: kendi sembolünüzü kütüphane klasöründe `Symbols\*.json` dosyasına ekleyin, kod değişmez
   ([biçim](docs/SymbolLibrary.md)). Pinlerin işlevi (güç, bobin, NO/NC, giriş/çıkış, besleme, PE...) ve iç
   bağlantıları tanımlıdır.
 - **Cihaz kütüphanesi** sembolden ayrıdır: 63 genel şablon (kontaktörler, sigortalar, 22 kW / 2.2 kW sürücüler,
   PLC, Delta HMI, analizör, akım trafoları, güç kaynakları, sensörler, butonlar...). Kendi ürünlerinizi
-  `%AppData%\MYG.Electrical\Devices\*.json` ile ekleyin.
+  kütüphane klasöründe `Devices\*.json` ile ekleyin; cihazlar kütüphanede düzenlenir. Kütüphane klasörü bulut
+  klasörü olabilir (Araçlar → Kütüphane klasörü), böylece birden fazla bilgisayar aynı cihazları kullanır.
 - Kütüphane panelinde kategori ağacı, çok kelimeli arama, üretici süzgeci, favoriler, son kullanılanlar,
   önizleme; çift tık veya **sürükle-bırak** ile yerleştirme.
 

@@ -16,6 +16,12 @@ public interface IDialogService
     /// <summary>Seçimden cihaz oluştur penceresi. Oluştur → true.</summary>
     bool ShowCreateDevice(ViewModels.CreateDeviceViewModel vm);
 
+    /// <summary>Kütüphane cihazını düzenle penceresi. Kaydet → true.</summary>
+    bool ShowEditDevice(ViewModels.EditDeviceViewModel vm);
+
+    /// <summary>Klasör seç (kütüphane klasörü). İptal → null.</summary>
+    string? PickFolder(string title, string? initialFolder);
+
     /// <summary>Renk ayarları penceresi. Kaydet → true.</summary>
     bool ShowColorSettings(ViewModels.ColorSettingsViewModel vm);
 

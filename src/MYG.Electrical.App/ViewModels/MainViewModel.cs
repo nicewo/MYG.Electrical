@@ -19,7 +19,7 @@ using Serilog;
 
 namespace MYG.Electrical.App.ViewModels;
 
-public sealed class MainViewModel : ObservableObject
+public sealed partial class MainViewModel : ObservableObject
 {
     private readonly IDialogService _dialogs;
     private readonly ProjectFileService _files;
@@ -45,7 +45,7 @@ public sealed class MainViewModel : ObservableObject
     {
         Settings = settings;
         Devices = devices;
-        Library = new LibraryViewModel(catalog, devices, settings, PlaceLibraryItem);
+        Library = new LibraryViewModel(catalog, devices, settings, PlaceLibraryItem, EditLibraryDevice, DeleteLibraryDevice);
         BottomPanel = new BottomPanelViewModel(() => Session);
         _colorScheme = settings.GetColorScheme();
         _pdfMonochrome = settings.Settings.PdfMonochrome;
@@ -57,7 +57,7 @@ public sealed class MainViewModel : ObservableObject
         _log = log;
         _catalog = catalog;
         Properties = new PropertiesViewModel(dialogs, EditImage, () => Canvas?.InvalidateFileImages(), d => OpenDeviceProperties(d), OpenCoverTemplates);
-        _coverTemplates = new Infrastructure.Library.CoverTemplateStore(AppSettingsService.AppDataFolder);
+        _coverTemplates = new Infrastructure.Library.CoverTemplateStore(settings.LibraryRoot);
 
         _session = CreateSession(NewDocument());
         AttachSession(_session);
@@ -119,18 +119,21 @@ public sealed class MainViewModel : ObservableObject
         PlaceDevicePinCommand = new RelayCommand(p => StartPinTool(p as string));
         DrawDeviceBoxCommand = new RelayCommand(() => ActiveTool = EditorTool.DeviceBox);
         CreateDeviceCommand = new RelayCommand(CreateDeviceFromSelection);
-        _userLibrary = new Infrastructure.Library.UserLibraryStore(AppSettingsService.AppDataFolder);
+        _userLibrary = new Infrastructure.Library.UserLibraryStore(settings.LibraryRoot);
         ExportReportsCommand = new RelayCommand(ExportReportsXlsx);
         ExportReportCsvCommand = new RelayCommand(p => ExportReportCsv(p is Core.Reports.ReportKind k ? k : Enum.Parse<Core.Reports.ReportKind>(p?.ToString() ?? "DeviceList")));
         OpenColorSettingsCommand = new RelayCommand(OpenColorSettings);
         RunDrcCommand = new RelayCommand(() => BottomPanel.RunDrc());
         CoverTemplatesCommand = new RelayCommand(OpenCoverTemplates);
         InsertFieldCommand = new RelayCommand(p => InsertField(p as string));
+        LibraryFolderCommand = new RelayCommand(ChooseLibraryFolder);
+        OpenLibraryFolderCommand = new RelayCommand(OpenLibraryFolder);
+        StartLibraryWatcher();
     }
 
     // ---------- Kapak / bilgi alanları ----------
 
-    private readonly Infrastructure.Library.CoverTemplateStore _coverTemplates;
+    private Infrastructure.Library.CoverTemplateStore _coverTemplates;
 
     public RelayCommand CoverTemplatesCommand { get; }
     public RelayCommand InsertFieldCommand { get; }
@@ -311,7 +314,7 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand DrawDeviceBoxCommand { get; }
     public RelayCommand CreateDeviceCommand { get; }
 
-    private readonly Infrastructure.Library.UserLibraryStore _userLibrary;
+    private Infrastructure.Library.UserLibraryStore _userLibrary;
     /// <summary>Pin hazırları: araç adı → (işlev, ilk ad). Aynı işlevin farklı hazırları (DI1 / AI1) ayrı sayılır.</summary>
     private static readonly Dictionary<string, (PinFunction Function, string First)> PinKinds = new(StringComparer.Ordinal)
     {
@@ -458,7 +461,7 @@ public sealed class MainViewModel : ObservableObject
         ActiveTool = EditorTool.Select;
         StatusMessage = $"'{result.Template.Name}' kütüphaneye eklendi ({result.Symbol.ConnectionPoints.Count} pin, {result.Template.Category})."
             + (result.Warnings.Count > 0 ? " " + string.Join(" ", result.Warnings) : "");
-        _log.Information("Kullanıcı cihazı oluşturuldu: {Id} → {File}", result.Template.Id, _userLibrary.DeviceFile);
+        _log.Information("Kullanıcı cihazı oluşturuldu: {Id} → {File}", result.Template.Id, _userLibrary.DeviceFileOf(result.Template.Id));
     }
     public RelayCommand ExportReportsCommand { get; }
     public RelayCommand ExportReportCsvCommand { get; }

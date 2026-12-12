@@ -21,6 +21,12 @@ public sealed class AppSettings
     /// <summary>Yeni projelerin kapak şablonu (boş = yerleşik Standart).</summary>
     public string DefaultCoverTemplate { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Kütüphane klasörü (semboller, cihazlar, kapak şablonları). Boş = %AppData%\MYG.Electrical.
+    /// Bulut klasörü seçilirse birden fazla bilgisayar aynı kütüphaneyi kullanır.
+    /// </summary>
+    public string LibraryFolder { get; set; } = string.Empty;
+
     /// <summary>PDF siyah-beyaz (EPLAN çıktısı gibi). Varsayılan açık.</summary>
     public bool PdfMonochrome { get; set; } = true;
 
@@ -51,6 +57,12 @@ public sealed class AppSettingsService
     public string Path { get; }
     public AppSettings Settings { get; }
 
+    /// <summary>Kullanılan kütüphane klasörü: ayardaki klasör, boşsa %AppData%\MYG.Electrical.</summary>
+    public string LibraryRoot => string.IsNullOrWhiteSpace(Settings.LibraryFolder) ? AppDataFolder : Settings.LibraryFolder;
+
+    /// <summary>Kütüphane klasörü ayarlı ama erişilemiyor (bulut sürücüsü bağlı değil, ağ yok).</summary>
+    public bool LibraryUnavailable => !string.IsNullOrWhiteSpace(Settings.LibraryFolder) && !Directory.Exists(Settings.LibraryFolder);
+
     private AppSettings Load()
     {
         try
@@ -63,6 +75,7 @@ public sealed class AppSettingsService
                 s.Colors ??= [];
                 s.DefaultCoverTemplate ??= string.Empty;
                 s.Toolbars ??= [];
+                s.LibraryFolder ??= string.Empty;
                 return s;
             }
         }

@@ -267,6 +267,9 @@
             <MenuItem Header="_Araçlar">
                 <MenuItem Header="Renk ayarları…" Command="{Binding OpenColorSettingsCommand}" />
                 <Separator />
+                <MenuItem Header="Kütüphane klasörü…" Command="{Binding LibraryFolderCommand}" ToolTip="{Binding LibraryFolderText}" />
+                <MenuItem Header="Kütüphane klasörünü aç" Command="{Binding OpenLibraryFolderCommand}" ToolTip="{Binding LibraryFolderText}" />
+                <Separator />
                 <MenuItem Header="Log klasörünü aç" Command="{Binding OpenLogFolderCommand}" />
             </MenuItem>
             <MenuItem Header="_Yardım">
@@ -482,7 +485,23 @@
                                                     <TextBlock Text="{Binding Header}" FontWeight="SemiBold" Foreground="{StaticResource SelectionBrush}" />
                                                 </HierarchicalDataTemplate>
                                                 <DataTemplate DataType="{x:Type vm:LibraryItemViewModel}">
-                                                    <StackPanel Orientation="Horizontal" ToolTip="{Binding Details}" Background="Transparent">
+                                                    <StackPanel Orientation="Horizontal" ToolTip="{Binding Details}" Background="Transparent"
+                                                                Tag="{Binding DataContext.Library, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                        <StackPanel.ContextMenu>
+                                                            <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+                                                                <MenuItem Header="Yerleştir" Command="{Binding PlaceCommand}"
+                                                                          CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                                <MenuItem Header="Favorilere ekle / çıkar" Command="{Binding ToggleFavoriteCommand}"
+                                                                          CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                                <Separator />
+                                                                <MenuItem Header="Cihazı düzenle…" Command="{Binding EditCommand}"
+                                                                          CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                          ToolTip="Yerleşik cihazda kullanıcı kopyası oluşturur" />
+                                                                <MenuItem Header="Kütüphaneden sil" Command="{Binding DeleteCommand}"
+                                                                          CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                          ToolTip="Yalnız kullanıcı cihazları silinebilir" />
+                                                            </ContextMenu>
+                                                        </StackPanel.ContextMenu>
                                                         <Border Width="22" Height="22" Background="White" CornerRadius="2" Margin="0,1,6,1">
                                                             <Image Source="{Binding Preview}" Stretch="Uniform" Margin="1" />
                                                         </Border>
@@ -514,6 +533,9 @@
                                                                 Command="{Binding DataContext.Library.PlaceCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                                                         <Button Content="★ Favori" Padding="8,1" ToolTip="Favorilere ekle / çıkar"
                                                                 Command="{Binding DataContext.Library.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                                                        <Button Content="Düzenle" Padding="8,1" Margin="6,0,0,0" ToolTip="Cihaz bilgilerini düzenle (yerleşik cihazda kopya oluşturur)"
+                                                                Visibility="{Binding IsDevice, Converter={StaticResource BoolToVis}}"
+                                                                Command="{Binding DataContext.Library.EditCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                                                     </StackPanel>
                                                 </StackPanel>
                                             </DockPanel>

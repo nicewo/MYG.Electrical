@@ -7,7 +7,7 @@ MYG Electrical sembolleri koddan değil JSON dosyalarından okur. Yeni sembol ek
 | Kaynak | Konum | Not |
 |---|---|---|
 | Yerleşik IEC 60617 kütüphanesi | `src/MYG.Electrical.Symbols/Library/*.json` (uygulamaya gömülü) | `tools/symbolgen/generate.py` ile üretilir |
-| Kullanıcı sembolleri | `%AppData%\MYG.Electrical\Symbols\*.json` | Program açılışında okunur |
+| Kullanıcı sembolleri | `<kütüphane klasörü>\Symbols\*.json` (varsayılan `%AppData%\MYG.Electrical`, Araçlar → Kütüphane klasörü) | Açılışta okunur, klasör izlenir (değişiklik canlı gelir) |
 
 Kullanıcı dosyası yerleşik bir sembolün kimliğini (`id`) yeniden tanımlarsa o sembol **atlanır** ve günlüğe uyarı yazılır. Böylece mevcut projelerdeki semboller değişmez. Bozuk bir sembol yalnızca kendisini düşürür; dosyanın geri kalanı yüklenir.
 

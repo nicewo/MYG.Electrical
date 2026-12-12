@@ -228,7 +228,7 @@ public static class DeviceBuilder
         return s.Length == 0 ? "cihaz" : s;
     }
 
-    private static string Unique(string id, Func<string, bool> taken)
+    public static string Unique(string id, Func<string, bool> taken)
     {
         if (!taken(id))
         {
