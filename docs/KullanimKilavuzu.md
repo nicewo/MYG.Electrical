@@ -193,7 +193,9 @@ pinlere de uygulanır. Cihaz oluşturulunca yazılar aynı yerde ve boyda kalır
 ## 5e. Kütüphane klasörü (bulut, birden fazla bilgisayar)
 
 Sembol, cihaz ve kapak şablonları tek bir **kütüphane klasöründe** tutulur. Varsayılan
-`%AppData%\MYG.Electrical`; **Araçlar → Kütüphane klasörü…** ile değiştirilir. OneDrive, Google Drive veya
+`%AppData%\MYG.Electrical`; **Araçlar → Kütüphane klasörü…** ile değiştirilir. Klasör hiç seçilmediyse program
+açılışta bir kez sorar: **Evet** klasör seç, **Hayır** varsayılanı kullan, **İptal** sonra sor. Seçim yapılınca bir
+daha sorulmaz. OneDrive, Google Drive veya
 Dropbox klasörü seçerseniz tüm bilgisayarlar aynı kütüphaneyi kullanır:
 
 1. Birinci bilgisayarda Araçlar → Kütüphane klasörü… → bulut klasöründe ör. `MYG Kütüphane` klasörünü seçin.

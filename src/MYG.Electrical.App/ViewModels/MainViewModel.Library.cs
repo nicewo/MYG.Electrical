@@ -203,18 +203,62 @@ public sealed partial class MainViewModel
     /// Kütüphane klasörünü değiştirir (bulut klasörü seçilirse diğer bilgisayarlar da aynı klasörü seçer).
     /// Boş klasöre geçerken mevcut kütüphane kopyalanabilir; dolu klasöre geçerken bu bilgisayardakiler eklenebilir.
     /// </summary>
-    private void ChooseLibraryFolder()
+    private void ChooseLibraryFolder() => PickLibraryFolder();
+
+    /// <summary>
+    /// İlk açılışta (veya güncellemeden sonra) kütüphane klasörü hiç onaylanmadıysa sorar: varsayılanı kullan ya da
+    /// klasör seç (bulut). Seçim yapılınca bir daha sorulmaz; pencere kapatılırsa sonraki açılışta yine sorulur.
+    /// </summary>
+    public void AskLibraryFolderOnFirstRun()
+    {
+        if (Settings.Settings.LibraryFolderConfirmed)
+        {
+            return;
+        }
+        if (!string.IsNullOrWhiteSpace(Settings.Settings.LibraryFolder))
+        {
+            ConfirmLibraryFolder(); // eski sürümde elle ayarlanmış
+            return;
+        }
+        var answer = _dialogs.AskYesNoCancel(
+            "Kütüphane klasörü henüz seçilmedi.\n\n" +
+            "Semboller, cihazlar ve kapak şablonları bu klasörde tutulur. Bulut klasörü (OneDrive, Google Drive, Dropbox) " +
+            "seçerseniz diğer bilgisayarlarınız da aynı kütüphaneyi kullanır.\n\n" +
+            $"Evet: klasör seç\nHayır: varsayılanı kullan ({AppSettingsService.AppDataFolder})\nİptal: sonra sor",
+            "Kütüphane klasörü");
+        if (answer is null)
+        {
+            return;
+        }
+        if (answer == true)
+        {
+            PickLibraryFolder(); // klasör penceresi iptal edilirse sonraki açılışta yine sorulur
+            return;
+        }
+        ConfirmLibraryFolder();
+        StatusMessage = $"Kütüphane klasörü: {Settings.LibraryRoot} (Araçlar → Kütüphane klasörü… ile değiştirilebilir).";
+    }
+
+    private void ConfirmLibraryFolder()
+    {
+        Settings.Settings.LibraryFolderConfirmed = true;
+        Settings.Save();
+    }
+
+    /// <summary>Klasör seçtirir ve geçer. Klasör seçildiyse (aynı klasör dahil) true.</summary>
+    private bool PickLibraryFolder()
     {
         var current = Settings.LibraryRoot;
         var picked = _dialogs.PickFolder("Kütüphane klasörü (semboller, cihazlar, kapak şablonları) — bulut klasörü seçebilirsiniz", current);
         if (picked is null)
         {
-            return;
+            return false;
         }
         picked = Path.GetFullPath(picked);
         if (string.Equals(picked.TrimEnd('\\', '/'), current.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
         {
-            return;
+            ConfirmLibraryFolder();
+            return true;
         }
         var copied = 0;
         var currentHas = !Settings.LibraryUnavailable && UserLibraryStore.HasContent(current);
@@ -227,7 +271,7 @@ public sealed partial class MainViewModel
                 "Kütüphane klasörü");
             if (answer is null)
             {
-                return;
+                return false;
             }
             if (answer == true)
             {
@@ -239,18 +283,20 @@ public sealed partial class MainViewModel
                 {
                     _log.Error(ex, "Kütüphane kopyalanamadı: {From} → {To}", current, picked);
                     _dialogs.ShowError($"Kütüphane kopyalanamadı:\n{ex.Message}");
-                    return;
+                    return false;
                 }
             }
         }
         Settings.Settings.LibraryFolder = string.Equals(picked.TrimEnd('\\', '/'), AppSettingsService.AppDataFolder.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase)
             ? string.Empty
             : picked;
+        Settings.Settings.LibraryFolderConfirmed = true;
         Settings.Save();
         SwitchLibrary();
         StatusMessage = $"Kütüphane klasörü: {Settings.LibraryRoot}" + (copied > 0 ? $" ({copied} öğe kopyalandı)" : "")
             + $" · {Devices.All.Count(d => d.IsUserDefined)} kullanıcı cihazı.";
         _log.Information("Kütüphane klasörü değişti: {Folder} ({Copied} öğe kopyalandı)", Settings.LibraryRoot, copied);
+        return true;
     }
 
     private void SwitchLibrary()

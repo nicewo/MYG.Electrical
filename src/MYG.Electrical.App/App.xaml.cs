@@ -78,7 +78,11 @@ public partial class App : Application
         window.Show();
 
         // İnternet varsa GitHub'daki son sürümü arka planda denetle ve indir
-        window.ContentRendered += (_, _) => _ = vm.CheckForUpdatesAsync(manual: false);
+        window.ContentRendered += (_, _) =>
+        {
+            vm.AskLibraryFolderOnFirstRun();
+            _ = vm.CheckForUpdatesAsync(manual: false);
+        };
 
         var fileArg = e.Args.FirstOrDefault(a => a.EndsWith(Core.Pages.ProjectDocument.FileExtension, StringComparison.OrdinalIgnoreCase));
         if (fileArg is not null)

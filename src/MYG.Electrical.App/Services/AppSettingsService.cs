@@ -27,6 +27,9 @@ public sealed class AppSettings
     /// </summary>
     public string LibraryFolder { get; set; } = string.Empty;
 
+    /// <summary>Kütüphane klasörü soruldu ve seçildi (varsayılan veya klasör); açılışta bir daha sorulmaz.</summary>
+    public bool LibraryFolderConfirmed { get; set; }
+
     /// <summary>PDF siyah-beyaz (EPLAN çıktısı gibi). Varsayılan açık.</summary>
     public bool PdfMonochrome { get; set; } = true;
 
