@@ -127,6 +127,7 @@ public sealed partial class MainViewModel : ObservableObject
         CoverTemplatesCommand = new RelayCommand(OpenCoverTemplates);
         InsertFieldCommand = new RelayCommand(p => InsertField(p as string));
         LibraryFolderCommand = new RelayCommand(ChooseLibraryFolder);
+        AiProjectCommand = new RelayCommand(OpenAiProject);
         OpenLibraryFolderCommand = new RelayCommand(OpenLibraryFolder);
         StartLibraryWatcher();
     }
@@ -885,6 +886,48 @@ public sealed partial class MainViewModel : ObservableObject
             false => true,
             null => false,
         };
+    }
+
+    // ---------- Yapay zekâ ile proje (makine tarifi JSON) ----------
+
+    private readonly AiProjectViewModel _aiProject = new();
+
+    public RelayCommand AiProjectCommand { get; }
+
+    /// <summary>Hazır komutu kopyalatır; yapay zekânın verdiği JSON'dan proje üretir ve yeni proje olarak açar.</summary>
+    private void OpenAiProject()
+    {
+        while (_dialogs.ShowAiProject(_aiProject))
+        {
+            if (_aiProject.Spec is not { } spec || _catalog is not SymbolCatalog catalog)
+            {
+                return;
+            }
+            if (!ConfirmDiscardChanges())
+            {
+                return;
+            }
+            Core.Generation.GenerationResult result;
+            try
+            {
+                result = Core.Generation.ProjectGenerator.Generate(spec, catalog);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException)
+            {
+                _log.Error(ex, "Makine tarifinden proje üretilemedi");
+                _aiProject.Error = $"Proje üretilemedi: {ex.Message}";
+                continue; // pencere hata mesajıyla yeniden açılır
+            }
+            _filePath = null;
+            Session = CreateSession(result.Document);
+            Session.IsDirty = true;
+            StatusMessage = "Makine tarifinden proje oluşturuldu: " + result.Summary;
+            _log.Information("Makine tarifinden proje: {Summary} ({Warnings} uyarı)", result.Summary, result.Warnings.Count);
+            _dialogs.ShowInfo("Proje oluşturuldu.\n\n" + result.Summary +
+                              (result.Warnings.Count > 0 ? "\n\nUyarılar:\n• " + string.Join("\n• ", result.Warnings) : "") +
+                              "\n\nKaydetmeyi unutmayın (Ctrl+S). Değişiklik için yapay zekâya söyleyip yeni JSON'u tekrar yapıştırabilirsiniz.");
+            return;
+        }
     }
 
     private void NewProject()

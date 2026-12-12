@@ -98,6 +98,7 @@
             <MenuItem Header="_Dosya">
                 <MenuItem Header="_Yeni proje" Command="{Binding NewCommand}" InputGestureText="Ctrl+N" />
                 <MenuItem Header="_Aç…" Command="{Binding OpenCommand}" InputGestureText="Ctrl+O" />
+                <MenuItem Header="Yapay zekâ ile proje oluştur (makine tarifi)…" Command="{Binding AiProjectCommand}" />
                 <Separator />
                 <MenuItem Header="_Kaydet" Command="{Binding SaveCommand}" InputGestureText="Ctrl+S" />
                 <MenuItem Header="_Farklı kaydet…" Command="{Binding SaveAsCommand}" InputGestureText="Ctrl+Shift+S" />
@@ -275,6 +276,7 @@
             <MenuItem Header="_Yardım">
                 <MenuItem Header="Kullanım kılavuzu" Command="{Binding UserGuideCommand}" InputGestureText="F1" />
                 <MenuItem Header="Klavye kısayolları" Command="{Binding ShortcutsCommand}" />
+                <MenuItem Header="Yapay zekâya makineyi tarif et (hazır komut + JSON)…" Command="{Binding AiProjectCommand}" />
                 <MenuItem Header="Örnek projeler">
                     <MenuItem Header="Pompa istasyonu (7 sayfa)" Command="{Binding OpenSampleCommand}" CommandParameter="PompaIstasyonu.myge" />
                     <MenuItem Header="Kamara fırını, gaz brülörlü (17 sayfa)" Command="{Binding OpenSampleCommand}" CommandParameter="KamaraFirin.myge" />

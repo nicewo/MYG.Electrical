@@ -272,7 +272,9 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
             var loc = part.Location.ToString();
             if (!part.IsContact)
             {
-                rows.Add(new MirrorRow("", "", false, loc, string.Join(" ", part.Placement.ConnectionPoints.Select(cp => part.Placement.PinLabel(cp.Id)))));
+                // Çok uçlu parça (başka sayfadaki PLC G/Ç kutusu): uç listesi yerine yalnız konum
+                var labels = part.Placement.ConnectionPoints.Select(cp => part.Placement.PinLabel(cp.Id)).ToList();
+                rows.Add(new MirrorRow("", "", false, loc, labels.Count <= 4 ? string.Join(" ", labels) : string.Empty));
                 continue;
             }
             var conns = part.Symbol?.InternalConnections ?? [];

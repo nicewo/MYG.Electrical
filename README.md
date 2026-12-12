@@ -79,6 +79,9 @@ Aşağıdaki görüntüler programın kendi ürettiği PDF çıktısıdır (`sam
   (endüktif/kapasitif/optik sensörler, limit switch, basınç/seviye/akış şalteri, termostat, PT100, termokupl,
   transmitter, enkoder, kapı ve emniyet switchi), kumanda (butonlar, seçici, lamba, buzzer, korna), klemens ve
   konnektör, ölçüm (analizör, akım trafosu, sayaç), enerji (güç kaynağı, 24 VDC dağıtım, trafo, priz) ve diğerleri.
+- **Yapay zekâ ile proje:** Dosya → Yapay zekâ ile proje oluştur: hazır komutu herhangi bir yapay zekâya yapıştırın,
+  makineyi tarif edin, verdiği JSON'u (`myg-makine/1`) yapıştırın; program EPLAN düzeninde sayfaları, PLC adreslerini ve
+  kabloları kendisi üretir (örnek: `samples/MakineTarifiOrnek.json`).
 - Semboller **JSON**: kendi sembolünüzü kütüphane klasöründe `Symbols\*.json` dosyasına ekleyin, kod değişmez
   ([biçim](docs/SymbolLibrary.md)). Pinlerin işlevi (güç, bobin, NO/NC, giriş/çıkış, besleme, PE...) ve iç
   bağlantıları tanımlıdır.

@@ -1,0 +1,45 @@
+<Window x:Class="MYG.Electrical.App.Views.AiProjectWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Yapay zekâ ile proje oluştur" Icon="/Assets/myg-electrical.ico" Width="860" Height="680" MinWidth="620" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource AnthraciteBrush}" Foreground="{StaticResource TextBrush}">
+    <DockPanel Margin="14">
+        <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,10"
+                   Text="1) Komutu kopyalayın ve ChatGPT, Claude, Gemini gibi bir yapay zekâya yapıştırın. 2) Sorularını cevaplayıp makineyi tarif edin. 3) Verdiği JSON'u ikinci sekmeye yapıştırıp Projeyi oluştur'a basın. Program sayfaları kendisi çizer (EPLAN düzeni, PLC adresleri, sinyal adlı kablolar)." />
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Kapat" IsCancel="True" MinWidth="90" />
+        </StackPanel>
+        <TabControl x:Name="Tabs">
+            <TabItem Header="1. Komutu kopyala">
+                <DockPanel Margin="8">
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="Komutu kopyala" Padding="14,4" FontWeight="SemiBold" Click="OnCopyPrompt" />
+                        <TextBlock x:Name="CopiedText" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{StaticResource MutedTextBrush}" />
+                        <Button Content="JSON'u yapıştırmaya geç →" Padding="10,4" Margin="12,0,0,0" Click="OnNextTab" />
+                    </StackPanel>
+                    <TextBox Text="{Binding Prompt, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                             FontFamily="Consolas" FontSize="12" />
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="2. JSON'u yapıştır, projeyi oluştur">
+                <DockPanel Margin="8">
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <TextBlock Text="{Binding Error}" Foreground="#FFD32F2F" TextWrapping="Wrap" Margin="0,0,0,6" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Projeyi oluştur" IsDefault="True" Padding="14,4" FontWeight="SemiBold" Click="OnCreate" />
+                            <Button Content="Panodan yapıştır" Padding="10,4" Margin="8,0,0,0" Click="OnPaste" />
+                            <Button Content="JSON dosyası aç…" Padding="10,4" Margin="8,0,0,0" Click="OnOpenFile" />
+                            <Button Content="Örneği yükle" Padding="10,4" Margin="8,0,0,0" Click="OnExample"
+                                    ToolTip="Örnek sırlama hattı tarifi (biçimi görmek için)" />
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBox Text="{Binding Json, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" AcceptsTab="True"
+                             TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                             FontFamily="Consolas" FontSize="12"
+                             ToolTip="Yapay zekânın cevabını olduğu gibi yapıştırabilirsiniz; ```json bloğu ve açıklamalar atlanır." />
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

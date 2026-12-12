@@ -1,0 +1,71 @@
+{
+  "format": "myg-makine/1",
+  "proje": {
+    "ad": "Örnek Sırlama Hattı",
+    "makine": "SIRLAMA HATTI",
+    "aciklama": "SIRLAMA HATTI ELEKTRİK PROJESİ",
+    "musteri": "Örnek müşteri",
+    "firma": "Örnek firma",
+    "projeNo": "2026-001",
+    "hazirlayan": "MYG",
+    "yer": "KÜTAHYA",
+    "kagit": "A3"
+  },
+  "besleme": {
+    "gerilim": "3x400V",
+    "anaSalterAkim": "63A",
+    "fazKontrol": true,
+    "kumandaGerilimi": "24VDC",
+    "gucKaynagiAkim": "10A"
+  },
+  "plc": {
+    "marka": "DELTA",
+    "model": "AS228T",
+    "siparisNo": "AS228T-A",
+    "adresBicimi": "word",
+    "cpuGiris": 16,
+    "cpuCikis": 12,
+    "modulGiris": 16,
+    "modulCikis": 16,
+    "modul": { "marka": "DELTA", "model": "AS32AM10N", "siparisNo": "AS32AM10N-A" }
+  },
+  "markalar": {
+    "inverter": { "marka": "VEICHI", "model": "AC10" },
+    "sigorta": { "marka": "SIEMENS", "model": "5SL" },
+    "kontaktor": { "marka": "SIEMENS", "model": "3RT2" },
+    "motorKoruma": { "marka": "SIEMENS", "model": "3RV2" },
+    "buton": { "marka": "SCHNEIDER", "model": "XB4" },
+    "lamba": { "marka": "SCHNEIDER", "model": "XB4" },
+    "sensor": { "marka": "SICK" },
+    "role": { "marka": "WAGO", "model": "788-312" },
+    "ssr": { "marka": "GEFRAN", "model": "GRS-H" },
+    "gucKaynagi": { "marka": "MEAN WELL", "model": "NDR-240-24" }
+  },
+  "motorlar": [
+    { "ad": "Bant", "guc": "0,75kW", "yolVerme": "inverter", "adet": 3 },
+    { "ad": "Zincir", "guc": "1,5kW", "yolVerme": "inverter", "ciftYon": true },
+    { "ad": "Pompa", "guc": "2,2kW", "yolVerme": "direkt" },
+    { "ad": "Karıştırıcı", "guc": "0,55kW", "yolVerme": "direkt" }
+  ],
+  "isiticilar": [
+    { "ad": "Kurutma", "adet": 4, "guc": "3kW", "kontrol": "ssr" }
+  ],
+  "girisler": [
+    { "ad": "Pano acil stop", "tip": "acilStop" },
+    { "ad": "Saha acil stop", "tip": "acilStop" },
+    { "ad": "Start", "tip": "buton" },
+    { "ad": "Stop", "tip": "butonNc" },
+    { "ad": "Reset", "tip": "buton" },
+    { "ad": "Ürün var", "tip": "optik", "adet": 3 },
+    { "ad": "Kapı", "tip": "kapi" },
+    { "ad": "Termostat", "tip": "termostat" }
+  ],
+  "cikislar": [
+    { "ad": "Kule kırmızı", "tip": "lamba" },
+    { "ad": "Kule sarı", "tip": "lamba" },
+    { "ad": "Kule yeşil", "tip": "lamba" },
+    { "ad": "Buzzer", "tip": "korna" },
+    { "ad": "Su valfi", "tip": "valf", "adet": 2 }
+  ],
+  "hmi": { "marka": "DELTA", "model": "DOP-107EV" }
+}

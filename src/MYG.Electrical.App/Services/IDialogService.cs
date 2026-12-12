@@ -19,6 +19,9 @@ public interface IDialogService
     /// <summary>Kütüphane cihazını düzenle penceresi. Kaydet → true.</summary>
     bool ShowEditDevice(ViewModels.EditDeviceViewModel vm);
 
+    /// <summary>Yapay zekâ ile proje penceresi. Projeyi oluştur → true (tarif okunmuştur).</summary>
+    bool ShowAiProject(ViewModels.AiProjectViewModel vm);
+
     /// <summary>Klasör seç (kütüphane klasörü). İptal → null.</summary>
     string? PickFolder(string title, string? initialFolder);
 

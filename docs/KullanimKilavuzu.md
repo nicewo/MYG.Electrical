@@ -58,6 +58,27 @@ Kapak sayfası serbestçe tasarlanır; içindeki her şey seçilebilir, taşına
 - **Örnek projeler:** Yardım → Örnek projeler → *Pompa istasyonu* veya *Kamara fırını* (17 sayfa, EPLAN'dan
   yeniden çizim). Örnek, kaydedilmemiş yeni proje olarak açılır.
 
+### 3b. Yapay zekâ ile proje (makine tarifi)
+
+**Dosya → Yapay zekâ ile proje oluştur** (veya Yardım → Yapay zekâya makineyi tarif et):
+
+1. **Komutu kopyala**: hazır komut, sistemin nasıl çalıştığını ve JSON biçimini anlatır. ChatGPT, Claude, Gemini
+   gibi herhangi bir yapay zekâya yapıştırın.
+2. Yapay zekâ makineyi sorar (motorlar, inverter/direkt, ısıtıcı grupları, butonlar, sensörler, lambalar, valfler,
+   PLC modeli, HMI, markalar). Cevaplayın; sonunda `myg-makine/1` biçiminde JSON verir.
+3. Cevabı olduğu gibi ikinci sekmeye yapıştırın (**Panodan yapıştır**), **Projeyi oluştur**. Açıklama metni ve
+   ```json işaretleri atlanır. JSON dosyası da açılabilir; **Örneği yükle** biçimi gösterir.
+
+Program şunları kendisi çizer: kapak, giriş güç (ana şalter, faz kontrol, kumanda sigortası, 24 VDC güç kaynağı),
+ısıtıcı grupları (motor koruma, SSR/kontaktör, dağıtım, ısıtıcılar), inverterli motorlar (sayfada 3; arıza ve çalış
+uçları sayfa bağlantısıyla PLC'ye), direkt motorlar (sayfada 5), PLC CPU ve G/Ç modülleri (kara kutu; sayfada 8 giriş
+üstte, 8 çıkış altta, kanal işlevleri kutunun içinde, boş kanallar YEDEK), HMI. PLC adresleri sırayla atanır
+(Delta AS word: X0.0…, modüller yeni word'le X1.0…; sekizli X0…X7, X10; Siemens I0.0…). Kablolar sinyal adıyla
+numaralanır, PLC giriş kabloları BEYAZ, çıkış YEŞİL, motor damarları KAHVE / SİYAH / GRİ / S-Y.
+
+Değişiklik için yapay zekâya söyleyin ("3. motoru 1,5 kW yap"), yeni JSON'u yapıştırıp tekrar oluşturun; ya da
+oluşan projeyi elle düzenleyin. JSON alanlarının tamamı komutun içinde yazılıdır; örnek: `samples/MakineTarifiOrnek.json`.
+
 ## 4. Çizim
 
 - **Grid ve snap:** 5 mm grid; Görünüm menüsünden veya araç çubuğundan açılıp kapatılır.

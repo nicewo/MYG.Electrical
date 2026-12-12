@@ -52,6 +52,9 @@ public sealed class DialogService : IDialogService
     public bool ShowEditDevice(ViewModels.EditDeviceViewModel vm) =>
         new Views.EditDeviceWindow(vm) { Owner = Owner }.ShowDialog() == true;
 
+    public bool ShowAiProject(ViewModels.AiProjectViewModel vm) =>
+        new Views.AiProjectWindow(vm) { Owner = Owner }.ShowDialog() == true;
+
     public string? PickFolder(string title, string? initialFolder)
     {
         var dlg = new OpenFolderDialog { Title = title, Multiselect = false };
