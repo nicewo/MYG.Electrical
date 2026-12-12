@@ -63,9 +63,15 @@ public sealed record TextPrimitive(double X, double Y, string Text, double Heigh
     /// <summary>Yazı yönü (derece, saat yönü: 0, 90, 180, 270).</summary>
     public double Rotation { get; init; }
 
-    public override IEnumerable<Point2D> ExtentPoints() =>
-        [new(X - Text.Length * Height * GeometryConstants.AverageCharWidthRatio / 2, Y - Height / 2),
-         new(X + Text.Length * Height * GeometryConstants.AverageCharWidthRatio / 2, Y + Height / 2)];
+    public override IEnumerable<Point2D> ExtentPoints()
+    {
+        // Dik yazı (90/270): uzunluk Y yönünde
+        var half = Text.Split('\n').Max(l => l.Length) * Height * GeometryConstants.AverageCharWidthRatio / 2;
+        var vertical = Math.Abs(((Rotation % 180) + 180) % 180 - 90) < 1;
+        return vertical
+            ? [new(X - Height / 2, Y - half), new(X + Height / 2, Y + half)]
+            : [new(X - half, Y - Height / 2), new(X + half, Y + Height / 2)];
+    }
 }
 
 /// <summary>Çokgen / çoklu çizgi: oklar, diyot üçgeni, toprak işareti gibi şekiller. Noktalar [x0, y0, x1, y1, ...].</summary>

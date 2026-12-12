@@ -119,7 +119,8 @@ public sealed class LibraryViewModel : ObservableObject
         _settings = settings;
         _place = place;
         _symbolItems = catalog.All.Where(s => !MYG.Electrical.Symbols.SymbolIds.Legacy.Contains(s.Id)).Select(s => new LibraryItemViewModel(s, catalog, settings.IsFavorite(s.Id))).ToList();
-        _deviceItems = devices.All.Select(t => new LibraryItemViewModel(t, catalog, settings.IsFavorite(t.Id))).ToList();
+        _deviceItems = devices.All.Where(t => !MYG.Electrical.Symbols.SymbolIds.LegacyDevices.Contains(t.Id))
+            .Select(t => new LibraryItemViewModel(t, catalog, settings.IsFavorite(t.Id))).ToList();
         _manufacturers = [AllManufacturers, .. devices.Manufacturers];
         EditCommand = new RelayCommand(p => { if ((p as LibraryItemViewModel ?? Selected) is { IsDevice: true } i) { edit?.Invoke(i); } },
             p => edit is not null && (p as LibraryItemViewModel ?? Selected) is { IsDevice: true });
@@ -262,7 +263,7 @@ public sealed class LibraryViewModel : ObservableObject
                 _symbolItems[i] = new LibraryItemViewModel(s, _catalog, _settings.IsFavorite(s.Id));
             }
         }
-        foreach (var t in _devices.All)
+        foreach (var t in _devices.All.Where(t => !MYG.Electrical.Symbols.SymbolIds.LegacyDevices.Contains(t.Id)))
         {
             var i = _deviceItems.FindIndex(x => x.Id == t.Id);
             if (i < 0)

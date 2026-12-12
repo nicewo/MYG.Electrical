@@ -23,6 +23,15 @@ public sealed class DeviceObject : SymbolObject
     public string PinLabel(string pinId) =>
         PinDesignations.TryGetValue(pinId, out var label) && !string.IsNullOrWhiteSpace(label) ? label : pinId;
 
+    /// <summary>
+    /// Pin işlev yazıları (EPLAN PLC kutusundaki gibi: X0 pininin altında "PANO ACİL STOP"). Anahtar pin kimliği.
+    /// Yerleşime aittir: aynı PLC her projede farklı işlevlerle kullanılır. Kutunun içine, pinin yanına büyük yazılır.
+    /// </summary>
+    public Dictionary<string, string> PinTexts { get; set; } = [];
+
+    /// <summary>Pinin işlev yazısı; yoksa boş.</summary>
+    public string PinText(string pinId) => PinTexts.TryGetValue(pinId, out var t) ? t : string.Empty;
+
     /// <summary>Klemensin blok içindeki numarası (-X1:<b>3</b>); klemens değilse boş.</summary>
     public string TerminalNumber { get; set; } = string.Empty;
 
@@ -82,6 +91,7 @@ public sealed class DeviceObject : SymbolObject
         Reference = Reference,
         Description = Description,
         PinDesignations = new Dictionary<string, string>(PinDesignations),
+        PinTexts = new Dictionary<string, string>(PinTexts),
         TerminalNumber = TerminalNumber,
         LabelPlacement = LabelPlacement,
         LabelOffsetX = LabelOffsetX,

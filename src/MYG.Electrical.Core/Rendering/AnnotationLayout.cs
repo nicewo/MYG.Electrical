@@ -380,6 +380,83 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
         }
     }
 
+    /// <summary>Pin işlev yazısı ile pin arasındaki boşluk (mm): pin numarası bu aralıkta durur.</summary>
+    public const double PinFunctionGap = 6.5;
+
+    /// <summary>
+    /// Pin işlev yazıları (EPLAN PLC kutusu gibi): üst kenardaki pinin altında, alt kenardakinin üstünde ortalı;
+    /// sol/sağ kenardakinin yanında. Kelimeler komşu pine kadar olan genişliğe sığacak şekilde satırlara bölünür
+    /// ("|" veya satır sonu ile elle de bölünebilir). Satır başına bir metin döner.
+    /// </summary>
+    public IEnumerable<PlacedText> PinFunctionTexts(DeviceObject d)
+    {
+        if (d.PinTexts.Count == 0)
+        {
+            yield break;
+        }
+        var h = Text.PinFunctionHeight * d.Scale;
+        var step = h * 1.2;
+        foreach (var cp in d.ConnectionPoints)
+        {
+            if (!d.PinTexts.TryGetValue(cp.Id, out var text) || string.IsNullOrWhiteSpace(text))
+            {
+                continue;
+            }
+            var vertical = cp.Direction is PinDirection.Up or PinDirection.Down;
+            double width;
+            if (vertical)
+            {
+                var gaps = d.ConnectionPoints.Where(o => o != cp && o.Direction == cp.Direction && Math.Abs(o.Y - cp.Y) < 0.1)
+                    .Select(o => Math.Abs(o.X - cp.X)).Where(dx => dx > 0.1).ToList();
+                width = Math.Clamp((gaps.Count > 0 ? gaps.Min() : 25) - 2, 8, 60);
+            }
+            else
+            {
+                width = 40;
+            }
+            var lines = WrapLines(text, width, h);
+            for (var i = 0; i < lines.Count; i++)
+            {
+                var (local, align) = cp.Direction switch
+                {
+                    PinDirection.Up => (new Point2D(cp.X, cp.Y + PinFunctionGap + h / 2 + i * step), TextAlign.Center),
+                    PinDirection.Down => (new Point2D(cp.X, cp.Y - PinFunctionGap - h / 2 - (lines.Count - 1 - i) * step), TextAlign.Center),
+                    PinDirection.Left => (new Point2D(cp.X + PinFunctionGap, cp.Y + (i - (lines.Count - 1) / 2.0) * step), TextAlign.Left),
+                    _ => (new Point2D(cp.X - PinFunctionGap, cp.Y + (i - (lines.Count - 1) / 2.0) * step), TextAlign.Right),
+                };
+                yield return new PlacedText(lines[i], d.LocalToGlobal(local), h, align, false);
+            }
+        }
+    }
+
+    /// <summary>Metni genişliğe göre satırlara böler; "|" ve satır sonu zorunlu bölmedir. Tek kelime uzunsa taşar.</summary>
+    public static IReadOnlyList<string> WrapLines(string text, double width, double height)
+    {
+        var max = Math.Max(3, (int)Math.Floor(width / (height * GeometryConstants.AverageCharWidthRatio)));
+        var lines = new List<string>();
+        foreach (var part in text.Replace("\r", "").Split(['\n', '|'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var current = string.Empty;
+            foreach (var word in part.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (current.Length > 0 && current.Length + 1 + word.Length > max)
+                {
+                    lines.Add(current);
+                    current = word;
+                }
+                else
+                {
+                    current = current.Length == 0 ? word : current + " " + word;
+                }
+            }
+            if (current.Length > 0)
+            {
+                lines.Add(current);
+            }
+        }
+        return lines;
+    }
+
     /// <summary>Tasarım pininin bağlantı adı: kullanıcı yeri/boyu yoksa ucun yanında, kalın.</summary>
     public PlacedText DesignPinName(DevicePinObject p)
     {

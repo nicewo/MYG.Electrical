@@ -43,6 +43,7 @@ public static class ProjectValidator
         text.WireNumberHeight = TextSettings.Clamp(text.WireNumberHeight);
         text.PotentialNameHeight = TextSettings.Clamp(text.PotentialNameHeight);
         text.LinkHeight = TextSettings.Clamp(text.LinkHeight);
+        text.PinFunctionHeight = TextSettings.Clamp(text.PinFunctionHeight);
         doc.Devices ??= [];
         doc.Symbols ??= [];
         foreach (var bad in doc.Symbols.Where(s => s is null || Symbols.SymbolLibraryLoader.Validate(s) is not null).ToList())

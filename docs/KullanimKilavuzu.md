@@ -169,6 +169,25 @@ kontaklar (`NO 13-14; NC 21-22; CO 11-12-14`) ve özellikler (her satırda `Gü�
 - Sağ tık → **Kütüphaneden sil**: yalnız kendi cihazlarınız silinir. Projelerdeki cihazlar silinmez (sembol
   projeye gömülüdür).
 
+## 5-PLC. PLC ve G/Ç modülleri (EPLAN düzeni)
+
+Cihazlar → **PLC ve Otomasyon / PLC (EPLAN düzeni)**: firma EPLAN projelerindeki gibi A4 yatay sayfaya tek kutu
+(sayfanın soluna, x ≈ 25 mm'ye koyun): üst kenarda 8 giriş, alt kenarda 8 çıkış (25 mm aralık), solda besleme ve
+haberleşme uçları, sağda ortak uçlar (S/S, C0, COM, UP/ZP, 3L+/3M), içinde dik model yazısı.
+
+- **Hazır modeller:** Delta AS228T/P/R-A, DVP12SE11R/T, DVP12SA211R/T, DVP12SA11R; Siemens CPU 1211C, 1212C,
+  1214C DC/DC/DC ve DC/DC/RLY; VEICHI VC5-1616MAT, VC-0808ENT/ENR, VC-0016ENT, VC-1600ENN, VH210-0808TN,
+  VH-0808ETN; ayrıca markasız 8/16 kanallı CPU, giriş, çıkış, analog modüller.
+- **8'den fazla kanal:** cihaz sayfa başına bir parçadır (AS228T: 1. sayfa X0.0–X0.7 / Y0.0–Y0.7, 2. sayfa X0.8–X0.15 /
+  Y0.8–Y0.11). İkinci parçayı Semboller sekmesinden aynı kategoriden alıp aynı etiketi verin.
+- **Pin işlevi:** pin kodunun (X0.0) altındaki büyük yazı ("PANO ACİL STOP") yerleşime aittir: kutunun içinde kanalın
+  yerine çift tıklayıp yazın (Shift+Enter yeni satır) veya sağ paneldeki **Pin işlevleri** bölümünden girin. Uzun
+  yazı kanal genişliğine göre satırlara bölünür; "|" ile elle de bölünür. Boyu: Yazılar → Pin işlev yazısı.
+- Genişleme modüllerinde pin adı modül üzerindeki addır (X0…X7); gerçek PLC adresi modülün sırasına göre değişir,
+  pin işlevine yazabilirsiniz.
+- VC5'in çıkış ortak uçları (COM0–COM2) VC ailesi düzenine göre çizildi; kendi kılavuzunuzdan doğrulayın.
+- Eski küçük PLC kutuları (iec.plc.cpu, di8, do8…) listeden kaldırıldı; eski projelerde çalışmaya devam eder.
+
 ## 5a. Kendi PLC'nizi / cihazınızı çizmek (EPLAN tarzı)
 
 Kütüphanede olmayan bir PLC'yi (ör. **Delta AS228T**) sayfada çizip kütüphaneye ekleyebilirsiniz:

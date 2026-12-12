@@ -4,6 +4,28 @@ namespace MYG.Electrical.Core.Editing;
 
 public sealed partial class EditorSession
 {
+    /// <summary>Pin işlev yazısını değiştirir (boş metin siler). Geri alınabilir.</summary>
+    public void SetPinText(Model.DeviceObject d, string pinId, string text)
+    {
+        text = text.Trim();
+        if (d.PinText(pinId) == text)
+        {
+            return;
+        }
+        var before = new Dictionary<string, string>(d.PinTexts);
+        var after = new Dictionary<string, string>(d.PinTexts);
+        if (text.Length == 0)
+        {
+            after.Remove(pinId);
+        }
+        else
+        {
+            after[pinId] = text;
+        }
+        var page = Document.Pages.FirstOrDefault(p => p.Objects.Contains(d)) ?? ActivePage;
+        Execute(new SetPropertyCommand<Dictionary<string, string>>($"Pin işlevi {d.PinLabel(pinId)}", v => d.PinTexts = v, before, after, d, page), [d.Id]);
+    }
+
     /// <summary>
     /// Kütüphanede düzenlenen cihazın ticari bilgilerini projede o şablondan konmuş cihazlara uygular
     /// (üretici, model, sipariş no, kategori, katalog). Açıklama yalnızca projede değiştirilmediyse güncellenir.

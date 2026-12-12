@@ -170,6 +170,17 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 AddSymbolTransformRows(d, Num);
                 AddLabelRows(d);
                 AddDeviceRecordRows(d);
+                // PLC kanalları: pin kodu ve işlevi (EPLAN kutusundaki gibi kutunun içinde yazılır)
+                var io = d.ConnectionPoints.Where(c => c.Function is PinFunction.Input or PinFunction.Output || d.PinText(c.Id).Length > 0).ToList();
+                if (io.Count > 0)
+                {
+                    Out.Add(new SectionRow("Pin işlevleri (kutuda yazılır; \"|\" ile satır böl)"));
+                    foreach (var c in io)
+                    {
+                        var pinId = c.Id;
+                        Out.Add(new TextRow(d.PinLabel(pinId), () => d.PinText(pinId), v => s.SetPinText(d, pinId, v)));
+                    }
+                }
                 Out.Add(new SectionRow("Bağlantı noktaları"));
                 foreach (var pin in d.ConnectionPoints)
                 {
@@ -777,6 +788,7 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         Out.Add(Height("Kablo numarası (mm)", () => text.WireNumberHeight, v => text.WireNumberHeight = v));
         Out.Add(Height("Potansiyel adı (mm)", () => text.PotentialNameHeight, v => text.PotentialNameHeight = v));
         Out.Add(Height("Sayfa bağlantısı (mm)", () => text.LinkHeight, v => text.LinkHeight = v));
+        Out.Add(Height("Pin işlev yazısı (mm)", () => text.PinFunctionHeight, v => text.PinFunctionHeight = v));
         Out.Add(new ButtonRow("EPLAN ölçüleri (Tahoma; tanım 2,5 · alt satır 1,8 · kablo 1,4)", () =>
         {
             var eplan = text.Clone();
@@ -791,6 +803,7 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 text.WireNumberHeight = v.WireNumberHeight;
                 text.PotentialNameHeight = v.PotentialNameHeight;
                 text.LinkHeight = v.LinkHeight;
+                text.PinFunctionHeight = v.PinFunctionHeight;
             }, eplan);
             foreach (var row in Rows)
             {

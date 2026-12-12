@@ -749,7 +749,9 @@ public sealed class ProjectGenerator
         }
         Bar("+24VDC", 20, outgoing, [.. plusTaps]);
 
-        Put(symbol, PlcX, PlcY, unit.Reference);
+        var box = Put(symbol, PlcX, PlcY, unit.Reference);
+        // Kanal işlevleri pin işlev yazısı olarak (yerinde düzenlenebilir); boş kanal YEDEK
+        box.PinTexts = inSlots.Concat(outSlots).ToDictionary(x => x.Address, x => x.Signal?.Name ?? "YEDEK");
         if (part == 0)
         {
             Part(unit.Reference, unit.Part);
@@ -850,12 +852,10 @@ public sealed class ProjectGenerator
         for (var i = 0; i < inputs.Count; i++)
         {
             pins.Add(Pin(inputs[i].Address, ChannelX(i), 0, PinDirection.Up, PinFunction.Input, inputs[i].Address));
-            prims.Add(Txt(ChannelX(i) + 1, 9, Lines(inputs[i].Signal?.Name ?? "YEDEK"), 2.2, left: true));
         }
         for (var i = 0; i < outputs.Count; i++)
         {
             pins.Add(Pin(outputs[i].Address, ChannelX(i), 50, PinDirection.Down, PinFunction.Output, outputs[i].Address));
-            prims.Add(Txt(ChannelX(i) + 1, 34, Lines(outputs[i].Signal?.Name ?? "YEDEK"), 2.2, left: true));
         }
         prims.AddRange(pins.Select(p => new CirclePrimitive(p.X, p.Y, 0.7)));
         var def = new SymbolDefinition
@@ -939,30 +939,6 @@ public sealed class ProjectGenerator
 
     private static TextPrimitive Txt(double x, double y, string text, double h, double rotation = 0, bool left = false) =>
         new(x, y, text, h) { Rotation = rotation, LeftAligned = left };
-
-    /// <summary>Kanal yazısı: kelimeler en çok 3 satıra, satır ~11 karakter.</summary>
-    private static string Lines(string text)
-    {
-        var lines = new List<string>();
-        var current = string.Empty;
-        foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (current.Length > 0 && current.Length + 1 + word.Length > 11)
-            {
-                lines.Add(current);
-                current = word;
-            }
-            else
-            {
-                current = current.Length == 0 ? word : current + " " + word;
-            }
-        }
-        if (current.Length > 0)
-        {
-            lines.Add(current);
-        }
-        return string.Join("\n", lines.Take(3));
-    }
 
     // ───────────── HMI ─────────────
 

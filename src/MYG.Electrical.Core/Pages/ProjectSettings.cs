@@ -107,6 +107,9 @@ public sealed class TextSettings
     /// <summary>Sayfa bağlantısı adı ve karşı uç referansı.</summary>
     public double LinkHeight { get; set; } = 2.5;
 
+    /// <summary>Pin işlev yazısı (PLC kutusunda kanalın işlevi: "PANO ACİL STOP").</summary>
+    public double PinFunctionHeight { get; set; } = 3.0;
+
     public static double Clamp(double h) => double.IsFinite(h) ? Math.Clamp(h, MinHeight, MaxHeight) : 2.5;
 
     /// <summary>
@@ -123,6 +126,7 @@ public sealed class TextSettings
         WireNumberHeight = 1.4;
         PotentialNameHeight = 2.5;
         LinkHeight = 2.5;
+        PinFunctionHeight = 3.0;
     }
 
     public TextSettings Clone() => (TextSettings)MemberwiseClone();

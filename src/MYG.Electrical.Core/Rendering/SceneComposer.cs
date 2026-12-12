@@ -467,6 +467,10 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
                 sink.DrawText(t.Text, t.Position, t.Height, Colors.PinText, t.Align, false, t.Rotation);
             }
         }
+        foreach (var t in layout.PinFunctionTexts(d))
+        {
+            sink.DrawText(t.Text, t.Position, t.Height, Colors.Text, t.Align, false, t.Rotation);
+        }
     }
 
     /// <summary>

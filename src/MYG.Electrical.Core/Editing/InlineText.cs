@@ -26,6 +26,7 @@ public enum InlineTextKind
     DeviceModel,
     BoxReference,
     BoxDescription,
+    DevicePinText,
 }
 
 /// <summary>
@@ -33,7 +34,7 @@ public enum InlineTextKind
 /// aynı boy ve hizada açılır).
 /// </summary>
 public sealed record InlineTextTarget(InlineTextKind Kind, DrawingObject? Owner, string Text, PlacedText Placement, bool Multiline,
-    WireConnection? Wire = null)
+    WireConnection? Wire = null, string? PinId = null)
 {
     /// <summary>Kullanıcıya gösterilen ad (durum çubuğu, geri alma).</summary>
     public string Title => Kind switch
@@ -49,6 +50,7 @@ public sealed record InlineTextTarget(InlineTextKind Kind, DrawingObject? Owner,
         InlineTextKind.DeviceModel => "Model",
         InlineTextKind.BoxReference => "Kutu tanımı",
         InlineTextKind.BoxDescription => "Kutu açıklaması",
+        InlineTextKind.DevicePinText => "Pin işlevi",
         InlineTextKind.WireNumber => "Kablo no",
         InlineTextKind.PotentialName => "Potansiyel adı",
         InlineTextKind.PageLinkName => "Bağlantı adı",
@@ -139,6 +141,10 @@ public sealed partial class EditorSession
                             }
                         }
                     }
+                    if (FindPinText(d, layout, Hit) is { } pinText)
+                    {
+                        return pinText;
+                    }
                     if (TerminalStrips.IsTerminal(d) && layout.PinLabels(d).FirstOrDefault() is { } number && Hit(number.Bounds))
                     {
                         return new(InlineTextKind.TerminalNumber, d, d.TerminalNumber, number, Multiline: false);
@@ -186,6 +192,34 @@ public sealed partial class EditorSession
         return null;
     }
 
+    /// <summary>
+    /// Pin işlev yazısı: yazılı olanın üstüne ya da (giriş/çıkış pinlerinde) yazının geleceği yere çift tık.
+    /// Düzenleme kutusu ilk satırın yerinde, çok satırlı açılır.
+    /// </summary>
+    private static InlineTextTarget? FindPinText(DeviceObject d, AnnotationLayout layout, Func<Rect2D, bool> hit)
+    {
+        foreach (var cp in d.ConnectionPoints)
+        {
+            var text = d.PinText(cp.Id);
+            var editable = text.Length > 0 || cp.Function is PinFunction.Input or PinFunction.Output;
+            if (!editable)
+            {
+                continue;
+            }
+            // Yazının (yoksa örnek yazının) satırları bu pin için hesaplanır
+            var probe = (DeviceObject)d.CloneWithNewId();
+            probe.PinTexts = new Dictionary<string, string> { [cp.Id] = text.Length > 0 ? text : "XXXXXX" };
+            var lines = layout.PinFunctionTexts(probe).ToList();
+            if (lines.Count == 0 || !lines.Any(l => hit(l.Bounds)))
+            {
+                continue;
+            }
+            var first = lines[0] with { Text = text };
+            return new(InlineTextKind.DevicePinText, d, text, first, Multiline: true, PinId: cp.Id);
+        }
+        return null;
+    }
+
     /// <summary>Cihaz etiketi başka yerleşimlerde (kontak, PLC kanalı...) de kullanılıyor mu.</summary>
     public bool ReferenceIsShared(DeviceObject d) =>
         DeviceRegistry.Placements(Document, d.Reference).Any(x => !ReferenceEquals(x.Placement, d));
@@ -226,6 +260,9 @@ public sealed partial class EditorSession
                 return null;
             case (InlineTextKind.PinDescription, DevicePinObject p):
                 SetProperty(p, "Pin açıklaması", () => p.Description, x => p.Description = x, text);
+                return null;
+            case (InlineTextKind.DevicePinText, DeviceObject d) when target.PinId is { } pinId:
+                SetPinText(d, pinId, text);
                 return null;
             case (InlineTextKind.TerminalNumber, DeviceObject d):
                 SetProperty(d, "Klemens no", () => d.TerminalNumber, x => d.TerminalNumber = x, text);
