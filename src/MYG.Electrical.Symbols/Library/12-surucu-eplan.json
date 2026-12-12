@@ -1,0 +1,2080 @@
+{
+  "formatVersion": 1,
+  "library": "MYG IEC 60617 sürücü (EPLAN)",
+  "version": "1.0.0",
+  "title": "Sürücüler (EPLAN düzeni)",
+  "symbols": [
+    {
+      "id": "vfd.veichi.ac10",
+      "name": "AC10",
+      "category": "Motor ve Sürücü/VEICHI",
+      "description": "Genel amaçlı inverter. Röle TA-TC (NO) / TB-TC (NC), Y açık kollektör çıkış, X1–X4 dijital giriş, AI / AO, RS-485 A+ B-. 1 faz modelde (S2) şebeke R/L ve T/N uçlarına bağlanır.",
+      "keywords": [
+        "VEICHI",
+        "AC10",
+        "inverter",
+        "VFD",
+        "sürücü"
+      ],
+      "referencePrefix": "T",
+      "referencePosition": "left",
+      "primitives": [
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 70,
+          "height": 70
+        },
+        {
+          "kind": "text",
+          "x": 30,
+          "y": 35,
+          "text": "VEICHI AC10",
+          "height": 4.5,
+          "rotation": 270
+        },
+        {
+          "kind": "circle",
+          "centerX": 10,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 20,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 30,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 40,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 10,
+          "centerY": 70,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 20,
+          "centerY": 70,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 30,
+          "centerY": 70,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 40,
+          "centerY": 70,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 50,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 55,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 50,
+          "centerY": 70,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 55,
+          "centerY": 70,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 10,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 15,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 20,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 25,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 30,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 35,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 40,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 45,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 50,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 55,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 60,
+          "radius": 0.7
+        }
+      ],
+      "pins": [
+        {
+          "id": "R/L",
+          "x": 10,
+          "y": 0,
+          "direction": "up",
+          "function": "power",
+          "labelX": 11,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "S",
+          "x": 20,
+          "y": 0,
+          "direction": "up",
+          "function": "power",
+          "labelX": 21,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "T/N",
+          "x": 30,
+          "y": 0,
+          "direction": "up",
+          "function": "power",
+          "labelX": 31,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "PE",
+          "x": 40,
+          "y": 0,
+          "direction": "up",
+          "function": "protectiveEarth",
+          "labelX": 41,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "U",
+          "x": 10,
+          "y": 70,
+          "direction": "down",
+          "function": "power",
+          "labelX": 11,
+          "labelY": 67.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "V",
+          "x": 20,
+          "y": 70,
+          "direction": "down",
+          "function": "power",
+          "labelX": 21,
+          "labelY": 67.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "W",
+          "x": 30,
+          "y": 70,
+          "direction": "down",
+          "function": "power",
+          "labelX": 31,
+          "labelY": 67.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "PE2",
+          "x": 40,
+          "y": 70,
+          "direction": "down",
+          "function": "protectiveEarth",
+          "labelX": 41,
+          "labelY": 67.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "A+",
+          "x": 50,
+          "y": 0,
+          "direction": "up",
+          "function": "communication",
+          "labelX": 50,
+          "labelY": 1.6,
+          "labelAlign": "right",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "B-",
+          "x": 55,
+          "y": 0,
+          "direction": "up",
+          "function": "communication",
+          "labelX": 55,
+          "labelY": 1.6,
+          "labelAlign": "right",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "10V",
+          "x": 50,
+          "y": 70,
+          "direction": "down",
+          "labelX": 50,
+          "labelY": 68.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "AI",
+          "x": 55,
+          "y": 70,
+          "direction": "down",
+          "function": "input",
+          "labelX": 55,
+          "labelY": 68.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "TA",
+          "x": 70,
+          "y": 10,
+          "direction": "right",
+          "function": "contactNo",
+          "labelX": 68.4,
+          "labelY": 10,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "TB",
+          "x": 70,
+          "y": 15,
+          "direction": "right",
+          "function": "contactNc",
+          "labelX": 68.4,
+          "labelY": 15,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "TC",
+          "x": 70,
+          "y": 20,
+          "direction": "right",
+          "function": "contactCommon",
+          "labelX": 68.4,
+          "labelY": 20,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "Y",
+          "x": 70,
+          "y": 25,
+          "direction": "right",
+          "function": "output",
+          "labelX": 68.4,
+          "labelY": 25,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "24V",
+          "x": 70,
+          "y": 30,
+          "direction": "right",
+          "function": "supplyPositive",
+          "labelX": 68.4,
+          "labelY": 30,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "GND",
+          "x": 70,
+          "y": 35,
+          "direction": "right",
+          "function": "supplyNegative",
+          "labelX": 68.4,
+          "labelY": 35,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "X1",
+          "x": 70,
+          "y": 40,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 40,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "X2",
+          "x": 70,
+          "y": 45,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 45,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "X3",
+          "x": 70,
+          "y": 50,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 50,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "X4",
+          "x": 70,
+          "y": 55,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 55,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "AO",
+          "x": 70,
+          "y": 60,
+          "direction": "right",
+          "function": "output",
+          "labelX": 68.4,
+          "labelY": 60,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        }
+      ]
+    },
+    {
+      "id": "vfd.veichi.ac310",
+      "name": "AC310",
+      "category": "Motor ve Sürücü/VEICHI",
+      "description": "Genel amaçlı vektör inverter. Röle TA-TC (NO) / TB-TC (NC), Y1 çıkış, X1–X7 dijital giriş (PLC ucu sink/source seçimi), AI1 AI2 / AO1 AO2, RS-485 A+ B-. Klemens adları VEICHI AC300/AC70 düzenine göre; kılavuzdan doğrulayın.",
+      "keywords": [
+        "VEICHI",
+        "AC310",
+        "inverter",
+        "VFD",
+        "sürücü"
+      ],
+      "referencePrefix": "T",
+      "referencePosition": "left",
+      "primitives": [
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 70,
+          "height": 95
+        },
+        {
+          "kind": "text",
+          "x": 30,
+          "y": 47.5,
+          "text": "VEICHI AC310",
+          "height": 4.5,
+          "rotation": 270
+        },
+        {
+          "kind": "circle",
+          "centerX": 10,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 20,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 30,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 40,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 10,
+          "centerY": 95,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 20,
+          "centerY": 95,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 30,
+          "centerY": 95,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 40,
+          "centerY": 95,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 50,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 55,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 50,
+          "centerY": 95,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 55,
+          "centerY": 95,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 60,
+          "centerY": 95,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 65,
+          "centerY": 95,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 10,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 15,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 20,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 25,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 30,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 35,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 40,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 45,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 50,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 55,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 60,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 65,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 70,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 75,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 80,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 85,
+          "radius": 0.7
+        }
+      ],
+      "pins": [
+        {
+          "id": "R",
+          "x": 10,
+          "y": 0,
+          "direction": "up",
+          "function": "power",
+          "labelX": 11,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "S",
+          "x": 20,
+          "y": 0,
+          "direction": "up",
+          "function": "power",
+          "labelX": 21,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "T",
+          "x": 30,
+          "y": 0,
+          "direction": "up",
+          "function": "power",
+          "labelX": 31,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "PE",
+          "x": 40,
+          "y": 0,
+          "direction": "up",
+          "function": "protectiveEarth",
+          "labelX": 41,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "U",
+          "x": 10,
+          "y": 95,
+          "direction": "down",
+          "function": "power",
+          "labelX": 11,
+          "labelY": 92.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "V",
+          "x": 20,
+          "y": 95,
+          "direction": "down",
+          "function": "power",
+          "labelX": 21,
+          "labelY": 92.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "W",
+          "x": 30,
+          "y": 95,
+          "direction": "down",
+          "function": "power",
+          "labelX": 31,
+          "labelY": 92.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "PE2",
+          "x": 40,
+          "y": 95,
+          "direction": "down",
+          "function": "protectiveEarth",
+          "labelX": 41,
+          "labelY": 92.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "A+",
+          "x": 50,
+          "y": 0,
+          "direction": "up",
+          "function": "communication",
+          "labelX": 50,
+          "labelY": 1.6,
+          "labelAlign": "right",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "B-",
+          "x": 55,
+          "y": 0,
+          "direction": "up",
+          "function": "communication",
+          "labelX": 55,
+          "labelY": 1.6,
+          "labelAlign": "right",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "+10V",
+          "x": 50,
+          "y": 95,
+          "direction": "down",
+          "labelX": 50,
+          "labelY": 93.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "GND",
+          "x": 55,
+          "y": 95,
+          "direction": "down",
+          "function": "supplyNegative",
+          "labelX": 55,
+          "labelY": 93.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "AI1",
+          "x": 60,
+          "y": 95,
+          "direction": "down",
+          "function": "input",
+          "labelX": 60,
+          "labelY": 93.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "AI2",
+          "x": 65,
+          "y": 95,
+          "direction": "down",
+          "function": "input",
+          "labelX": 65,
+          "labelY": 93.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "TA",
+          "x": 70,
+          "y": 10,
+          "direction": "right",
+          "function": "contactNo",
+          "labelX": 68.4,
+          "labelY": 10,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "TB",
+          "x": 70,
+          "y": 15,
+          "direction": "right",
+          "function": "contactNc",
+          "labelX": 68.4,
+          "labelY": 15,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "TC",
+          "x": 70,
+          "y": 20,
+          "direction": "right",
+          "function": "contactCommon",
+          "labelX": 68.4,
+          "labelY": 20,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "Y1",
+          "x": 70,
+          "y": 25,
+          "direction": "right",
+          "function": "output",
+          "labelX": 68.4,
+          "labelY": 25,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "+24V",
+          "x": 70,
+          "y": 30,
+          "direction": "right",
+          "function": "supplyPositive",
+          "labelX": 68.4,
+          "labelY": 30,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "COM",
+          "x": 70,
+          "y": 35,
+          "direction": "right",
+          "function": "supplyNegative",
+          "labelX": 68.4,
+          "labelY": 35,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "PLC",
+          "x": 70,
+          "y": 40,
+          "direction": "right",
+          "function": "contactCommon",
+          "labelX": 68.4,
+          "labelY": 40,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "X1",
+          "x": 70,
+          "y": 45,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 45,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "X2",
+          "x": 70,
+          "y": 50,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 50,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "X3",
+          "x": 70,
+          "y": 55,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 55,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "X4",
+          "x": 70,
+          "y": 60,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 60,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "X5",
+          "x": 70,
+          "y": 65,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 65,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "X6",
+          "x": 70,
+          "y": 70,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 70,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "X7",
+          "x": 70,
+          "y": 75,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 75,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "AO1",
+          "x": 70,
+          "y": 80,
+          "direction": "right",
+          "function": "output",
+          "labelX": 68.4,
+          "labelY": 80,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "AO2",
+          "x": 70,
+          "y": 85,
+          "direction": "right",
+          "function": "output",
+          "labelX": 68.4,
+          "labelY": 85,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        }
+      ]
+    },
+    {
+      "id": "vfd.delta.me300",
+      "name": "ME300",
+      "category": "Motor ve Sürücü/Delta",
+      "description": "Kompakt vektör sürücü. Röle RA-RC (NO) / RB-RC (NC), MO1 çıkış (MCM), MI1–MI5 dijital giriş (DCM ortak, fabrika NPN), AVI analog giriş, AFM analog çıkış, S1 S2 güvenli tork kesme. RS-485 RJ45 soketten.",
+      "keywords": [
+        "Delta",
+        "ME300",
+        "VFD",
+        "inverter",
+        "sürücü"
+      ],
+      "referencePrefix": "T",
+      "referencePosition": "left",
+      "primitives": [
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 70,
+          "height": 80
+        },
+        {
+          "kind": "text",
+          "x": 30,
+          "y": 40,
+          "text": "DELTA ME300",
+          "height": 4.5,
+          "rotation": 270
+        },
+        {
+          "kind": "circle",
+          "centerX": 10,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 20,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 30,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 40,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 10,
+          "centerY": 80,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 20,
+          "centerY": 80,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 30,
+          "centerY": 80,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 40,
+          "centerY": 80,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 50,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 55,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 50,
+          "centerY": 80,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 55,
+          "centerY": 80,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 60,
+          "centerY": 80,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 10,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 15,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 20,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 25,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 30,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 35,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 40,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 45,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 50,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 55,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 60,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 65,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 70,
+          "radius": 0.7
+        }
+      ],
+      "pins": [
+        {
+          "id": "R/L1",
+          "x": 10,
+          "y": 0,
+          "direction": "up",
+          "function": "power",
+          "labelX": 11,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "S/L2",
+          "x": 20,
+          "y": 0,
+          "direction": "up",
+          "function": "power",
+          "labelX": 21,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "T/L3",
+          "x": 30,
+          "y": 0,
+          "direction": "up",
+          "function": "power",
+          "labelX": 31,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "PE",
+          "x": 40,
+          "y": 0,
+          "direction": "up",
+          "function": "protectiveEarth",
+          "labelX": 41,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "U/T1",
+          "x": 10,
+          "y": 80,
+          "direction": "down",
+          "function": "power",
+          "labelX": 11,
+          "labelY": 77.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "V/T2",
+          "x": 20,
+          "y": 80,
+          "direction": "down",
+          "function": "power",
+          "labelX": 21,
+          "labelY": 77.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "W/T3",
+          "x": 30,
+          "y": 80,
+          "direction": "down",
+          "function": "power",
+          "labelX": 31,
+          "labelY": 77.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "PE2",
+          "x": 40,
+          "y": 80,
+          "direction": "down",
+          "function": "protectiveEarth",
+          "labelX": 41,
+          "labelY": 77.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "S1",
+          "x": 50,
+          "y": 0,
+          "direction": "up",
+          "labelX": 50,
+          "labelY": 1.6,
+          "labelAlign": "right",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "S2",
+          "x": 55,
+          "y": 0,
+          "direction": "up",
+          "labelX": 55,
+          "labelY": 1.6,
+          "labelAlign": "right",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "+10V",
+          "x": 50,
+          "y": 80,
+          "direction": "down",
+          "labelX": 50,
+          "labelY": 78.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "AVI",
+          "x": 55,
+          "y": 80,
+          "direction": "down",
+          "function": "input",
+          "labelX": 55,
+          "labelY": 78.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "ACM",
+          "x": 60,
+          "y": 80,
+          "direction": "down",
+          "function": "supplyNegative",
+          "labelX": 60,
+          "labelY": 78.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "RA",
+          "x": 70,
+          "y": 10,
+          "direction": "right",
+          "function": "contactNo",
+          "labelX": 68.4,
+          "labelY": 10,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "RB",
+          "x": 70,
+          "y": 15,
+          "direction": "right",
+          "function": "contactNc",
+          "labelX": 68.4,
+          "labelY": 15,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "RC",
+          "x": 70,
+          "y": 20,
+          "direction": "right",
+          "function": "contactCommon",
+          "labelX": 68.4,
+          "labelY": 20,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MO1",
+          "x": 70,
+          "y": 25,
+          "direction": "right",
+          "function": "output",
+          "labelX": 68.4,
+          "labelY": 25,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MCM",
+          "x": 70,
+          "y": 30,
+          "direction": "right",
+          "function": "contactCommon",
+          "labelX": 68.4,
+          "labelY": 30,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "+24V",
+          "x": 70,
+          "y": 35,
+          "direction": "right",
+          "function": "supplyPositive",
+          "labelX": 68.4,
+          "labelY": 35,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "DCM",
+          "x": 70,
+          "y": 40,
+          "direction": "right",
+          "function": "supplyNegative",
+          "labelX": 68.4,
+          "labelY": 40,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MI1",
+          "x": 70,
+          "y": 45,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 45,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MI2",
+          "x": 70,
+          "y": 50,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 50,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MI3",
+          "x": 70,
+          "y": 55,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 55,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MI4",
+          "x": 70,
+          "y": 60,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 60,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MI5",
+          "x": 70,
+          "y": 65,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 65,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "AFM",
+          "x": 70,
+          "y": 70,
+          "direction": "right",
+          "function": "output",
+          "labelX": 68.4,
+          "labelY": 70,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        }
+      ]
+    },
+    {
+      "id": "vfd.delta.ms300",
+      "name": "MS300",
+      "category": "Motor ve Sürücü/Delta",
+      "description": "Kompakt vektör sürücü. Röle RA-RC (NO) / RB-RC (NC), MO1 MO2 çıkış (MCM), DFM darbe çıkışı, MI1–MI7 dijital giriş (MI7 darbe girişi, DCM ortak), AVI ACI analog giriş, AFM analog çıkış, RS-485 SG+ SG-, S1 S2 güvenli tork kesme.",
+      "keywords": [
+        "Delta",
+        "MS300",
+        "VFD",
+        "inverter",
+        "sürücü"
+      ],
+      "referencePrefix": "T",
+      "referencePosition": "left",
+      "primitives": [
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 70,
+          "height": 105
+        },
+        {
+          "kind": "text",
+          "x": 30,
+          "y": 52.5,
+          "text": "DELTA MS300",
+          "height": 4.5,
+          "rotation": 270
+        },
+        {
+          "kind": "circle",
+          "centerX": 10,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 20,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 30,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 40,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 10,
+          "centerY": 105,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 20,
+          "centerY": 105,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 30,
+          "centerY": 105,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 40,
+          "centerY": 105,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 50,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 55,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 60,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 65,
+          "centerY": 0,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 50,
+          "centerY": 105,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 55,
+          "centerY": 105,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 60,
+          "centerY": 105,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 65,
+          "centerY": 105,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 10,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 15,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 20,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 25,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 30,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 35,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 40,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 45,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 50,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 55,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 60,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 65,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 70,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 75,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 80,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 85,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 90,
+          "radius": 0.7
+        },
+        {
+          "kind": "circle",
+          "centerX": 70,
+          "centerY": 95,
+          "radius": 0.7
+        }
+      ],
+      "pins": [
+        {
+          "id": "R/L1",
+          "x": 10,
+          "y": 0,
+          "direction": "up",
+          "function": "power",
+          "labelX": 11,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "S/L2",
+          "x": 20,
+          "y": 0,
+          "direction": "up",
+          "function": "power",
+          "labelX": 21,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "T/L3",
+          "x": 30,
+          "y": 0,
+          "direction": "up",
+          "function": "power",
+          "labelX": 31,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "PE",
+          "x": 40,
+          "y": 0,
+          "direction": "up",
+          "function": "protectiveEarth",
+          "labelX": 41,
+          "labelY": 2.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "U/T1",
+          "x": 10,
+          "y": 105,
+          "direction": "down",
+          "function": "power",
+          "labelX": 11,
+          "labelY": 102.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "V/T2",
+          "x": 20,
+          "y": 105,
+          "direction": "down",
+          "function": "power",
+          "labelX": 21,
+          "labelY": 102.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "W/T3",
+          "x": 30,
+          "y": 105,
+          "direction": "down",
+          "function": "power",
+          "labelX": 31,
+          "labelY": 102.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "PE2",
+          "x": 40,
+          "y": 105,
+          "direction": "down",
+          "function": "protectiveEarth",
+          "labelX": 41,
+          "labelY": 102.5,
+          "labelAlign": "left",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "SG+",
+          "x": 50,
+          "y": 0,
+          "direction": "up",
+          "function": "communication",
+          "labelX": 50,
+          "labelY": 1.6,
+          "labelAlign": "right",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "SG-",
+          "x": 55,
+          "y": 0,
+          "direction": "up",
+          "function": "communication",
+          "labelX": 55,
+          "labelY": 1.6,
+          "labelAlign": "right",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "S1",
+          "x": 60,
+          "y": 0,
+          "direction": "up",
+          "labelX": 60,
+          "labelY": 1.6,
+          "labelAlign": "right",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "S2",
+          "x": 65,
+          "y": 0,
+          "direction": "up",
+          "labelX": 65,
+          "labelY": 1.6,
+          "labelAlign": "right",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "+10V",
+          "x": 50,
+          "y": 105,
+          "direction": "down",
+          "labelX": 50,
+          "labelY": 103.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "AVI",
+          "x": 55,
+          "y": 105,
+          "direction": "down",
+          "function": "input",
+          "labelX": 55,
+          "labelY": 103.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "ACI",
+          "x": 60,
+          "y": 105,
+          "direction": "down",
+          "function": "input",
+          "labelX": 60,
+          "labelY": 103.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "ACM",
+          "x": 65,
+          "y": 105,
+          "direction": "down",
+          "function": "supplyNegative",
+          "labelX": 65,
+          "labelY": 103.4,
+          "labelAlign": "left",
+          "labelRotation": 270,
+          "labelHeight": 1.8
+        },
+        {
+          "id": "RA",
+          "x": 70,
+          "y": 10,
+          "direction": "right",
+          "function": "contactNo",
+          "labelX": 68.4,
+          "labelY": 10,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "RB",
+          "x": 70,
+          "y": 15,
+          "direction": "right",
+          "function": "contactNc",
+          "labelX": 68.4,
+          "labelY": 15,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "RC",
+          "x": 70,
+          "y": 20,
+          "direction": "right",
+          "function": "contactCommon",
+          "labelX": 68.4,
+          "labelY": 20,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MO1",
+          "x": 70,
+          "y": 25,
+          "direction": "right",
+          "function": "output",
+          "labelX": 68.4,
+          "labelY": 25,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MO2",
+          "x": 70,
+          "y": 30,
+          "direction": "right",
+          "function": "output",
+          "labelX": 68.4,
+          "labelY": 30,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MCM",
+          "x": 70,
+          "y": 35,
+          "direction": "right",
+          "function": "contactCommon",
+          "labelX": 68.4,
+          "labelY": 35,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "DFM",
+          "x": 70,
+          "y": 40,
+          "direction": "right",
+          "function": "output",
+          "labelX": 68.4,
+          "labelY": 40,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "+24V",
+          "x": 70,
+          "y": 45,
+          "direction": "right",
+          "function": "supplyPositive",
+          "labelX": 68.4,
+          "labelY": 45,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "DCM",
+          "x": 70,
+          "y": 50,
+          "direction": "right",
+          "function": "supplyNegative",
+          "labelX": 68.4,
+          "labelY": 50,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MI1",
+          "x": 70,
+          "y": 55,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 55,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MI2",
+          "x": 70,
+          "y": 60,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 60,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MI3",
+          "x": 70,
+          "y": 65,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 65,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MI4",
+          "x": 70,
+          "y": 70,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 70,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MI5",
+          "x": 70,
+          "y": 75,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 75,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MI6",
+          "x": 70,
+          "y": 80,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 80,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "MI7",
+          "x": 70,
+          "y": 85,
+          "direction": "right",
+          "function": "input",
+          "labelX": 68.4,
+          "labelY": 85,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "AFM",
+          "x": 70,
+          "y": 90,
+          "direction": "right",
+          "function": "output",
+          "labelX": 68.4,
+          "labelY": 90,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        },
+        {
+          "id": "SGND",
+          "x": 70,
+          "y": 95,
+          "direction": "right",
+          "function": "communication",
+          "labelX": 68.4,
+          "labelY": 95,
+          "labelAlign": "right",
+          "labelHeight": 1.8
+        }
+      ]
+    }
+  ]
+}

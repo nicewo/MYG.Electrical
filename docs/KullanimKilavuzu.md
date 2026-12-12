@@ -188,6 +188,15 @@ haberleşme uçları, sağda ortak uçlar (S/S, C0, COM, UP/ZP, 3L+/3M), içinde
 - VC5'in çıkış ortak uçları (COM0–COM2) VC ailesi düzenine göre çizildi; kendi kılavuzunuzdan doğrulayın.
 - Eski küçük PLC kutuları (iec.plc.cpu, di8, do8…) listeden kaldırıldı; eski projelerde çalışmaya devam eder.
 
+## 5-SÜRÜCÜ. İnverterler (EPLAN düzeni)
+
+Cihazlar → **Motor ve Sürücü** altında marka (VEICHI: AC10, AC310; Delta: ME300, MS300). Dik kara kutu: üstte şebeke
+(L1 L2 L3 PE), altta motor (U V W PE), sağ kenarda kumanda uçları 5 mm aralıkla (röle TA/TB/TC veya RA/RB/RC,
+çıkışlar, +24V/COM, girişler X/MI), üst ve alt kenarın sağında haberleşme, güvenlik (STO) ve analog uçları. Sol
+kenarda uç yoktur: yan yana konan sürücüler birbirine kendiliğinden bağlanmaz. Kumanda ucunun işlevi ("İLERİ ÇALIŞ",
+"ARIZA") pin işlevi olarak ucun solunda yazılır (çift tık veya sağ panel). AC310 klemens adları VEICHI AC300/AC70
+düzenine göre çizildi, kendi kılavuzunuzdan doğrulayın.
+
 ## 5a. Kendi PLC'nizi / cihazınızı çizmek (EPLAN tarzı)
 
 Kütüphanede olmayan bir PLC'yi (ör. **Delta AS228T**) sayfada çizip kütüphaneye ekleyebilirsiniz:

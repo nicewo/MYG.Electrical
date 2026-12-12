@@ -88,3 +88,37 @@ public class PlcLibraryTests
             new PdfExportOptions { Colors = Core.Rendering.ColorScheme.Monochrome }));
     }
 }
+
+/// <summary>EPLAN düzenindeki sürücü (inverter) kütüphanesi.</summary>
+public class DriveLibraryTests
+{
+    [Fact]
+    public void Drives_load_and_control_texts_stay_on_one_line_beside_the_terminal()
+    {
+        var catalog = BuiltInSymbolLibrary.CreateCatalog(null);
+        var devices = BuiltInDeviceLibrary.Load(catalog);
+        Assert.Empty(catalog.Warnings);
+        Assert.Empty(devices.Warnings);
+        foreach (var (id, terminals) in new[]
+                 {
+                     ("dev.vfd.veichi.ac10", new[] { "R/L", "T/N", "U", "TA", "TC", "X1", "X4", "A+" }),
+                     ("dev.vfd.veichi.ac310", new[] { "R", "X7", "PLC", "AI2", "AO2" }),
+                     ("dev.vfd.delta.me300", new[] { "R/L1", "U/T1", "MI5", "DCM", "RA", "S1" }),
+                     ("dev.vfd.delta.ms300", new[] { "MI7", "MO2", "SG+", "ACI", "DFM" }),
+                 })
+        {
+            var t = devices.Find(id)!;
+            var def = catalog.Find(t.Symbol)!;
+            Assert.All(terminals, p => Assert.Contains(def.ConnectionPoints, c => c.Id == p));
+            Assert.True(def.ConnectionPoints.All(c => c.X % 5 == 0 && c.Y % 5 == 0), id);
+        }
+        var doc = ProjectDocument.CreateNew("Sürücü");
+        var s = new EditorSession(doc, catalog) { ActivePage = doc.Pages[1] };
+        var d = catalog.Find("vfd.veichi.ac10")!.CreateDevice(100, 50, "DRV1");
+        s.AddPlacements([d]);
+        s.SetPinText(d, "X1", "İLERİ ÇALIŞ | KOMUTU");
+        var line = Assert.Single(s.Annotations.PinFunctionTexts(d));
+        Assert.Equal("İLERİ ÇALIŞ KOMUTU", line.Text);
+        Assert.True(line.Bounds.Right < 170 && line.Bounds.Left > 100);
+    }
+}

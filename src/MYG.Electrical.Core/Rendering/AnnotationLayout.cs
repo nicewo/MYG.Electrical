@@ -412,7 +412,7 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
             }
             else
             {
-                width = 40;
+                width = 22;
             }
             if (vertical && width < 12)
             {
@@ -434,14 +434,25 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
                 continue;
             }
             var lines = WrapLines(text, width, h);
+            if (!vertical && lines.Count > 1)
+            {
+                // Yan kenarda sık dizilmiş uçlar (sürücü kumanda klemensleri): tek satır, komşu ucun yazısına binmesin
+                var near = d.ConnectionPoints.Where(o => o != cp && o.Direction == cp.Direction && Math.Abs(o.X - cp.X) < 0.1)
+                    .Select(o => Math.Abs(o.Y - cp.Y)).Where(dy => dy > 0.1).DefaultIfEmpty(100).Min();
+                if (near < step * 2)
+                {
+                    lines = [string.Join(" ", lines)];
+                }
+            }
             for (var i = 0; i < lines.Count; i++)
             {
                 var (local, align) = cp.Direction switch
                 {
                     PinDirection.Up => (new Point2D(cp.X, cp.Y + PinFunctionGap + h / 2 + i * step), TextAlign.Center),
                     PinDirection.Down => (new Point2D(cp.X, cp.Y - PinFunctionGap - h / 2 - (lines.Count - 1 - i) * step), TextAlign.Center),
-                    PinDirection.Left => (new Point2D(cp.X + PinFunctionGap, cp.Y + (i - (lines.Count - 1) / 2.0) * step), TextAlign.Left),
-                    _ => (new Point2D(cp.X - PinFunctionGap, cp.Y + (i - (lines.Count - 1) / 2.0) * step), TextAlign.Right),
+                    // Yan kenarda pin adı daha geniş yer kaplar: yazı biraz daha içeride
+                    PinDirection.Left => (new Point2D(cp.X + PinFunctionGap + 2.5, cp.Y + (i - (lines.Count - 1) / 2.0) * step), TextAlign.Left),
+                    _ => (new Point2D(cp.X - PinFunctionGap - 2.5, cp.Y + (i - (lines.Count - 1) / 2.0) * step), TextAlign.Right),
                 };
                 yield return new PlacedText(lines[i], d.LocalToGlobal(local), h, align, false);
             }

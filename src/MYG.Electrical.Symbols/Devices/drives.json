@@ -1,0 +1,87 @@
+{
+  "formatVersion": 1,
+  "library": "MYG sürücü",
+  "version": "1.0.0",
+  "devices": [
+    {
+      "id": "dev.vfd.veichi.ac10",
+      "name": "AC10",
+      "category": "Motor ve Sürücü/VEICHI",
+      "manufacturer": "VEICHI",
+      "model": "AC10",
+      "description": "Genel amaçlı inverter. Röle TA-TC (NO) / TB-TC (NC), Y açık kollektör çıkış, X1–X4 dijital giriş, AI / AO, RS-485 A+ B-. 1 faz modelde (S2) şebeke R/L ve T/N uçlarına bağlanır.",
+      "keywords": [
+        "VEICHI",
+        "AC10",
+        "inverter",
+        "VFD",
+        "sürücü"
+      ],
+      "symbol": "vfd.veichi.ac10",
+      "properties": {
+        "Güç": "",
+        "Besleme": "1x220V / 3x380V"
+      }
+    },
+    {
+      "id": "dev.vfd.veichi.ac310",
+      "name": "AC310",
+      "category": "Motor ve Sürücü/VEICHI",
+      "manufacturer": "VEICHI",
+      "model": "AC310",
+      "description": "Genel amaçlı vektör inverter. Röle TA-TC (NO) / TB-TC (NC), Y1 çıkış, X1–X7 dijital giriş (PLC ucu sink/source seçimi), AI1 AI2 / AO1 AO2, RS-485 A+ B-. Klemens adları VEICHI AC300/AC70 düzenine göre; kılavuzdan doğrulayın.",
+      "keywords": [
+        "VEICHI",
+        "AC310",
+        "inverter",
+        "VFD",
+        "sürücü"
+      ],
+      "symbol": "vfd.veichi.ac310",
+      "properties": {
+        "Güç": "",
+        "Besleme": "3x380V"
+      }
+    },
+    {
+      "id": "dev.vfd.delta.me300",
+      "name": "ME300",
+      "category": "Motor ve Sürücü/Delta",
+      "manufacturer": "DELTA",
+      "model": "ME300",
+      "description": "Kompakt vektör sürücü. Röle RA-RC (NO) / RB-RC (NC), MO1 çıkış (MCM), MI1–MI5 dijital giriş (DCM ortak, fabrika NPN), AVI analog giriş, AFM analog çıkış, S1 S2 güvenli tork kesme. RS-485 RJ45 soketten.",
+      "keywords": [
+        "Delta",
+        "ME300",
+        "VFD",
+        "inverter",
+        "sürücü"
+      ],
+      "symbol": "vfd.delta.me300",
+      "properties": {
+        "Güç": "",
+        "Besleme": "1x230V / 3x460V"
+      }
+    },
+    {
+      "id": "dev.vfd.delta.ms300",
+      "name": "MS300",
+      "category": "Motor ve Sürücü/Delta",
+      "manufacturer": "DELTA",
+      "model": "MS300",
+      "description": "Kompakt vektör sürücü. Röle RA-RC (NO) / RB-RC (NC), MO1 MO2 çıkış (MCM), DFM darbe çıkışı, MI1–MI7 dijital giriş (MI7 darbe girişi, DCM ortak), AVI ACI analog giriş, AFM analog çıkış, RS-485 SG+ SG-, S1 S2 güvenli tork kesme.",
+      "keywords": [
+        "Delta",
+        "MS300",
+        "VFD",
+        "inverter",
+        "sürücü"
+      ],
+      "symbol": "vfd.delta.ms300",
+      "properties": {
+        "Güç": "",
+        "Besleme": "1x230V / 3x460V"
+      }
+    }
+  ]
+}
