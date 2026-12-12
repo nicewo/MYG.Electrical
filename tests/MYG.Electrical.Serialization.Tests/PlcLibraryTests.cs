@@ -28,20 +28,17 @@ public class PlcLibraryTests
             Assert.NotNull(devices.Find(id));
         }
         var as228 = devices.Find("dev.plc.delta.as228t")!;
-        Assert.Equal(["plc.delta.as228t.2"], as228.Parts);
-        var p1 = catalog.Find(as228.Symbol)!;
-        Assert.Equal(SymbolRole.Main, p1.Role);
-        Assert.Equal(8, p1.ConnectionPoints.Count(c => c.Function == PinFunction.Input));
-        Assert.Contains(p1.ConnectionPoints, c => c.Id == "X0.7" && c.Description == "X0.7");
-        var p2 = catalog.Find("plc.delta.as228t.2")!;
-        Assert.Equal(["X0.8", "X0.9", "X0.10", "X0.11", "X0.12", "X0.13", "X0.14", "X0.15"],
-            p2.ConnectionPoints.Where(c => c.Function == PinFunction.Input).Select(c => c.Id));
-        Assert.Equal(["Y0.8", "Y0.9", "Y0.10", "Y0.11"], p2.ConnectionPoints.Where(c => c.Function == PinFunction.Output).Select(c => c.Id));
+        Assert.Empty(as228.Parts); // 16 giriş + 12 çıkış tek kutuda
+        var box = catalog.Find(as228.Symbol)!;
+        Assert.Equal(16, box.ConnectionPoints.Count(c => c.Function == PinFunction.Input));
+        Assert.Equal(12, box.ConnectionPoints.Count(c => c.Function == PinFunction.Output));
+        Assert.Contains(box.ConnectionPoints, c => c.Id == "X0.15" && c.Description == "X0.15");
         // A4 yatay: x 25'e konunca 290'da biter (çerçeve 292)
         foreach (var s in catalog.All.Where(s => s.Id.StartsWith("plc.", StringComparison.Ordinal)))
         {
             Assert.True(s.ConnectionPoints.All(c => c.X % 5 == 0 && c.Y % 5 == 0), s.Id);
             Assert.True(s.ConnectionPoints.Max(c => c.X) <= 265, s.Id);
+            Assert.Equal(SymbolRole.Standalone, s.Role);
         }
     }
 
@@ -52,10 +49,10 @@ public class PlcLibraryTests
         var doc = ProjectDocument.CreateNew("PLC");
         doc.Pages[1].Format = PageFormat.A4;
         var s = new EditorSession(doc, catalog) { ActivePage = doc.Pages[1] };
-        var d = catalog.Find("plc.delta.as228t")!.CreateDevice(25, 100, "CPU");
+        var d = catalog.Find("plc.gen.cpu8")!.CreateDevice(25, 100, "CPU");
         s.AddPlacements([d]);
-        s.SetPinText(d, "X0.0", "PANO ACİL STOP");
-        s.SetPinText(d, "Y0.1", "KULE | SARI");
+        s.SetPinText(d, "X0", "PANO ACİL STOP");
+        s.SetPinText(d, "Y1", "KULE | SARI");
         var texts = s.Annotations.PinFunctionTexts(d).ToList();
         // 25 mm aralık, 3 mm yazı: "PANO ACİL" + "STOP"; elle bölünmüş "KULE" / "SARI"
         Assert.Equal(["PANO ACİL", "STOP", "KULE", "SARI"], texts.Select(t => t.Text));
@@ -64,18 +61,24 @@ public class PlcLibraryTests
         Assert.All(texts, t => Assert.True(t.Bounds.Left > 25 && t.Bounds.Right < 290));
 
         // Yerinde düzenleme: yazının üstüne ve boş kanalın yazı yerine çift tık
+        // 16 kanallı kutuda (10 mm aralık) işlev yazısı dik
+        var d16 = catalog.Find("plc.delta.as228t")!.CreateDevice(25, 10, "A2");
+        d16.PinTexts["X0.12"] = "GRUP 1 FAN ARIZA";
+        var dense = s.Annotations.PinFunctionTexts(d16).ToList();
+        Assert.All(dense, t => Assert.Equal(270, t.Rotation));
+        Assert.True(dense[0].Bounds.Height > dense[0].Bounds.Width);
         var hit = s.FindInlineText(texts[0].Position, 0.5)!;
-        Assert.Equal((InlineTextKind.DevicePinText, "X0.0", "PANO ACİL STOP"), (hit.Kind, hit.PinId, hit.Text));
+        Assert.Equal((InlineTextKind.DevicePinText, "X0", "PANO ACİL STOP"), (hit.Kind, hit.PinId, hit.Text));
         var empty = s.FindInlineText(new(25 + 60 + 25 * 3, 100 + 8), 0.5)!;
-        Assert.Equal((InlineTextKind.DevicePinText, "X0.3", ""), (empty.Kind, empty.PinId, empty.Text));
+        Assert.Equal((InlineTextKind.DevicePinText, "X3", ""), (empty.Kind, empty.PinId, empty.Text));
         Assert.Null(s.ApplyInlineText(empty, "START\nBUTON"));
-        Assert.Equal("START\nBUTON", d.PinText("X0.3"));
+        Assert.Equal("START\nBUTON", d.PinText("X3"));
         s.Undo();
-        Assert.Equal("", d.PinText("X0.3"));
+        Assert.Equal("", d.PinText("X3"));
 
         var back = ProjectSerializer.Deserialize(ProjectSerializer.Serialize(doc));
         var d2 = back.Pages[1].Objects.OfType<DeviceObject>().Single();
-        Assert.Equal("PANO ACİL STOP", d2.PinText("X0.0"));
+        Assert.Equal("PANO ACİL STOP", d2.PinText("X0"));
 
         // Kablo adı PLC adresinden (pin açıklaması)
         Assert.DoesNotContain(DrcEngine.Run(doc, s.Network, catalog), f => f.Severity == DrcSeverity.Error);

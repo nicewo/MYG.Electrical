@@ -414,6 +414,25 @@ public sealed class AnnotationLayout(ISymbolCatalog catalog, Network.ProjectNetw
             {
                 width = 40;
             }
+            if (vertical && width < 12)
+            {
+                // Dar kanal (16 kanallı kutu): yazı dik, aşağıdan yukarı okunur; satırlar yan yana sütun
+                var opposite = d.ConnectionPoints.Where(o => o.Direction != cp.Direction && Math.Abs(o.X - cp.X) < 0.1
+                        && o.Direction is PinDirection.Up or PinDirection.Down)
+                    .Select(o => Math.Abs(o.Y - cp.Y)).DefaultIfEmpty(80).Min();
+                var length = Math.Max(10, opposite / 2 - PinFunctionGap - 1);
+                var columns = WrapLines(text, length, h);
+                for (var i = 0; i < columns.Count; i++)
+                {
+                    var dx = (i - (columns.Count - 1) / 2.0) * step;
+                    var local = cp.Direction == PinDirection.Up
+                        ? new Point2D(cp.X + dx, cp.Y + PinFunctionGap)
+                        : new Point2D(cp.X + dx, cp.Y - PinFunctionGap);
+                    yield return new PlacedText(columns[i], d.LocalToGlobal(local), h,
+                        cp.Direction == PinDirection.Up ? TextAlign.Right : TextAlign.Left, false, 270);
+                }
+                continue;
+            }
             var lines = WrapLines(text, width, h);
             for (var i = 0; i < lines.Count; i++)
             {

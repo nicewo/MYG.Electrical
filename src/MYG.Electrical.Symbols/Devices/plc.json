@@ -25,9 +25,6 @@
         "CPU"
       ],
       "symbol": "plc.gen.cpu16",
-      "parts": [
-        "plc.gen.cpu16.2"
-      ],
       "properties": {
         "Besleme": "24VDC"
       }
@@ -69,10 +66,7 @@
         "DI",
         "giriş modülü"
       ],
-      "symbol": "plc.gen.di16",
-      "parts": [
-        "plc.gen.di16.2"
-      ]
+      "symbol": "plc.gen.di16"
     },
     {
       "id": "dev.plc.gen.do16",
@@ -82,10 +76,7 @@
         "DO",
         "çıkış modülü"
       ],
-      "symbol": "plc.gen.do16",
-      "parts": [
-        "plc.gen.do16.2"
-      ]
+      "symbol": "plc.gen.do16"
     },
     {
       "id": "dev.plc.gen.ai4",
@@ -124,9 +115,6 @@
         "PLC"
       ],
       "symbol": "plc.delta.as228t",
-      "parts": [
-        "plc.delta.as228t.2"
-      ],
       "properties": {
         "Giriş": "16 DI 24VDC sink/source",
         "Çıkış": "12 DO transistör NPN (sink) 0,5 A",
@@ -146,9 +134,6 @@
         "PLC"
       ],
       "symbol": "plc.delta.as228p",
-      "parts": [
-        "plc.delta.as228p.2"
-      ],
       "properties": {
         "Giriş": "16 DI 24VDC sink/source",
         "Çıkış": "12 DO transistör PNP (source) 0,5 A",
@@ -168,9 +153,6 @@
         "PLC"
       ],
       "symbol": "plc.delta.as228r",
-      "parts": [
-        "plc.delta.as228r.2"
-      ],
       "properties": {
         "Giriş": "16 DI 24VDC sink/source",
         "Çıkış": "12 DO röle 2 A",
@@ -322,9 +304,6 @@
         "S7-1200"
       ],
       "symbol": "plc.siemens.1214c.dcdcdc",
-      "parts": [
-        "plc.siemens.1214c.dcdcdc.2"
-      ],
       "properties": {
         "Giriş": "14 DI 24VDC",
         "Çıkış": "10 DQ transistör 0,5 A",
@@ -344,9 +323,6 @@
         "S7-1200"
       ],
       "symbol": "plc.siemens.1214c.dcdcrly",
-      "parts": [
-        "plc.siemens.1214c.dcdcrly.2"
-      ],
       "properties": {
         "Giriş": "14 DI 24VDC",
         "Çıkış": "10 DQ röle 2 A",
@@ -366,9 +342,6 @@
         "VC5"
       ],
       "symbol": "plc.veichi.vc5-1616mat",
-      "parts": [
-        "plc.veichi.vc5-1616mat.2"
-      ],
       "properties": {
         "Giriş": "16 DI 24VDC",
         "Çıkış": "16 DO transistör",
@@ -412,10 +385,7 @@
         "VEICHI",
         "VC"
       ],
-      "symbol": "plc.veichi.vc-0016ent",
-      "parts": [
-        "plc.veichi.vc-0016ent.2"
-      ]
+      "symbol": "plc.veichi.vc-0016ent"
     },
     {
       "id": "dev.plc.veichi.vc-1600enn",
@@ -428,10 +398,7 @@
         "VEICHI",
         "VC"
       ],
-      "symbol": "plc.veichi.vc-1600enn",
-      "parts": [
-        "plc.veichi.vc-1600enn.2"
-      ]
+      "symbol": "plc.veichi.vc-1600enn"
     },
     {
       "id": "dev.plc.veichi.vh210-0808tn",

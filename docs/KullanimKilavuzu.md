@@ -178,8 +178,8 @@ haberleşme uçları, sağda ortak uçlar (S/S, C0, COM, UP/ZP, 3L+/3M), içinde
 - **Hazır modeller:** Delta AS228T/P/R-A, DVP12SE11R/T, DVP12SA211R/T, DVP12SA11R; Siemens CPU 1211C, 1212C,
   1214C DC/DC/DC ve DC/DC/RLY; VEICHI VC5-1616MAT, VC-0808ENT/ENR, VC-0016ENT, VC-1600ENN, VH210-0808TN,
   VH-0808ETN; ayrıca markasız 8/16 kanallı CPU, giriş, çıkış, analog modüller.
-- **8'den fazla kanal:** cihaz sayfa başına bir parçadır (AS228T: 1. sayfa X0.0–X0.7 / Y0.0–Y0.7, 2. sayfa X0.8–X0.15 /
-  Y0.8–Y0.11). İkinci parçayı ("AS228T-A sayfa 2") Semboller sekmesinden aynı marka altından alıp aynı etiketi verin.
+- **Tek kutu:** bütün kanallar tek sayfada. 8 kanala kadar 25 mm aralık (işlev yazısı yatay, satırlara bölünür);
+  12 kanala kadar 15 mm, 16 kanala kadar 10 mm aralık ve yüksek kutu (işlev yazısı dik, aşağıdan yukarı okunur).
 - **Pin işlevi:** pin kodunun (X0.0) altındaki büyük yazı ("PANO ACİL STOP") yerleşime aittir: kutunun içinde kanalın
   yerine çift tıklayıp yazın (Shift+Enter yeni satır) veya sağ paneldeki **Pin işlevleri** bölümünden girin. Uzun
   yazı kanal genişliğine göre satırlara bölünür; "|" ile elle de bölünür. Boyu: Yazılar → Pin işlev yazısı.

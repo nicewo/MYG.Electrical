@@ -5,10 +5,10 @@
   src/MYG.Electrical.Symbols/Library/11-plc-eplan.json  (kara kutu semboller)
   src/MYG.Electrical.Symbols/Devices/plc.json            (PLC / modül cihazları)
 
-Düzen (firma EPLAN projelerindeki gibi): A4 yatay sayfaya tek kutu, boydan boya. Üst kenarda 8 giriş, alt kenarda
-8 çıkış (25 mm aralık), solda besleme ve haberleşme uçları, sağda ortak uçlar; içinde dik model yazısı. Pin kodu
-pinin yanında küçük; kanalın işlevi (PANO ACİL STOP...) cihaz yerleşiminde pin işlev yazısı olarak girilir, kutunun
-içinde büyük yazılır. 8'den fazla kanallı cihaz sayfa başına bir parça olur (1. parça ana, diğerleri ek parça).
+Düzen (firma EPLAN projelerindeki gibi): A4 yatay sayfaya tek kutu. Girişler üst kenarda, çıkışlar alt kenarda,
+solda besleme ve haberleşme uçları, sağda ortak uçlar; içinde dik model yazısı. 8 kanala kadar 25 mm aralık; daha
+fazla kanalda (16'ya kadar) aralık daralır, kutu yükselir ve program pin işlevini dik yazar. Pin kodu pinin yanında
+küçük; kanalın işlevi (PANO ACİL STOP...) cihaz yerleşiminde pin işlev yazısı olarak girilir.
 
 Klemens adları üretici kılavuzlarından alındı; doğrulanamayanlar cihaz açıklamasında belirtildi.
 Yerleşik kimlikler proje dosyalarında saklanır: yayımlanan kimlik DEĞİŞTİRİLMEZ.
@@ -23,15 +23,10 @@ SYM_OUT = os.path.join(HERE, "..", "..", "src", "MYG.Electrical.Symbols", "Libra
 DEV_OUT = os.path.join(HERE, "..", "..", "src", "MYG.Electrical.Symbols", "Devices", "plc.json")
 VERSION = "1.0.0"
 
-W = 265          # kutu genişliği (A4 yatay: 25 mm'den yerleştirilince 290'da biter)
-H = 45           # kutu yüksekliği
 CH0 = 60         # ilk kanal
-PITCH = 25       # kanal aralığı
 LEFT0 = 15       # sol bölge ilk pin
 LEFT_PITCH = 10
-RIGHT0 = 250     # sağ bölge ilk pin
 PIN_TEXT = 1.8
-PER_PAGE = 8
 
 FN = {
     "in": "input", "out": "output", "+": "supplyPositive", "-": "supplyNegative", "pe": "protectiveEarth",
@@ -59,27 +54,40 @@ def pin(pid, x, y, direction, fn, description=None):
     return p
 
 
+def layout(n):
+    """Kanal sayısına göre aralık ve kutu yüksekliği: 8'e kadar 25 mm (yazılar yatay, 3 satır), daha fazlasında
+    10 mm ve yüksek kutu (dar kanalda program pin işlevini dik yazar)."""
+    return (25, 45) if n <= 8 else (15, 60) if n <= 12 else (10, 80)
+
+
 def box_symbol(sid, name, category, model, top_left=(), inputs=(), top_right=(), bottom_left=(), outputs=(),
-               bottom_right=(), role="standalone", description="", keywords=()):
-    """top_left/top_right/bottom_left/bottom_right: (id, fn) listesi; inputs/outputs: (id, adres) listesi."""
+               bottom_right=(), description="", keywords=()):
+    """top_left/top_right/bottom_left/bottom_right: (id, fn) listesi; inputs/outputs: (id, adres) listesi.
+    Tüm kanallar tek kutuda (A4 yatay sayfaya sığar)."""
     assert len(top_left) <= 4 and len(bottom_left) <= 4, sid
-    assert len(top_right) <= 2 and len(bottom_right) <= 2, sid
-    assert len(inputs) <= PER_PAGE and len(outputs) <= PER_PAGE, sid
-    prims = [{"kind": "rect", "x": 0, "y": 0, "width": W, "height": H},
-             {"kind": "text", "x": 6, "y": num(H / 2), "text": model, "height": 4.5, "rotation": 270}]
+    assert len(top_right) <= 3 and len(bottom_right) <= 3, sid
+    n = max(len(inputs), len(outputs), 1)
+    assert n <= 16, sid
+    pitch, h = layout(n)
+    right0 = CH0 + pitch * (n - 1) + 15
+    rights = max(len(top_right), len(bottom_right), 1)
+    w = right0 + LEFT_PITCH * (rights - 1) + 5
+    assert w <= 265, (sid, w)
+    prims = [{"kind": "rect", "x": 0, "y": 0, "width": w, "height": h},
+             {"kind": "text", "x": 6, "y": num(h / 2), "text": model, "height": 4.5, "rotation": 270}]
     pins = []
     for k, (pid, fn) in enumerate(top_left):
         pins.append(pin(pid, LEFT0 + LEFT_PITCH * k, 0, "up", FN[fn]))
     for k, (pid, fn) in enumerate(bottom_left):
-        pins.append(pin(pid, LEFT0 + LEFT_PITCH * k, H, "down", FN[fn]))
+        pins.append(pin(pid, LEFT0 + LEFT_PITCH * k, h, "down", FN[fn]))
     for i, (pid, addr) in enumerate(inputs):
-        pins.append(pin(pid, CH0 + PITCH * i, 0, "up", "input", addr))
+        pins.append(pin(pid, CH0 + pitch * i, 0, "up", "input", addr))
     for i, (pid, addr) in enumerate(outputs):
-        pins.append(pin(pid, CH0 + PITCH * i, H, "down", "output", addr))
+        pins.append(pin(pid, CH0 + pitch * i, h, "down", "output", addr))
     for k, (pid, fn) in enumerate(top_right):
-        pins.append(pin(pid, RIGHT0 + LEFT_PITCH * k, 0, "up", FN[fn]))
+        pins.append(pin(pid, right0 + LEFT_PITCH * k, 0, "up", FN[fn]))
     for k, (pid, fn) in enumerate(bottom_right):
-        pins.append(pin(pid, RIGHT0 + LEFT_PITCH * k, H, "down", FN[fn]))
+        pins.append(pin(pid, right0 + LEFT_PITCH * k, h, "down", FN[fn]))
     ids = [p["id"] for p in pins]
     assert len(ids) == len(set(ids)), (sid, ids)
     for p in pins:
@@ -90,42 +98,20 @@ def box_symbol(sid, name, category, model, top_left=(), inputs=(), top_right=(),
     if keywords:
         d["keywords"] = list(keywords)
     d["referencePrefix"] = "A"
-    if role != "standalone":
-        d["role"] = role
     d["referencePosition"] = "left"
     d["primitives"] = prims
     d["pins"] = pins
     return d
 
 
-def chunks(seq, n=PER_PAGE):
-    seq = list(seq)
-    return [seq[i:i + n] for i in range(0, max(len(seq), 1), n)] or [[]]
-
-
 def plc(sid, name, category, model, inputs=(), outputs=(), top_left=(), bottom_left=(), right_parts=None, description="",
         keywords=()):
-    """Çok parçalı PLC/modül: kanallar 8'lik sayfalara bölünür. right_parts[k] = (top_right, bottom_right) k. parça için.
-    1. parçada sol uçlar (besleme, haberleşme) bulunur. Dönen: sembol listesi."""
-    ins = chunks(inputs)
-    outs = chunks(outputs)
-    n = max(len(ins), len(outs))
-    ins += [[]] * (n - len(ins))
-    outs += [[]] * (n - len(outs))
-    symbols = []
-    for k in range(n):
-        tr, br = (right_parts[k] if right_parts and k < len(right_parts) else ((), ()))
-        part_sid = sid if k == 0 else f"{sid}.{k + 1}"
-        span = lambda xs: f"{xs[0][0]}–{xs[-1][0]}" if xs else ""
-        ranges = ", ".join(s for s in (span(ins[k]), span(outs[k])) if s)
-        part_name = name if n == 1 else f"{name} sayfa {k + 1}"
-        role = "standalone" if n == 1 else ("main" if k == 0 else "contact")
-        desc = description if k == 0 else f"{name} cihazının {k + 1}. sayfa parçası ({ranges}). Etiketi ana parçayla aynı olmalı."
-        symbols.append(box_symbol(part_sid, part_name, category, model,
-                                  top_left=top_left if k == 0 else (), inputs=ins[k], top_right=tr,
-                                  bottom_left=bottom_left if k == 0 else (), outputs=outs[k], bottom_right=br,
-                                  role=role, description=desc, keywords=keywords if k == 0 else ()))
-    return symbols
+    """Tek kutulu PLC/modül. right_parts: (üst sağ uçlar, alt sağ uçlar) listesi; hepsi sırayla sağ bölgeye konur."""
+    tr = [x for part in (right_parts or []) for x in part[0]]
+    br = [x for part in (right_parts or []) for x in part[1]]
+    return [box_symbol(sid, name, category, model, top_left=top_left, inputs=list(inputs), top_right=tr,
+                       bottom_left=bottom_left, outputs=list(outputs), bottom_right=br,
+                       description=description, keywords=keywords)]
 
 
 def io(names, addresses=None):
@@ -320,9 +306,9 @@ s7("1211c.dcdcdc", "CPU 1211C DC/DC/DC", "6ES7211-1AE40-0XB0", 6, 4, [("3L+", "+
 s7("1212c.dcdcdc", "CPU 1212C DC/DC/DC", "6ES7212-1AE40-0XB0", 8, 6, [("3L+", "+"), ("3M", "-")], "transistör 0,5 A",
    "8 DI I0.0–I0.7 (1M), 6 DQ Q0.0–Q0.5 (3L+/3M), 2 AI (2M), PROFINET.")
 s7("1214c.dcdcdc", "CPU 1214C DC/DC/DC", "6ES7214-1AG40-0XB0", 14, 10, [("3L+", "+"), ("3M", "-")], "transistör 0,5 A",
-   "14 DI I0.0–I1.5 (1M), 10 DQ Q0.0–Q1.1 (3L+/3M), 2 AI (2M), PROFINET. 2 sayfa.")
+   "14 DI I0.0–I1.5 (1M), 10 DQ Q0.0–Q1.1 (3L+/3M), 2 AI (2M), PROFINET. ")
 s7("1214c.dcdcrly", "CPU 1214C DC/DC/RLY", "6ES7214-1HG40-0XB0", 14, 10, [("1L", "c"), ("2L", "c")], "röle 2 A",
-   "14 DI I0.0–I1.5 (1M), 10 röle DQ: Q0.0–Q0.4 1L, Q0.5–Q1.1 2L; 2 AI (2M), PROFINET. 2 sayfa.")
+   "14 DI I0.0–I1.5 (1M), 10 röle DQ: Q0.0–Q0.4 1L, Q0.5–Q1.1 2L; 2 AI (2M), PROFINET. ")
 
 # ---------------------------------------------------------------- VEICHI
 DV = C + "/VEICHI"
