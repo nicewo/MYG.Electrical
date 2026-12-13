@@ -44,6 +44,46 @@
       }
     },
     {
+      "id": "dev.vfd.veichi.ac300",
+      "name": "AC300",
+      "category": "Motor ve Sürücü/VEICHI",
+      "manufacturer": "VEICHI",
+      "model": "AC300",
+      "description": "Vektör inverter. Röle TA-TC (NO) / TB-TC (NC), Y çıkış, X1–X4 dijital giriş, X5/PUL dijital / darbe girişi (PLC ucu sink/source), AI1 AI2 analog giriş, AO analog çıkış, RS-485 A+ B-.",
+      "keywords": [
+        "VEICHI",
+        "AC300",
+        "inverter",
+        "VFD",
+        "sürücü"
+      ],
+      "symbol": "vfd.veichi.ac300",
+      "properties": {
+        "Güç": "",
+        "Besleme": "3x380V"
+      }
+    },
+    {
+      "id": "dev.vfd.veichi.ac70",
+      "name": "AC70",
+      "category": "Motor ve Sürücü/VEICHI",
+      "manufacturer": "VEICHI",
+      "model": "AC70",
+      "description": "Vektör inverter. Röle TA-TC (NO) / TB-TC (NC), Y1 Y2 çıkış, X1–X6 dijital giriş, PUL darbe girişi (PLC ucu sink/source), VS1 VS2 gerilim ve AS akım analog giriş, AO1 AO2 analog çıkış. RS-485 ek kartla.",
+      "keywords": [
+        "VEICHI",
+        "AC70",
+        "inverter",
+        "VFD",
+        "sürücü"
+      ],
+      "symbol": "vfd.veichi.ac70",
+      "properties": {
+        "Güç": "",
+        "Besleme": "3x380V"
+      }
+    },
+    {
       "id": "dev.vfd.delta.me300",
       "name": "ME300",
       "category": "Motor ve Sürücü/Delta",
@@ -81,6 +121,69 @@
       "properties": {
         "Güç": "",
         "Besleme": "1x230V / 3x460V"
+      }
+    },
+    {
+      "id": "dev.vfd.delta.vfd-el",
+      "name": "VFD-EL",
+      "category": "Motor ve Sürücü/Delta",
+      "manufacturer": "DELTA",
+      "model": "VFD-EL",
+      "description": "Kompakt sürücü. Röle RA-RC (NO) / RB-RC (NC), MI1–MI6 dijital giriş (DCM ortak, fabrika NPN), AVI analog giriş (AVI/ACI anahtarı), AFM analog çıkış. RS-485 RJ45 soketten. 1 faz modelde şebeke R/L1 S/L2.",
+      "keywords": [
+        "Delta",
+        "VFD-EL",
+        "EL",
+        "inverter",
+        "VFD",
+        "sürücü"
+      ],
+      "symbol": "vfd.delta.vfd-el",
+      "properties": {
+        "Güç": "",
+        "Besleme": "1x230V / 3x230V / 3x460V"
+      }
+    },
+    {
+      "id": "dev.vfd.delta.c2000",
+      "name": "C2000",
+      "category": "Motor ve Sürücü/Delta",
+      "manufacturer": "DELTA",
+      "model": "C2000",
+      "description": "Vektör sürücü. Röle RA1/RB1/RC1 ve RA2/RB2/RC2, MO1 MO2 çıkış (MCM), DFM darbe çıkışı, FWD REV MI1–MI8 dijital giriş (MI8 darbe, DCM / COM ortak), AVI ACI AUI analog giriş, AFM1 AFM2 analog çıkış, RS-485 SG+ SG- SGND, STO1 STO2 SCM1 SCM2 güvenli tork kesme (fabrikada köprülü).",
+      "keywords": [
+        "Delta",
+        "C2000",
+        "inverter",
+        "VFD",
+        "sürücü"
+      ],
+      "symbol": "vfd.delta.c2000",
+      "properties": {
+        "Güç": "",
+        "Besleme": "3x230V / 3x460V"
+      }
+    },
+    {
+      "id": "dev.vfd.delta.cp2000",
+      "name": "CP2000",
+      "category": "Motor ve Sürücü/Delta",
+      "manufacturer": "DELTA",
+      "model": "CP2000",
+      "description": "Fan / pompa sürücüsü. Röle RA1/RB1/RC1, RA2/RB2/RC2, RA3/RC3, FWD REV MI1–MI8 dijital giriş (DCM / COM ortak), AVI1 AVI2 ACI analog giriş, AFM1 AFM2 analog çıkış, RS-485 SG+ SG- SGND, STO1 STO2 SCM1 SCM2 (fabrikada köprülü).",
+      "keywords": [
+        "Delta",
+        "CP2000",
+        "fan",
+        "pompa",
+        "inverter",
+        "VFD",
+        "sürücü"
+      ],
+      "symbol": "vfd.delta.cp2000",
+      "properties": {
+        "Güç": "",
+        "Besleme": "3x230V / 3x460V"
       }
     }
   ]

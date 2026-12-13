@@ -190,7 +190,7 @@ haberleşme uçları, sağda ortak uçlar (S/S, C0, COM, UP/ZP, 3L+/3M), içinde
 
 ## 5-SÜRÜCÜ. İnverterler (EPLAN düzeni)
 
-Cihazlar → **Motor ve Sürücü** altında marka (VEICHI: AC10, AC310; Delta: ME300, MS300). Dik kara kutu: üstte şebeke
+Cihazlar → **Motor ve Sürücü** altında marka (VEICHI: AC10, AC70, AC300, AC310; Delta: VFD-EL, ME300, MS300, C2000, CP2000). Dik kara kutu: üstte şebeke
 (L1 L2 L3 PE), altta motor (U V W PE), sağ kenarda kumanda uçları 5 mm aralıkla (röle TA/TB/TC veya RA/RB/RC,
 çıkışlar, +24V/COM, girişler X/MI), üst ve alt kenarın sağında haberleşme, güvenlik (STO) ve analog uçları. Sol
 kenarda uç yoktur: yan yana konan sürücüler birbirine kendiliğinden bağlanmaz. Kumanda ucunun işlevi ("İLERİ ÇALIŞ",

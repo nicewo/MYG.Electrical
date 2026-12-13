@@ -23,7 +23,7 @@ SYM_OUT = os.path.join(HERE, "..", "..", "src", "MYG.Electrical.Symbols", "Libra
 DEV_OUT = os.path.join(HERE, "..", "..", "src", "MYG.Electrical.Symbols", "Devices", "drives.json")
 VERSION = "1.0.0"
 
-W = 70           # kutu genişliği
+W = 70           # en dar kutu (ek üst/alt uç çoksa genişler)
 TOP = 10         # ilk kumanda ucu
 STEP = 5         # kumanda uçları aralığı
 PIN_TEXT = 1.8
@@ -65,10 +65,11 @@ def drive(sid, name, model_text, line, motor, control, top, bottom, description,
     """line / motor: şebeke / motor uçları (üst / alt kenarın solu); control: sağ kenar, yukarıdan aşağı (röle, dijital
     G/Ç, besleme); top / bottom: üst / alt kenarın sağındaki ek uçlar, 5 mm aralık (haberleşme, güvenlik, analog).
     Sol kenarda uç yoktur: yan yana konan sürücülerin uçları birbirine kendiliğinden bağlanmasın."""
-    assert len(top) <= 4 and len(bottom) <= 4, sid
+    assert len(top) <= 8 and len(bottom) <= 8, sid
+    w = max(W, 50 + 5 * (max(len(top), len(bottom)) - 1) + 5)
     h = TOP + STEP * (len(control) - 1) + 10
     h = int(-(-h // 5) * 5)
-    prims = [{"kind": "rect", "x": 0, "y": 0, "width": W, "height": h},
+    prims = [{"kind": "rect", "x": 0, "y": 0, "width": w, "height": h},
              {"kind": "text", "x": 30, "y": num(h / 2), "text": model_text, "height": 4.5, "rotation": 270}]
     pins = []
     for k, (pid, fn) in enumerate(line):
@@ -81,7 +82,7 @@ def drive(sid, name, model_text, line, motor, control, top, bottom, description,
         pins.append(pin(pid, 50 + 5 * k, h, "down", fn, vertical_label=True))
     for k, item in enumerate(control):
         if item:
-            pins.append(pin(item[0], W, TOP + STEP * k, "right", item[1]))
+            pins.append(pin(item[0], w, TOP + STEP * k, "right", item[1]))
     ids = [p["id"] for p in pins]
     assert len(ids) == len(set(ids)), (sid, ids)
     for p in pins:
@@ -131,6 +132,31 @@ add("dev.vfd.veichi.ac310", "vfd.veichi.ac310", "VEICHI", "AC310", "VEICHI AC310
     "seçimi), AI1 AI2 / AO1 AO2, RS-485 A+ B-. Klemens adları VEICHI AC300/AC70 düzenine göre; kılavuzdan doğrulayın.",
     {"Güç": "", "Besleme": "3x380V"}, ["VEICHI", "AC310", "inverter", "VFD", "sürücü"])
 
+# AC300: VEICHI AC300 kılavuzu (+24V COM Y TA TB TC PLC X1–X4 X5/PUL; +10V GND AO AI1 AI2; A+ B-).
+add("dev.vfd.veichi.ac300", "vfd.veichi.ac300", "VEICHI", "AC300", "VEICHI AC300",
+    [("R", "l"), ("S", "l"), ("T", "l"), ("PE", "pe")],
+    [("U", "l"), ("V", "l"), ("W", "l"), ("PE2", "pe")],
+    [("TA", "no"), ("TB", "nc"), ("TC", "c"), ("Y", "out"), ("+24V", "+"), ("COM", "-"), ("PLC", "c"),
+     ("X1", "in"), ("X2", "in"), ("X3", "in"), ("X4", "in"), ("X5/PUL", "in"), ("AO", "out")],
+    [("A+", "com"), ("B-", "com")],
+    [("+10V", "g"), ("GND", "-"), ("AI1", "in"), ("AI2", "in")],
+    "Vektör inverter. Röle TA-TC (NO) / TB-TC (NC), Y çıkış, X1–X4 dijital giriş, X5/PUL dijital / darbe girişi "
+    "(PLC ucu sink/source), AI1 AI2 analog giriş, AO analog çıkış, RS-485 A+ B-.",
+    {"Güç": "", "Besleme": "3x380V"}, ["VEICHI", "AC300", "inverter", "VFD", "sürücü"])
+# AC70: VEICHI AC70 kılavuzu standart bağlantı şeması (TA TB TC, Y1 Y2, +24V COM, X1–X6, PLC, PUL, +10V GND,
+# AO1 AO2, VS1 VS2 AS). RS-485 bu seride ek kartla.
+add("dev.vfd.veichi.ac70", "vfd.veichi.ac70", "VEICHI", "AC70", "VEICHI AC70",
+    [("R", "l"), ("S", "l"), ("T", "l"), ("PE", "pe")],
+    [("U", "l"), ("V", "l"), ("W", "l"), ("PE2", "pe")],
+    [("TA", "no"), ("TB", "nc"), ("TC", "c"), ("Y1", "out"), ("Y2", "out"), ("+24V", "+"), ("COM", "-"), ("PLC", "c"),
+     ("X1", "in"), ("X2", "in"), ("X3", "in"), ("X4", "in"), ("X5", "in"), ("X6", "in"), ("PUL", "in"), ("AO1", "out"),
+     ("AO2", "out")],
+    [],
+    [("+10V", "g"), ("GND", "-"), ("VS1", "in"), ("VS2", "in"), ("AS", "in")],
+    "Vektör inverter. Röle TA-TC (NO) / TB-TC (NC), Y1 Y2 çıkış, X1–X6 dijital giriş, PUL darbe girişi (PLC ucu "
+    "sink/source), VS1 VS2 gerilim ve AS akım analog giriş, AO1 AO2 analog çıkış. RS-485 ek kartla.",
+    {"Güç": "", "Besleme": "3x380V"}, ["VEICHI", "AC70", "inverter", "VFD", "sürücü"])
+
 # ---------------------------------------------------------------- Delta
 # ME300: R/L1 S/L2 T/L3, U/T1 V/T2 W/T3; MI1–MI5, +24V, DCM, RA RB RC, MO1, MCM, AFM, AVI, ACM, +10V, S1 S2 (STO).
 add("dev.vfd.delta.me300", "vfd.delta.me300", "Delta", "ME300", "DELTA ME300",
@@ -155,6 +181,46 @@ add("dev.vfd.delta.ms300", "vfd.delta.ms300", "Delta", "MS300", "DELTA MS300",
     "Kompakt vektör sürücü. Röle RA-RC (NO) / RB-RC (NC), MO1 MO2 çıkış (MCM), DFM darbe çıkışı, MI1–MI7 dijital "
     "giriş (MI7 darbe girişi, DCM ortak), AVI ACI analog giriş, AFM analog çıkış, RS-485 SG+ SG-, S1 S2 güvenli tork kesme.",
     {"Güç": "", "Besleme": "1x230V / 3x460V"}, ["Delta", "MS300", "VFD", "inverter", "sürücü"])
+
+# VFD-EL: 10V MI1 MI3 MI5 24V AVI / RA RB RC MI2 MI4 MI6 DCM ACM AFM; RS-485 RJ45 soketten.
+add("dev.vfd.delta.vfd-el", "vfd.delta.vfd-el", "Delta", "VFD-EL", "DELTA VFD-EL",
+    [("R/L1", "l"), ("S/L2", "l"), ("T/L3", "l"), ("PE", "pe")],
+    [("U/T1", "l"), ("V/T2", "l"), ("W/T3", "l"), ("PE2", "pe")],
+    [("RA", "no"), ("RB", "nc"), ("RC", "c"), ("+24V", "+"), ("DCM", "-"), ("MI1", "in"), ("MI2", "in"), ("MI3", "in"),
+     ("MI4", "in"), ("MI5", "in"), ("MI6", "in"), ("AFM", "out")],
+    [],
+    [("+10V", "g"), ("AVI", "in"), ("ACM", "-")],
+    "Kompakt sürücü. Röle RA-RC (NO) / RB-RC (NC), MI1–MI6 dijital giriş (DCM ortak, fabrika NPN), AVI analog giriş "
+    "(AVI/ACI anahtarı), AFM analog çıkış. RS-485 RJ45 soketten. 1 faz modelde şebeke R/L1 S/L2.",
+    {"Güç": "", "Besleme": "1x230V / 3x230V / 3x460V"}, ["Delta", "VFD-EL", "EL", "inverter", "VFD", "sürücü"])
+# C2000: FWD REV MI1–MI8 DCM COM +24V; RA1 RB1 RC1, RA2 RB2 RC2; MO1 MO2 MCM DFM; AVI ACI AUI ACM +10V -10V;
+# AFM1 AFM2; SG+ SG- SGND; STO1 STO2 SCM1 SCM2.
+add("dev.vfd.delta.c2000", "vfd.delta.c2000", "Delta", "C2000", "DELTA C2000",
+    [("R/L1", "l"), ("S/L2", "l"), ("T/L3", "l"), ("PE", "pe")],
+    [("U/T1", "l"), ("V/T2", "l"), ("W/T3", "l"), ("PE2", "pe")],
+    [("RA1", "no"), ("RB1", "nc"), ("RC1", "c"), ("RA2", "no"), ("RB2", "nc"), ("RC2", "c"), ("MO1", "out"), ("MO2", "out"),
+     ("MCM", "c"), ("DFM", "out"), ("+24V", "+"), ("COM", "c"), ("DCM", "-"), ("FWD", "in"), ("REV", "in"), ("MI1", "in"),
+     ("MI2", "in"), ("MI3", "in"), ("MI4", "in"), ("MI5", "in"), ("MI6", "in"), ("MI7", "in"), ("MI8", "in"),
+     ("AFM1", "out"), ("AFM2", "out")],
+    [("SG+", "com"), ("SG-", "com"), ("SGND", "com"), ("STO1", "g"), ("STO2", "g"), ("SCM1", "g"), ("SCM2", "g")],
+    [("+10V", "g"), ("-10V", "g"), ("AVI", "in"), ("ACI", "in"), ("AUI", "in"), ("ACM", "-")],
+    "Vektör sürücü. Röle RA1/RB1/RC1 ve RA2/RB2/RC2, MO1 MO2 çıkış (MCM), DFM darbe çıkışı, FWD REV MI1–MI8 dijital "
+    "giriş (MI8 darbe, DCM / COM ortak), AVI ACI AUI analog giriş, AFM1 AFM2 analog çıkış, RS-485 SG+ SG- SGND, "
+    "STO1 STO2 SCM1 SCM2 güvenli tork kesme (fabrikada köprülü).",
+    {"Güç": "", "Besleme": "3x230V / 3x460V"}, ["Delta", "C2000", "inverter", "VFD", "sürücü"])
+# CP2000 (fan / pompa): FWD REV MI1–MI8 DCM COM +24V; RA1 RB1 RC1, RA2 RB2 RC2, RA3 RC3; AVI1 AVI2 ACI ACM +10V;
+# AFM1 AFM2; SG+ SG- SGND; STO1 STO2 SCM1 SCM2.
+add("dev.vfd.delta.cp2000", "vfd.delta.cp2000", "Delta", "CP2000", "DELTA CP2000",
+    [("R/L1", "l"), ("S/L2", "l"), ("T/L3", "l"), ("PE", "pe")],
+    [("U/T1", "l"), ("V/T2", "l"), ("W/T3", "l"), ("PE2", "pe")],
+    [("RA1", "no"), ("RB1", "nc"), ("RC1", "c"), ("RA2", "no"), ("RB2", "nc"), ("RC2", "c"), ("RA3", "no"), ("RC3", "c"),
+     ("+24V", "+"), ("COM", "c"), ("DCM", "-"), ("FWD", "in"), ("REV", "in"), ("MI1", "in"), ("MI2", "in"), ("MI3", "in"),
+     ("MI4", "in"), ("MI5", "in"), ("MI6", "in"), ("MI7", "in"), ("MI8", "in"), ("AFM1", "out"), ("AFM2", "out")],
+    [("SG+", "com"), ("SG-", "com"), ("SGND", "com"), ("STO1", "g"), ("STO2", "g"), ("SCM1", "g"), ("SCM2", "g")],
+    [("+10V", "g"), ("AVI1", "in"), ("AVI2", "in"), ("ACI", "in"), ("ACM", "-")],
+    "Fan / pompa sürücüsü. Röle RA1/RB1/RC1, RA2/RB2/RC2, RA3/RC3, FWD REV MI1–MI8 dijital giriş (DCM / COM ortak), "
+    "AVI1 AVI2 ACI analog giriş, AFM1 AFM2 analog çıkış, RS-485 SG+ SG- SGND, STO1 STO2 SCM1 SCM2 (fabrikada köprülü).",
+    {"Güç": "", "Besleme": "3x230V / 3x460V"}, ["Delta", "CP2000", "fan", "pompa", "inverter", "VFD", "sürücü"])
 
 
 def main():

@@ -105,6 +105,11 @@ public class DriveLibraryTests
                      ("dev.vfd.veichi.ac310", new[] { "R", "X7", "PLC", "AI2", "AO2" }),
                      ("dev.vfd.delta.me300", new[] { "R/L1", "U/T1", "MI5", "DCM", "RA", "S1" }),
                      ("dev.vfd.delta.ms300", new[] { "MI7", "MO2", "SG+", "ACI", "DFM" }),
+                     ("dev.vfd.veichi.ac300", new[] { "X5/PUL", "AO", "A+", "AI2" }),
+                     ("dev.vfd.veichi.ac70", new[] { "X6", "PUL", "Y2", "VS1", "AS" }),
+                     ("dev.vfd.delta.vfd-el", new[] { "MI6", "AFM", "AVI" }),
+                     ("dev.vfd.delta.c2000", new[] { "FWD", "MI8", "RA2", "AUI", "-10V", "STO1", "SCM2", "AFM2" }),
+                     ("dev.vfd.delta.cp2000", new[] { "RA3", "RC3", "AVI2", "MI8", "SG-" }),
                  })
         {
             var t = devices.Find(id)!;
