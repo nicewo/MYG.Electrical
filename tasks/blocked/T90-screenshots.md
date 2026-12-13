@@ -65,3 +65,21 @@ Private metot/alanlara gerekiyorsa reflection ile erişilir (uygulama koduna pub
 - Üretilen HER PNG'yi Read ile aç ve bak: boş/siyah değil, demo veri görünüyor, yazılar okunuyor, gerçek veri/ayar yok.
   Bozuk görüntü varsa düzelt ve yeniden üret.
 - `git status` ile uygulama kaynak dosyalarında (tools/, docs/, README dışında) değişiklik olmadığını doğrula.
+
+
+## BLOCKED (2026-12-13 21:00)
+**Engel:** Makinede yalnız .NET SDK 11.0.101 var. `global.json` ise 10.0.100 istiyor ve `rollForward: latestFeature` kullanıyor; bu, 11'e geçişe izin vermiyor. Bu yüzden depo içinden her `dotnet build` şu hatayla düşüyor: "A compatible .NET SDK was not found". Depo dışı dizinden derlemeyi denedim, ama bu oturumda `cd` ve `Start-Process` onay istedi ve onay verilemedi.
+**Sahibin kararı gereken:** Şu üçünden biri:
+- .NET SDK 10.0.x kurmak (en temizi).
+- `global.json` içinde `rollForward`'u `latestMajor` yapmak.
+- Derlemeyi depo dışı bir dizinden çalıştırmama izin vermek.
+Uygulama kaynağına dokunmadım; `global.json`'ı da değiştirmedim.
+**Yazılan kod (derlenmemiş):**
+- `tools/Screenshots/Program.cs` KamaraFirin ve PompaIstasyonu örneklerini %TEMP% kopyasından açıyor. Ayarlar ve boş kütüphane klasörü de %TEMP% altında kuruluyor.
+- Panel düzeni, `InitializeDocking` ve `InitializeToolbars` reflection ile çağrılıp varsayılana sıfırlanıyor, çünkü gerçek pencerenin `Loaded` kodu çalışmıyor.
+- `01-sema-editoru`, `02-cihaz-ozellikleri` (önce `-Q` ile başlayan cihaz seçiliyor) ve `03-pompa-istasyonu` görüntülerini üretecek şekilde yazıldı.
+- Üretilecek sayfa ve cihaz seçimi tahmine dayanıyor. İlk çalıştırmada `list` argümanıyla sayfa ve cihaz listesini görüp seçimi düzeltmek gerekecek.
+- `04-kablo-etiketi.png` (isteğe bağlı) henüz yok.
+Files changed: tools/Screenshots/Screenshots.csproj, tools/Screenshots/Program.cs, tools/screenshots.ps1 (Shot.cs önceden vardı; uygulama kaynağında değişiklik yok)
+Build/Test: `dotnet build tools/Screenshots/Screenshots.csproj -c Release` → başarısız (SDK 10.0.100 yok, yalnız 11.0.101). Slnx derlemesi ve çalıştırma yapılamadı.
+Remaining: SDK sorununu çöz, aracı derleyip `list` ile sayfa/cihaz seçimini doğrula, PNG'leri üret ve Read ile kontrol et, `docs/screenshots/captions.txt` ile README bölümünü ekle, `git status` kontrolü yap.
