@@ -62,6 +62,12 @@ Aşağıdaki görüntüler programın kendi ürettiği PDF çıktısıdır (`sam
 |---|---|
 | <img src="docs/images/pdf-sema.png" alt="Şema sayfası PDF çıktısı" width="520"> | <img src="docs/images/pdf-kapak.png" alt="Kapak sayfası PDF çıktısı" width="520"> |
 
+Program arayüzü (örnek projelerle; `tools/screenshots.ps1` ile yeniden üretilir):
+
+![Şema editörü](docs/screenshots/01-sema-editoru.png)
+![Cihaz özellikleri](docs/screenshots/02-cihaz-ozellikleri.png)
+![Pompa istasyonu PLC girişleri](docs/screenshots/03-pompa-istasyonu.png)
+
 ## Temel özellikler (v0.3)
 
 ### Çizim

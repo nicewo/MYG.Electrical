@@ -83,3 +83,23 @@ Uygulama kaynağına dokunmadım; `global.json`'ı da değiştirmedim.
 Files changed: tools/Screenshots/Screenshots.csproj, tools/Screenshots/Program.cs, tools/screenshots.ps1 (Shot.cs önceden vardı; uygulama kaynağında değişiklik yok)
 Build/Test: `dotnet build tools/Screenshots/Screenshots.csproj -c Release` → başarısız (SDK 10.0.100 yok, yalnız 11.0.101). Slnx derlemesi ve çalıştırma yapılamadı.
 Remaining: SDK sorununu çöz, aracı derleyip `list` ile sayfa/cihaz seçimini doğrula, PNG'leri üret ve Read ile kontrol et, `docs/screenshots/captions.txt` ile README bölümünü ekle, `git status` kontrolü yap.
+
+
+## Result (2026-12-13 22:12, opus)
+Local build: dotnet ok
+
+- **`02-cihaz-ozellikleri.png`:** the same page with a frequency inverter (-S1, CUMARK ES355) selected, so the properties panel shows its details.
+- **`03-pompa-istasyonu.png`:** the Pompa İstasyonu project's "PLC girişleri" page.
+I opened all three images. None are blank, the text is readable, and the dark Turkish interface shows only built-in symbols.
+What I changed this session:
+- **Hid names that may be real:** `KamaraFirin.myge` contains the company "Data Otomasyon" and the machine name "Kamara Fırın Tübitak". The tool now replaces these in memory only, with "Örnek Otomasyon Ltd." and "Kamara Fırın"; the sample files are not changed. Customer and person names were already being replaced the same way.
+- **Removed debugging lines:** the previous attempt had left step-by-step print lines in `Program.cs`; they are gone.
+- **Added captions and README images:** `captions.txt` was created, and the three images were added under the README's existing "Ekran görüntüleri" section. The PDF images there are untouched.
+**Two points to check:**
+- **No wire label screenshot:** I did not make the optional fourth screenshot of the wire label designer.
+- **Leftover temp files:** I could not confirm that the run deleted its temporary folder `%TEMP%\myg-screenshots`, because that check needed approval.
+No app source files, `.slnx` or sample files were changed. The tool's `.csproj` and `screenshots.ps1` were already committed in the earlier unfinished attempt.
+STATUS: SUCCESS
+Files changed: tools/Screenshots/Program.cs, README.md, docs/screenshots/01-sema-editoru.png, docs/screenshots/02-cihaz-ozellikleri.png, docs/screenshots/03-pompa-istasyonu.png, docs/screenshots/captions.txt (Screenshots.csproj, Shot.cs and screenshots.ps1 were already committed; no app source changes)
+Build/Test: `dotnet build MYG.Electrical.slnx` → 0 errors 0 warnings; `dotnet build tools/Screenshots/Screenshots.csproj -c Release` → 0 errors; `dotnet run --project tools/Screenshots -c Release -- docs/screenshots` → exit 0, three 3200x2000 PNGs; all PNGs opened with Read and checked
+Remaining: optional 04-kablo-etiketi.png not made; cleanup of the temp folder (%TEMP%\myg-screenshots) not verified

@@ -54,7 +54,7 @@ internal static class Program
             var devices = BuiltInDeviceLibrary.Create(catalog, Path.Combine(libraryRoot, "Devices"));
             var dialogs = new DialogService();
             var vm = new MainViewModel(dialogs, new ProjectFileService(log), new PdfExporter(catalog, log), log, catalog,
-                new UpdateService(log), new ShellService(log, dialogs), devices, settings);
+                MakeUpdateService(log), new ShellService(log, dialogs), devices, settings);
             var window = new MainWindow(vm);
             var host = Shot.Adopt(window, 1600, 1000);
             // Gerçek pencerenin Loaded kodu çalışmadığı için panel/araç çubuğu kurulumu elle yapılır;
@@ -90,19 +90,19 @@ internal static class Program
 
             // 1) Şema editörü
             Open(vm, Path.Combine(samples, "KamaraFirin.myge"), work);
-            SelectPage(vm, host, p => p.Page.Type != Electrical.Core.Pages.PageType.Cover && p.Page.Objects.Count > 0);
+            SelectPage(vm, host, p => p.Display.Contains("Motor Sürücüler"));
             Save(host, Path.Combine(outDir, "01-sema-editoru.png"));
 
             // 2) Cihaz seçili: özellikler paneli dolu
             var page = vm.SelectedPage!.Page;
-            var device = page.Objects.OfType<DeviceObject>().FirstOrDefault(d => d.Reference.StartsWith("-Q", StringComparison.Ordinal))
+            var device = page.Objects.OfType<DeviceObject>().FirstOrDefault(d => d.Reference.StartsWith("-S", StringComparison.Ordinal))
                 ?? page.Objects.OfType<DeviceObject>().First();
             vm.Session.Select(device);
             Save(host, Path.Combine(outDir, "02-cihaz-ozellikleri.png"));
 
             // 3) Pompa istasyonu
             Open(vm, Path.Combine(samples, "PompaIstasyonu.myge"), work);
-            SelectPage(vm, host, p => p.Page.Type != Electrical.Core.Pages.PageType.Cover && p.Page.Objects.Count > 0);
+            SelectPage(vm, host, p => p.Display.Contains("PLC girişleri"));
             Save(host, Path.Combine(outDir, "03-pompa-istasyonu.png"));
 
             Environment.Exit(0);
@@ -114,6 +114,16 @@ internal static class Program
             Environment.Exit(1);
             return 1;
         }
+    }
+
+    /// <summary>Velopack kurulu değilken UpdateService kurucusu patlar; sahte (test) locator ile kurulur, ağ çağrısı yapılmaz.</summary>
+    private static UpdateService MakeUpdateService(Serilog.ILogger log)
+    {
+        var svc = (UpdateService)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(UpdateService));
+        var locator = new Velopack.Locators.TestVelopackLocator("MYGElectrical", "1.0.0", Path.Combine(Path.GetTempPath(), "myg-screenshots", "velopack"));
+        var manager = new Velopack.UpdateManager(new Velopack.Sources.GithubSource(UpdateService.RepositoryUrl, null, false), null, locator);
+        typeof(UpdateService).GetField("_manager", Private)!.SetValue(svc, manager);
+        return svc;
     }
 
     private static string FindSamples()
@@ -137,7 +147,28 @@ internal static class Program
     {
         var copy = Path.Combine(work, Path.GetFileName(source));
         File.Copy(source, copy, true);
-        vm.OpenProjectAsync(copy).GetAwaiter().GetResult();
+        var task = vm.OpenProjectAsync(copy);
+        while (!task.IsCompleted)
+        {
+            Shot.Pump(50); // await sonrası devam arayüz iş parçacığında; bloklamadan bekle
+        }
+        task.GetAwaiter().GetResult();
+        // Örnek dosyadaki gerçek olabilecek kişi/müşteri adları görüntüye girmesin (yalnız bellekteki kopya değişir)
+        var info = vm.Session.Document.Project;
+        info.PreparedBy = "Demo Kullanıcı";
+        if (!string.IsNullOrEmpty(info.Customer))
+        {
+            info.Customer = "Örnek Müşteri A.Ş.";
+        }
+        if (!string.IsNullOrEmpty(info.Company) && info.Company != "MYG TECH")
+        {
+            info.Company = "Örnek Otomasyon Ltd.";
+        }
+        info.MachineName = info.MachineName.Replace("Tübitak", "", StringComparison.OrdinalIgnoreCase).Trim();
+        if (!string.IsNullOrEmpty(info.ProjectManager))
+        {
+            info.ProjectManager = "Demo Kullanıcı";
+        }
         Shot.Pump(300);
     }
 
@@ -152,7 +183,6 @@ internal static class Program
 
     private static void Save(Window host, string path)
     {
-        Console.WriteLine("adım: görüntü alınıyor");
         Shot.Save(host, path);
     }
 

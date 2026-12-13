@@ -1,0 +1,3 @@
+01-sema-editoru.png | Şema editörü: kamara fırını motor sürücü sayfası, sembol kütüphanesi ve özellikler paneli
+02-cihaz-ozellikleri.png | Seçili frekans inverteri; cihaz, etiket ve parça bilgileri özellikler panelinde
+03-pompa-istasyonu.png | Pompa istasyonu projesi: PLC dijital giriş şeması
