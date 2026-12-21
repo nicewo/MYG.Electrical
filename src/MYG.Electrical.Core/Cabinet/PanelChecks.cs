@@ -72,7 +72,8 @@ public static class PanelChecks
             var record = DeviceRegistry.Find(doc, d.Reference);
             if (record is null || !DeviceRegistry.Placements(doc, d.Reference).Any())
             {
-                issues.Add(new PanelIssue(PanelIssueSeverity.Error, $"{d.Reference}: şemada böyle bir cihaz yok (silinmiş ya da etiketi değişmiş).", name, d.Id));
+                var hint = RenameCandidate(doc, d) is { } renamed ? $" Şemada '{renamed.Reference}' olarak yeniden adlandırılmış olabilir ('Ölçüleri yenile' etiketi günceller)." : string.Empty;
+                issues.Add(new PanelIssue(PanelIssueSeverity.Error, $"{d.Reference}: şemada böyle bir cihaz yok (silinmiş ya da etiketi değişmiş).{hint}", name, d.Id));
             }
             else if (FootprintEstimator.Resolve(doc, record) is { IsValid: true } fp)
             {
@@ -80,6 +81,11 @@ public static class PanelChecks
                 var expectedH = PanelGeometry.ToPaper(page, fp.Height);
                 var (w, h) = d.Turned ? (d.Height, d.Width) : (d.Width, d.Height);
                 var tol = PanelGeometry.ToPaper(page, 0.05);
+                var expectedCaption = record.Model.Length > 0 ? record.Model : record.Description;
+                if (expectedCaption != d.Caption)
+                {
+                    issues.Add(new PanelIssue(PanelIssueSeverity.Warning, $"{d.Reference}: model/açıklama şemadan farklı ('{d.Caption}' → '{expectedCaption}'); 'Ölçüleri yenile' ile güncelleyin.", name, d.Id));
+                }
                 if (Math.Abs(w - expectedW) > tol || Math.Abs(h - expectedH) > tol)
                 {
                     issues.Add(new PanelIssue(PanelIssueSeverity.Warning, $"{d.Reference}: ölçüsü cihaz kaydıyla uyuşmuyor (kayıt {fp.Width:0.#}x{fp.Height:0.#} mm); 'Ölçüleri yenile' ile güncelleyin.", name, d.Id));
@@ -136,6 +142,10 @@ public static class PanelChecks
     private static void AddProjectIssues(ProjectDocument doc, string pageName, List<PanelIssue> issues)
     {
         var unplaced = PanelPlacement.Unplaced(doc);
+        if (doc.Pages.Any(PanelGeometry.IsFrontPage) && PanelPlacement.UnplacedFront(doc) is { Count: > 0 } front)
+        {
+            issues.Add(new PanelIssue(PanelIssueSeverity.Warning, $"Kapağa yerleştirilmemiş {front.Count} cihaz var: {Join(front)}.", pageName));
+        }
         if (unplaced.Count > 0)
         {
             issues.Add(new PanelIssue(PanelIssueSeverity.Warning, $"Panoya yerleştirilmemiş {unplaced.Count} cihaz var: {Join(unplaced)}.", pageName));
@@ -145,6 +155,23 @@ public static class PanelChecks
         {
             issues.Add(new PanelIssue(PanelIssueSeverity.Warning, $"Ölçüsü girilmemiş {noSize.Count} cihaz var (kütüphanede 'Pano ölçüsü' girin): {Join(noSize)}.", pageName));
         }
+    }
+
+    /// <summary>
+    /// Şemada bulunmayan etiketli pano cihazı için olası yeni etiket: panoya henüz yerleşmemiş, aynı (boş olmayan) model/açıklamalı
+    /// ve tek aday olan şema cihazı. Birden çok aday varsa null.
+    /// </summary>
+    public static DeviceRecord? RenameCandidate(ProjectDocument doc, PanelDeviceObject d)
+    {
+        var key = d.Caption;
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            return null;
+        }
+        var placed = PanelPlacement.PlacedReferences(doc);
+        var matches = doc.Devices.Where(r => !string.IsNullOrWhiteSpace(r.Reference) && !placed.Contains(r.Reference)
+            && DeviceRegistry.Placements(doc, r.Reference).Any() && (r.Model.Length > 0 ? r.Model : r.Description) == key).ToList();
+        return matches.Count == 1 ? matches[0] : null;
     }
 
     private static string Join(IReadOnlyList<DeviceRecord> records) =>

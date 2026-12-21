@@ -60,6 +60,9 @@ public static class PanelGeometry
 
     public static bool IsPanelPage(Page page) => page.Type == PageType.PanelLayout;
 
+    /// <summary>Kapak/ön yüz yerleşimi sayfası.</summary>
+    public static bool IsFrontPage(Page page) => page.Type == PageType.PanelLayout && page.PanelFront;
+
     public static PanelEnclosureObject? Enclosure(Page page) => page.Objects.OfType<PanelEnclosureObject>().FirstOrDefault();
 
     public static double Scale(Page page) => page.PanelScale > 0 ? page.PanelScale : 1;

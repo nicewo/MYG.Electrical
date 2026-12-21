@@ -23,6 +23,9 @@ public sealed class Page
     /// </summary>
     public double PanelScale { get; set; }
 
+    /// <summary>Pano yerleşim sayfası kapak/ön yüz görünümü mü (butonlar, lambalar, HMI kapakta yerleşir; raya cihaz konmaz).</summary>
+    public bool PanelFront { get; set; }
+
     public List<DrawingObject> Objects { get; set; } = [];
 
     /// <summary>Bu sayfadaki kablolara girilen bilgiler (numara, renk, kesit...).</summary>

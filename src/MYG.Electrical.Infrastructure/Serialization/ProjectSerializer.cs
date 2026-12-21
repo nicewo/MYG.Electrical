@@ -221,6 +221,7 @@ public static class ProjectSerializer
         // v7 → v8: gömülü sembolde etiket yeri (referencePosition, varsayılan right). Dönüşüm gerekmez.
         // v8 → v9: bilgi alanı (field), metinde align/bold. Boş kapaklara Standart şablon nesneye çevirdikten sonra eklenir.
         // v19 → v20: cihaz kaydına pano yerleşimi ölçüleri (footprint, boş varsayılan). Dönüşüm gerekmez.
+        // v22 → v23: pano sayfasında page.panelFront (kapak/ön yüz yerleşimi). Dönüşüm gerekmez.
         // v21 → v22: pano yerleşiminde bağlantı çizgisi nesnesi (panelLink). Dönüşüm gerekmez.
         // v20 → v21: pano yerleşim sayfası (pageType panelLayout, page.panelScale, panelEnclosure/Rail/Duct/Device/Dimension nesneleri). Dönüşüm gerekmez.
         root[FormatVersionProperty] = ProjectDocument.CurrentFormatVersion;

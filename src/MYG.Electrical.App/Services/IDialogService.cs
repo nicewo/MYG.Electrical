@@ -70,6 +70,9 @@ public interface ICanvasController
     void ZoomToFit();
     void RefreshAll();
 
+    /// <summary>Dünya noktasını görünümün ortasına getirir.</summary>
+    void CenterOn(MYG.Electrical.Core.Geometry.Point2D world);
+
     /// <summary>Yerleştirme önizlemesini 90° döndürür.</summary>
     void RotatePlacement();
 

@@ -22,6 +22,10 @@ public sealed partial class MainViewModel
     public RelayCommand PanelRefreshCommand { get; private set; } = null!;
     public RelayCommand PanelShowLinksCommand { get; private set; } = null!;
     public RelayCommand PanelClearLinksCommand { get; private set; } = null!;
+    public RelayCommand AddPanelFrontPageCommand { get; private set; } = null!;
+    public RelayCommand PanelClearMarksCommand { get; private set; } = null!;
+    public RelayCommand ShowInPanelCommand { get; private set; } = null!;
+    public RelayCommand ShowInSchematicCommand { get; private set; } = null!;
 
     private void InitPanelCommands()
     {
@@ -34,6 +38,24 @@ public sealed partial class MainViewModel
             var page = Session.AddPanelPage(_panelW, _panelH, _panelD);
             StatusMessage = $"Pano yerleşimi eklendi — ölçek {PanelGeometry.ScaleText(PanelGeometry.Scale(page))}, {page.Format}. Ray ve kanal çizin, sonra cihazları yerleştirin.";
         });
+        AddPanelFrontPageCommand = new RelayCommand(() =>
+        {
+            var size = Session.FirstEnclosureSize();
+            if (size is not { } s)
+            {
+                s = (_panelW, _panelH, _panelD);
+                if (!_dialogs.ShowPanelPage(ref _panelW, ref _panelH, ref _panelD))
+                {
+                    return;
+                }
+                s = (_panelW, _panelH, _panelD);
+            }
+            var page = Session.AddPanelPage(s.Width, s.Height, s.Depth, front: true);
+            StatusMessage = $"Kapak (ön yüz) yerleşimi eklendi — ölçek {PanelGeometry.ScaleText(PanelGeometry.Scale(page))}. Butonlar, lambalar ve HMI'yı Pano sekmesinden sürükleyin ya da 'Otomatik yerleştir' deyin.";
+        });
+        PanelClearMarksCommand = new RelayCommand(() => StatusMessage = $"{Session.ClearPanelMarks()} denetim işareti kaldırıldı.");
+        ShowInPanelCommand = new RelayCommand(p => GoToDevice(p, toPanel: true));
+        ShowInSchematicCommand = new RelayCommand(p => GoToDevice(p, toPanel: false));
         PanelScaleCommand = new RelayCommand(p =>
         {
             if (!RequirePanel() || !double.TryParse(p?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var scale))
@@ -101,6 +123,7 @@ public sealed partial class MainViewModel
         PanelCheckCommand = new RelayCommand(() =>
         {
             var issues = Session.CheckPanels();
+            StatusMessage = Session.Document.PanelMarks.Count > 0 ? $"{Session.Document.PanelMarks.Count} nesne sayfada işaretlendi (Pano → Denetim işaretlerini kaldır)." : StatusMessage;
             _dialogs.ShowText("Pano denetimi", issues.Count == 0
                 ? "Sorun bulunamadı."
                 : string.Join(Environment.NewLine, issues.Select(i => $"[{i.Severity}] {i.Message}")));

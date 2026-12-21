@@ -23,6 +23,8 @@ public enum ReportKind
     PanelCutList,
     PanelWires,
     PanelDuctFill,
+    PanelDeviceLabels,
+    PanelTerminalLabels,
 }
 
 /// <summary>Proje raporları: cihaz listesi, malzeme listesi (BOM), klemens planı, kablo listesi, PLC G/Ç listesi.</summary>
@@ -39,6 +41,8 @@ public static class ProjectReports
         ReportKind.PanelCutList => "Ray ve kanal kesim listesi",
         ReportKind.PanelWires => "Pano kablo listesi",
         ReportKind.PanelDuctFill => "Kanal doluluk",
+        ReportKind.PanelDeviceLabels => "Cihaz etiketleri",
+        ReportKind.PanelTerminalLabels => "Klemens etiketleri",
         _ => "PLC GC listesi",
     };
 
@@ -53,6 +57,8 @@ public static class ProjectReports
         ReportKind.PanelCutList => Cabinet.PanelReports.CutList(doc),
         ReportKind.PanelWires => Cabinet.PanelReports.Wires(doc, network),
         ReportKind.PanelDuctFill => Cabinet.PanelReports.DuctFill(doc, network),
+        ReportKind.PanelDeviceLabels => Cabinet.PanelReports.DeviceLabels(doc),
+        ReportKind.PanelTerminalLabels => Cabinet.PanelReports.TerminalLabels(doc),
         _ => PlcIoList(doc, network, catalog),
     };
 

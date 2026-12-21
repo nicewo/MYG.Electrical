@@ -130,6 +130,38 @@ public static class PanelReports
         return new("Pano malzeme listesi", ["Sıra", "Adet", "Açıklama", "Üretici", "Model", "Sipariş no", "Etiketler", "Montaj", "Durum"], rows);
     }
 
+    /// <summary>Cihaz etiketi (yazdırılıp panoda cihazın yanına yapıştırılır): etiket, açıklama, üretici/model, nerede.</summary>
+    public static ReportTable DeviceLabels(ProjectDocument doc)
+    {
+        var placed = PanelPlacement.PlacedReferences(doc);
+        var rows = DeviceLines(doc)
+            .Where(l => l.Status != "Saha cihazı")
+            .Select(l => (IReadOnlyList<string>)
+            [
+                l.Record.Reference, l.Record.Description, string.Join(" ", new[] { l.Record.Manufacturer, l.Record.Model }.Where(t => t.Length > 0)),
+                l.Mount, l.Status == "Kapakta" ? "Kapak" : placed.Contains(l.Record.Reference) ? "Pano" : "Yerleşmedi",
+            ])
+            .ToList();
+        return new("Cihaz etiketleri", ["Etiket", "Açıklama", "Üretici / model", "Montaj", "Yeri"], rows);
+    }
+
+    /// <summary>Klemens etiketi: her klemens için şerit adı, klemens numarası ve baskıya hazır "şerit:numara" metni.</summary>
+    public static ReportTable TerminalLabels(ProjectDocument doc)
+    {
+        var rows = new List<IReadOnlyList<string>>();
+        var strips = doc.Pages.SelectMany(p => p.Objects.OfType<DeviceObject>()).Where(Devices.TerminalStrips.IsTerminal)
+            .Select(d => d.Reference).Distinct(DeviceRegistry.ReferenceComparer).OrderBy(r => r, NaturalComparer.Instance);
+        foreach (var strip in strips)
+        {
+            foreach (var (page, t) in Devices.TerminalStrips.Terminals(doc, strip)
+                         .OrderBy(x => x.Terminal.TerminalNumber, NaturalComparer.Instance))
+            {
+                rows.Add([strip, t.TerminalNumber, $"{strip}:{t.TerminalNumber}", page.Name]);
+            }
+        }
+        return new("Klemens etiketleri", ["Klemens şeridi", "Klemens no", "Etiket", "Sayfa"], rows);
+    }
+
     /// <summary>Pano kablo listesi: yerleşimdeki iki cihaz arasındaki her şema kablosu için tahmini boy ve geçtiği kanallar.</summary>
     public static ReportTable Wires(ProjectDocument doc, Network.ProjectNetwork network)
     {

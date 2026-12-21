@@ -46,6 +46,7 @@ public partial class MainWindow : Window, ICanvasController
     public void ZoomOut() => Canvas.ZoomOut();
     public void ZoomToFit() => Canvas.ZoomToFit();
     public void RefreshAll() => Canvas.RefreshAll();
+    public void CenterOn(Core.Geometry.Point2D world) => Dispatcher.BeginInvoke(() => Canvas.CenterOn(world), System.Windows.Threading.DispatcherPriority.Background);
     public void RotatePlacement() => Canvas.RotatePlacement();
 
     public void InvalidateFileImages()

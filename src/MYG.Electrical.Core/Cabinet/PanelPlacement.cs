@@ -35,6 +35,14 @@ public static class PanelPlacement
     public static IReadOnlyList<DeviceRecord> Unplaced(ProjectDocument doc) =>
         Candidates(doc).Where(r => FootprintEstimator.Resolve(doc, r) is { IsValid: true, Mount: not MountType.Door }).ToList();
 
+    /// <summary>Kapak/ön yüze monte olup henüz bir sayfaya yerleştirilmemiş cihazlar.</summary>
+    public static IReadOnlyList<DeviceRecord> UnplacedFront(ProjectDocument doc) =>
+        Candidates(doc).Where(r => FootprintEstimator.Resolve(doc, r) is { IsValid: true, Mount: MountType.Door }).ToList();
+
+    /// <summary>Sayfanın türüne göre yerleştirilecek cihazlar (ön yüz sayfasında kapak cihazları, diğerinde ray/plaka).</summary>
+    public static IReadOnlyList<DeviceRecord> UnplacedFor(Page page, ProjectDocument doc) =>
+        PanelGeometry.IsFrontPage(page) ? UnplacedFront(doc) : Unplaced(doc);
+
     /// <summary>Şemada olup ölçüsü girilmemiş cihazlar (kapak cihazı olmayanlar sayılmaz: ölçü bilinmiyor).</summary>
     public static IReadOnlyList<DeviceRecord> MissingFootprint(ProjectDocument doc) =>
         Candidates(doc).Where(r => FootprintEstimator.Resolve(doc, r) is not { IsValid: true }).ToList();
@@ -205,7 +213,7 @@ public static class PanelPlacement
         {
             return new AutoPlaceResult(created, 0, []);
         }
-        var devices = Unplaced(doc)
+        var devices = UnplacedFor(page, doc)
             .Select(r => (Record: r, Device: CreateDevice(page, doc, r)))
             .Where(x => x.Device is not null)
             .Select(x => (x.Record, Device: x.Device!))

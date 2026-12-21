@@ -21,7 +21,7 @@ public sealed class ProjectDocument
     /// Yeni bir alan veya nesne türü eklendiğinde bu değer artırılmalı ve
     /// ProjectSerializer.Migrate içine dönüşüm adımı yazılmalıdır.
     /// </summary>
-    public const int CurrentFormatVersion = 22;
+    public const int CurrentFormatVersion = 23;
     public const string FileExtension = ".myge";
 
     public int FormatVersion { get; set; } = CurrentFormatVersion;
@@ -29,6 +29,10 @@ public sealed class ProjectDocument
     /// <summary>Numaralandırma şablonları ve yazı ayarları. JSON adı editör ayarlarıyla karışmasın diye "projectSettings".</summary>
     [System.Text.Json.Serialization.JsonPropertyName("projectSettings")]
     public ProjectSettings Settings { get; set; } = new();
+
+    /// <summary>Pano denetiminin sayfada işaretlediği nesneler (çalışma anı; dosyaya yazılmaz).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Dictionary<Guid, Cabinet.PanelIssueSeverity> PanelMarks { get; } = [];
     public List<Page> Pages { get; set; } = [];
 
     /// <summary>Proje cihazları (etiket başına bir kayıt). Yerleşimler sayfalardaki DeviceObject'lerdir.</summary>

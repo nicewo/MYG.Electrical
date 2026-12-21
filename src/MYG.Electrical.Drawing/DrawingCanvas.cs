@@ -226,6 +226,18 @@ public sealed partial class DrawingCanvas : FrameworkElement
 
     // ---------- Görünüm komutları ----------
 
+    /// <summary>Dünya noktasını görünümün ortasına getirir (yakınlaştırma değişmez).</summary>
+    public void CenterOn(Point2D world)
+    {
+        if (ActualWidth <= 0 || ActualHeight <= 0)
+        {
+            return;
+        }
+        _needsFit = false;
+        var screen = View.WorldToScreen(world);
+        View.Pan(ActualWidth / 2 - screen.X, ActualHeight / 2 - screen.Y);
+    }
+
     public void ZoomIn() => View.ZoomAt(ViewportCenter, ViewTransform.DefaultZoomStep);
 
     public void ZoomOut() => View.ZoomAt(ViewportCenter, 1 / ViewTransform.DefaultZoomStep);

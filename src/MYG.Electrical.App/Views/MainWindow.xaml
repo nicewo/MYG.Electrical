@@ -258,6 +258,9 @@
                 <MenuItem Header="Bağlantı çizgilerini göster / yenile" Command="{Binding PanelShowLinksCommand}" />
                 <MenuItem Header="Bağlantı çizgilerini kaldır" Command="{Binding PanelClearLinksCommand}" />
                 <MenuItem Header="Pano denetimi (kanal doluluğu dahil)" Command="{Binding PanelCheckCommand}" />
+                <MenuItem Header="Denetim işaretlerini kaldır" Command="{Binding PanelClearMarksCommand}" />
+                <MenuItem Header="Seçili cihazı şemada göster" Command="{Binding ShowInSchematicCommand}" />
+                <MenuItem Header="Seçili cihazı panoda göster" Command="{Binding ShowInPanelCommand}" />
                 <MenuItem Header="Ölçek">
                     <MenuItem Header="1:1" Command="{Binding PanelScaleCommand}" CommandParameter="1" />
                     <MenuItem Header="1:2" Command="{Binding PanelScaleCommand}" CommandParameter="2" />
@@ -270,10 +273,13 @@
                 <MenuItem Header="Ray ve kanal kesim listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelCutList" />
                 <MenuItem Header="Pano kablo listesi, tahmini boylar (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelWires" />
                 <MenuItem Header="Kanal doluluk raporu (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelDuctFill" />
+                <MenuItem Header="Cihaz etiketleri (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelDeviceLabels" />
+                <MenuItem Header="Klemens etiketleri (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelTerminalLabels" />
             </MenuItem>
             <MenuItem Header="_Sayfa">
                 <MenuItem Header="Yeni şema sayfası" Command="{Binding AddSchematicPageCommand}" />
                 <MenuItem Header="Yeni pano yerleşimi sayfası…" Command="{Binding AddPanelPageCommand}" />
+                <MenuItem Header="Yeni kapak (ön yüz) yerleşimi" Command="{Binding AddPanelFrontPageCommand}" />
                 <MenuItem Header="Yeni kapak sayfası" Command="{Binding AddCoverPageCommand}" />
                 <MenuItem Header="Kapak şablonları…" Command="{Binding CoverTemplatesCommand}" />
                 <Separator />
@@ -479,7 +485,8 @@
                                                 <ContextMenu>
                                                     <MenuItem Header="Devre (şema) sayfası" Command="{Binding AddSchematicPageCommand}" />
                                                     <MenuItem Header="Pano yerleşimi sayfası…" Command="{Binding AddPanelPageCommand}" />
-                                                    <MenuItem Header="Kapak sayfası" Command="{Binding AddCoverPageCommand}" />
+                                                    <MenuItem Header="Kapak (ön yüz) yerleşimi sayfası" Command="{Binding AddPanelFrontPageCommand}" ToolTip="Butonlar, lambalar, HMI için pano kapağı yerleşimi" />
+                                                    <MenuItem Header="Kapak (başlık) sayfası" Command="{Binding AddCoverPageCommand}" />
                                                 </ContextMenu>
                                             </Button.ContextMenu>
                                         </Button>
@@ -547,7 +554,17 @@
                                              PreviewMouseLeftButtonDown="OnPanelDeviceMouseDown" PreviewMouseMove="OnPanelDeviceMouseMove" MouseDoubleClick="OnPanelDeviceDoubleClick">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
-                                                <DockPanel Background="Transparent" ToolTip="{Binding Text}">
+                                                <DockPanel Background="Transparent" ToolTip="{Binding Text}" Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                    <DockPanel.ContextMenu>
+                                                        <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+                                                            <MenuItem Header="Şemada göster" Command="{Binding ShowInSchematicCommand}"
+                                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                            <MenuItem Header="Panoda göster" Command="{Binding ShowInPanelCommand}"
+                                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                            <MenuItem Header="Sıraya al (tek cihaz)" Command="{Binding QueuePanelDeviceCommand}"
+                                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                        </ContextMenu>
+                                                    </DockPanel.ContextMenu>
                                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="8,0,0,0" />
                                                     <TextBlock Text="{Binding Reference}" FontWeight="SemiBold" Margin="0,0,6,0" />
                                                     <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource MutedTextBrush}" />
@@ -686,6 +703,8 @@
                                             <Separator />
                                             <MenuItem Header="Döndür 90°" Command="{Binding RotateCommand}" InputGestureText="R" />
                                             <MenuItem Header="Etiketi sıradaki konuma al" Command="{Binding CycleLabelCommand}" InputGestureText="Shift+R" />
+                                            <MenuItem Header="Panoda göster" Command="{Binding ShowInPanelCommand}" ToolTip="Seçili şema cihazını pano yerleşiminde bulur" />
+                                            <MenuItem Header="Şemada göster" Command="{Binding ShowInSchematicCommand}" ToolTip="Seçili pano cihazını şemada bulur" />
                                             <MenuItem Header="Klemensleri köprüle" Command="{Binding BridgeTerminalsCommand}" />
                                             <MenuItem Header="Köprüyü kaldır" Command="{Binding RemoveBridgesCommand}" />
                                             <Separator />

@@ -124,6 +124,12 @@ public sealed partial class SceneComposer(ISymbolCatalog catalog, Func<string, R
                 ComposeSymbol(s, sink);
                 break;
         }
+        if (obj is PanelBox marked && Document?.PanelMarks.TryGetValue(obj.Id, out var severity) == true)
+        {
+            // Pano denetimi bulgusu: hata kırmızı, uyarı turuncu çerçeve
+            var color = severity == Cabinet.PanelIssueSeverity.Error ? 0xFFE53935u : 0xFFFB8C00u;
+            sink.DrawRectangle(marked.Bounds.Inflate(0.8), new StrokeStyle(color, 0.6));
+        }
     }
 
     /// <summary>

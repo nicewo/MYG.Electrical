@@ -115,5 +115,52 @@ public class PanelLayoutTests
     [InlineData("abc", 1.5)]
     public void Cross_section_text_is_parsed(string text, double expected) =>
         Assert.Equal(expected, PanelWiring.ParseCrossSection(text));
-}
 
+    [Fact]
+    public void Front_page_places_door_devices_and_regular_page_places_rail_devices()
+    {
+        var s = NewSession();
+        s.PlaceDevice(Devices.Find("dev.hmi.delta.7")!, new Point2D(180, 100));
+        var regular = s.AddPanelPage(800, 600, 250);
+        Assert.Equal(2, PanelPlacement.UnplacedFor(regular, s.Document).Count);
+        var front = s.AddPanelPage(800, 600, 250, front: true);
+        Assert.True(front.PanelFront && PanelGeometry.IsFrontPage(front));
+        var hmi = Assert.Single(PanelPlacement.UnplacedFor(front, s.Document));
+        s.ActivePage = front;
+        var result = s.AutoPlacePanel();
+        Assert.Equal(1, result.PlacedCount);
+        Assert.Equal(hmi.Reference, front.Objects.OfType<PanelDeviceObject>().Single().Reference);
+        Assert.Empty(PanelPlacement.UnplacedFront(s.Document));
+    }
+
+    [Fact]
+    public void Panel_marks_and_navigation_between_schematic_and_panel()
+    {
+        var s = NewSession();
+        var schematic = s.ActivePage;
+        s.AddPanelPage(800, 600, 250);
+        s.AutoPlacePanel();
+        var device = s.ActivePage.Objects.OfType<PanelDeviceObject>().First();
+        s.MarkPanelIssues([new PanelIssue(PanelIssueSeverity.Error, "x", "", device.Id)]);
+        Assert.Equal(PanelIssueSeverity.Error, s.Document.PanelMarks[device.Id]);
+        Assert.Equal(1, s.ClearPanelMarks());
+
+        Assert.NotNull(s.ShowInSchematic(device.Reference));
+        Assert.Same(schematic, s.ActivePage);
+        Assert.NotNull(s.ShowInPanel(device.Reference));
+        Assert.True(s.IsPanelPage);
+        Assert.Null(s.ShowInPanel("-YOK"));
+    }
+
+    [Fact]
+    public void Label_reports_list_devices_with_location()
+    {
+        var s = NewSession();
+        s.AddPanelPage(800, 600, 250);
+        s.AutoPlacePanel();
+        var labels = PanelReports.DeviceLabels(s.Document);
+        Assert.Equal(2, labels.Rows.Count);
+        Assert.All(labels.Rows, r => Assert.Equal("Pano", r[4]));
+        Assert.NotNull(PanelReports.TerminalLabels(s.Document));
+    }
+}

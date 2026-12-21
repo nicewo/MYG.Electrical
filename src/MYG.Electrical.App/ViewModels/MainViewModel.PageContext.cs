@@ -15,6 +15,9 @@ public sealed record PanelDeviceItem(DeviceRecord Record, string Reference, stri
 public sealed partial class MainViewModel
 {
     private RelayCommand? _junctionStyleCommand;
+    private RelayCommand? _queueCommand;
+
+    public RelayCommand QueuePanelDeviceCommand => _queueCommand ??= new RelayCommand(p => { if (p is PanelDeviceItem i) { QueuePanelDevice(i.Reference); } });
 
     public ObservableCollection<PanelDeviceItem> PanelDevices { get; } = [];
 
@@ -118,10 +121,13 @@ public sealed partial class MainViewModel
             return;
         }
         var doc = Session.Document;
+        var placedRefs = PanelPlacement.PlacedReferences(doc);
         var rows = PanelReports.DeviceLines(doc)
             .Where(l => l.Status != "Saha cihazı")
+            .Where(l => (l.Mount == Core.Devices.Footprint.MountText(Core.Devices.MountType.Door)) == Session.ActivePage.PanelFront)
             .Select(l => new PanelDeviceItem(l.Record, l.Record.Reference,
-                string.Join("  ", new[] { l.Record.Model, l.Record.Description }.Where(t => !string.IsNullOrWhiteSpace(t)).Take(1)), l.Status))
+                string.Join("  ", new[] { l.Record.Model, l.Record.Description }.Where(t => !string.IsNullOrWhiteSpace(t)).Take(1)),
+                l.Status == "Kapakta" && !placedRefs.Contains(l.Record.Reference) ? "Yerleştirilmemiş" : l.Status))
             .ToList();
         var placed = rows.Count(r => r.Status is "Panoda" or "Kapakta");
         PanelProgressText = rows.Count == 0 ? "Şemada pano cihazı yok" : $"{placed} / {rows.Count} cihaz yerleşti" + (rows.Count - placed > 0 ? $" — {rows.Count - placed} kaldı" : " ✓");
@@ -138,6 +144,39 @@ public sealed partial class MainViewModel
         {
             PanelDevices.Add(r);
         }
+    }
+
+    /// <summary>
+    /// Cihazı öbür görünümde gösterir: şemadan panoya ya da panodan şemaya geçer, cihazı seçer ve ortalar.
+    /// Parametre etiket (metin ya da liste satırı) ya da boşsa seçili nesnenin etiketi.
+    /// </summary>
+    private void GoToDevice(object? parameter, bool toPanel)
+    {
+        var reference = parameter switch
+        {
+            string s => s,
+            PanelDeviceItem item => item.Reference,
+            _ => Session.SelectedObjects.Select(o => o switch
+            {
+                Core.Model.DeviceObject d => d.Reference,
+                Core.Model.PanelDeviceObject pd => pd.Reference,
+                _ => string.Empty,
+            }).FirstOrDefault(r => r.Length > 0) ?? string.Empty,
+        };
+        if (reference.Length == 0)
+        {
+            StatusMessage = "Önce bir cihaz seçin.";
+            return;
+        }
+        Core.Model.DrawingObject? target = toPanel ? Session.ShowInPanel(reference) : Session.ShowInSchematic(reference);
+        if (target is null)
+        {
+            StatusMessage = toPanel ? $"{reference} panoya yerleştirilmemiş." : $"{reference} şemada bulunamadı.";
+            return;
+        }
+        var bounds = Core.Editing.ObjectBounds.Get(target, _catalog);
+        Canvas?.CenterOn(bounds.Center);
+        StatusMessage = toPanel ? $"{reference} panoda." : $"{reference} şemada.";
     }
 
     /// <summary>Kütüphaneden sürüklenen cihazı panoya bırakır.</summary>

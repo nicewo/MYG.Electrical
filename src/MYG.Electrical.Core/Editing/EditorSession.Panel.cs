@@ -25,10 +25,12 @@ public sealed partial class EditorSession
     public RailProfile PanelRail { get; set; } = RailProfile.Ts35x75;
 
     /// <summary>Yeni pano yerleşim sayfası ekler (pano ölçüleri mm); ölçek ve kağıt boyu panoya göre seçilir.</summary>
-    public Page AddPanelPage(double widthMm, double heightMm, double depthMm, string? name = null)
+    public Page AddPanelPage(double widthMm, double heightMm, double depthMm, string? name = null, bool front = false)
     {
-        var n = Document.Pages.Count(PanelGeometry.IsPanelPage) + 1;
-        var page = PanelGeometry.CreatePage(name ?? (n == 1 ? "Pano yerleşimi" : $"Pano yerleşimi {n}"), widthMm, heightMm, depthMm, Document.Settings.Frame);
+        var n = Document.Pages.Count(p => PanelGeometry.IsPanelPage(p) && p.PanelFront == front) + 1;
+        var baseName = front ? "Kapak yerleşimi" : "Pano yerleşimi";
+        var page = PanelGeometry.CreatePage(name ?? (n == 1 ? baseName : $"{baseName} {n}"), widthMm, heightMm, depthMm, Document.Settings.Frame);
+        page.PanelFront = front;
         var index = Document.Pages.IndexOf(_activePage) + 1;
         ExecutePageCommand(new AddPageCommand(Document, page, index));
         ActivePage = page;
@@ -144,6 +146,7 @@ public sealed partial class EditorSession
         var count = 0;
         using (BeginBatch("Pano cihaz ölçülerini yenile"))
         {
+            count += AdoptRenamedPanelDevices();
             foreach (var device in _activePage.Objects.OfType<PanelDeviceObject>().ToList())
             {
                 if (DeviceRegistry.Find(Document, device.Reference) is not { } record || PanelPlacement.CreateDevice(_activePage, Document, record) is not { } fresh)
@@ -180,7 +183,80 @@ public sealed partial class EditorSession
             issues.Add(new PanelIssue(f.Ratio > 1 ? PanelIssueSeverity.Error : PanelIssueSeverity.Warning,
                 $"{f.Duct.SizeText} kanal tahminen %{Math.Round(f.Ratio * 100)} dolu ({f.Wires} kablo); en çok %{PanelWiring.MaxFill * 100:0} önerilir.", f.Page.Name, f.Duct.Id));
         }
+        MarkPanelIssues(issues);
         return issues;
+    }
+
+    private void RaiseSceneChangedAll() => SceneChanged?.Invoke(this, SceneChangedEventArgs.All);
+
+    /// <summary>Bulguların nesnelerini sayfada işaretler (hata kırmızı, uyarı turuncu çerçeve). Önceki işaretler silinir.</summary>
+    public void MarkPanelIssues(IEnumerable<PanelIssue> issues)
+    {
+        Document.PanelMarks.Clear();
+        foreach (var i in issues.Where(i => i.ObjectId is not null && i.Severity != PanelIssueSeverity.Info))
+        {
+            var id = i.ObjectId!.Value;
+            if (!Document.PanelMarks.TryGetValue(id, out var old) || i.Severity > old)
+            {
+                Document.PanelMarks[id] = i.Severity;
+            }
+        }
+        RaiseSceneChangedAll();
+    }
+
+    /// <summary>Denetim işaretlerini kaldırır. Kaldırılan işaret sayısı.</summary>
+    public int ClearPanelMarks()
+    {
+        var n = Document.PanelMarks.Count;
+        Document.PanelMarks.Clear();
+        RaiseSceneChangedAll();
+        return n;
+    }
+
+    /// <summary>Şemadaki cihazı panoda bulur: pano sayfasını açar ve cihazı seçer. Panoda yoksa null.</summary>
+    public PanelDeviceObject? ShowInPanel(string reference)
+    {
+        foreach (var page in Document.Pages.Where(PanelGeometry.IsPanelPage))
+        {
+            if (page.Objects.OfType<PanelDeviceObject>().FirstOrDefault(d => DeviceRegistry.ReferenceComparer.Equals(d.Reference, reference)) is { } d)
+            {
+                ActivePage = page;
+                Select(d);
+                return d;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Pano cihazının şemadaki yerleşimini bulur: sayfayı açar ve seçer. Şemada yoksa null.</summary>
+    public DeviceObject? ShowInSchematic(string reference)
+    {
+        if (DeviceRegistry.Placements(Document, reference).FirstOrDefault() is { Placement: { } d, Page: { } page })
+        {
+            ActivePage = page;
+            Select(d);
+            return d;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Şemadaki cihazı yeniden adlandırılmış pano cihazlarının etiketlerini uyarlar (tek aday varsa). Uyarlanan sayısı.
+    /// </summary>
+    private int AdoptRenamedPanelDevices()
+    {
+        var n = 0;
+        foreach (var device in _activePage.Objects.OfType<PanelDeviceObject>().ToList())
+        {
+            var record = DeviceRegistry.Find(Document, device.Reference);
+            if ((record is null || !DeviceRegistry.Placements(Document, device.Reference).Any()) && PanelChecks.RenameCandidate(Document, device) is { } renamed)
+            {
+                var old = device.Reference;
+                Execute(new SetPropertyCommand<string>("Cihaz etiketi", v => device.Reference = v, old, renamed.Reference, device, _activePage), [device.Id]);
+                n++;
+            }
+        }
+        return n;
     }
 
     /// <summary>
@@ -220,5 +296,10 @@ public sealed partial class EditorSession
     }
 
     /// <summary>Şemadan yerleştirilmemiş, ölçüsü olan cihazlar.</summary>
-    public IReadOnlyList<DeviceRecord> UnplacedPanelDevices() => PanelPlacement.Unplaced(Document);
+    public IReadOnlyList<DeviceRecord> UnplacedPanelDevices() => PanelPlacement.UnplacedFor(_activePage, Document);
+
+    /// <summary>İlk pano sayfasının kasa ölçüleri (kapak yerleşimi için varsayılan); yoksa null.</summary>
+    public (double Width, double Height, double Depth)? FirstEnclosureSize() =>
+        Document.Pages.Where(PanelGeometry.IsPanelPage).Select(PanelGeometry.Enclosure).OfType<PanelEnclosureObject>()
+            .Select(e => ((double, double, double)?)(e.RealWidthMm, e.RealHeightMm, e.DepthMm)).FirstOrDefault();
 }
