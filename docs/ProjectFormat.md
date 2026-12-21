@@ -150,6 +150,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 | 19 | Pin işlev yazıları: cihaz yerleşiminde `pinTexts` (pin kimliği → işlev yazısı, PLC kutusunda kanalın görevi), `settings.text.pinFunctionHeight`. v18 dosyalar değişiklik gerektirmeden açılır. |
 | 20 | Pano yerleşimi: proje cihazında `footprint` (`width`, `height`, `depth` mm; `mount`: `dinRail` / `plate` / `door`; `verify`: ölçü katalogdan doğrulanmadı). v19 dosyalar değişiklik gerektirmeden açılır. |
 | 21 | Pano yerleşimi sayfası: sayfa türü `panelLayout`, sayfada `panelScale` (gerçek mm = kağıt mm × ölçek); nesneler `panelEnclosure`, `panelRail`, `panelDuct`, `panelDevice`, `panelDimension` (tüm koordinatlar kağıt mm). v20 dosyalar değişiklik gerektirmeden açılır. |
+| 22 | Pano yerleşimi: `panelLink` nesnesi (şema bağlantı çizgisi: `x1,y1,x2,y2`, `count`, `from`, `to`). v21 dosyalar değişiklik gerektirmeden açılır. |
 
 > **Bilinen hata (37afe6e):** Bu commit'teki derleme, sürüm sabiti 2'de kaldığı için resim içeren dosyaları
 > `"formatVersion": 2` olarak yazdı. Bu dosyalar güncel sürümde sorunsuz açılır ve bir sonraki kayıtta 3 olur.

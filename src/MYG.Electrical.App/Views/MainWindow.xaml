@@ -250,7 +250,9 @@
                 <MenuItem Header="Cihaz yerleştir (sırayla)" Command="{Binding PanelPlaceDevicesCommand}" />
                 <MenuItem Header="Otomatik yerleştir" Command="{Binding PanelAutoPlaceCommand}" />
                 <MenuItem Header="Cihaz ölçülerini yenile" Command="{Binding PanelRefreshCommand}" />
-                <MenuItem Header="Pano denetimi" Command="{Binding PanelCheckCommand}" />
+                <MenuItem Header="Bağlantı çizgilerini göster / yenile" Command="{Binding PanelShowLinksCommand}" />
+                <MenuItem Header="Bağlantı çizgilerini kaldır" Command="{Binding PanelClearLinksCommand}" />
+                <MenuItem Header="Pano denetimi (kanal doluluğu dahil)" Command="{Binding PanelCheckCommand}" />
                 <MenuItem Header="Ölçek">
                     <MenuItem Header="1:1" Command="{Binding PanelScaleCommand}" CommandParameter="1" />
                     <MenuItem Header="1:2" Command="{Binding PanelScaleCommand}" CommandParameter="2" />
@@ -261,6 +263,8 @@
                 <Separator />
                 <MenuItem Header="Pano malzeme listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelBom" />
                 <MenuItem Header="Ray ve kanal kesim listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelCutList" />
+                <MenuItem Header="Pano kablo listesi, tahmini boylar (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelWires" />
+                <MenuItem Header="Kanal doluluk raporu (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelDuctFill" />
             </MenuItem>
             <MenuItem Header="_Sayfa">
                 <MenuItem Header="Yeni şema sayfası" Command="{Binding AddSchematicPageCommand}" />

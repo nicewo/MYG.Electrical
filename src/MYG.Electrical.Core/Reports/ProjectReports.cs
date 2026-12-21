@@ -21,6 +21,8 @@ public enum ReportKind
     WireMarkers,
     PanelBom,
     PanelCutList,
+    PanelWires,
+    PanelDuctFill,
 }
 
 /// <summary>Proje raporları: cihaz listesi, malzeme listesi (BOM), klemens planı, kablo listesi, PLC G/Ç listesi.</summary>
@@ -35,6 +37,8 @@ public static class ProjectReports
         ReportKind.WireMarkers => "Kablo etiketleri",
         ReportKind.PanelBom => "Pano malzeme listesi",
         ReportKind.PanelCutList => "Ray ve kanal kesim listesi",
+        ReportKind.PanelWires => "Pano kablo listesi",
+        ReportKind.PanelDuctFill => "Kanal doluluk",
         _ => "PLC GC listesi",
     };
 
@@ -47,6 +51,8 @@ public static class ProjectReports
         ReportKind.WireMarkers => WireMarkers(doc, network),
         ReportKind.PanelBom => Cabinet.PanelReports.Bom(doc),
         ReportKind.PanelCutList => Cabinet.PanelReports.CutList(doc),
+        ReportKind.PanelWires => Cabinet.PanelReports.Wires(doc, network),
+        ReportKind.PanelDuctFill => Cabinet.PanelReports.DuctFill(doc, network),
         _ => PlcIoList(doc, network, catalog),
     };
 

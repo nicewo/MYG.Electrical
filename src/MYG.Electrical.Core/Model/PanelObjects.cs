@@ -228,3 +228,40 @@ public sealed class PanelDimensionObject : DrawingObject
 
     public override DrawingObject CloneWithNewId() => new PanelDimensionObject { X1 = X1, Y1 = Y1, X2 = X2, Y2 = Y2, ValueMm = ValueMm };
 }
+
+/// <summary>
+/// Şemadaki bağlantıyı pano sayfasında gösteren çizgi (iki cihaz merkezi arası). "Bağlantıları göster" ile üretilir,
+/// cihazlar taşınınca yeniden üretilir; yerleşimin parçası değildir.
+/// </summary>
+public sealed class PanelLinkObject : DrawingObject
+{
+    public double X1 { get; set; }
+    public double Y1 { get; set; }
+    public double X2 { get; set; }
+    public double Y2 { get; set; }
+
+    /// <summary>İki cihaz arasındaki kablo sayısı.</summary>
+    public int Count { get; set; } = 1;
+
+    public string From { get; set; } = string.Empty;
+    public string To { get; set; } = string.Empty;
+
+    [JsonIgnore]
+    public Point2D Start => new(X1, Y1);
+
+    [JsonIgnore]
+    public Point2D End => new(X2, Y2);
+
+    public override Point2D Anchor => new((X1 + X2) / 2, (Y1 + Y2) / 2);
+    public override Point2D SnapPoint => Start;
+
+    public override void Move(double dx, double dy)
+    {
+        X1 += dx;
+        Y1 += dy;
+        X2 += dx;
+        Y2 += dy;
+    }
+
+    public override DrawingObject CloneWithNewId() => new PanelLinkObject { X1 = X1, Y1 = Y1, X2 = X2, Y2 = Y2, Count = Count, From = From, To = To };
+}

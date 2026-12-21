@@ -128,4 +128,30 @@ public static class PanelReports
         }
         return new("Pano malzeme listesi", ["Sıra", "Adet", "Açıklama", "Üretici", "Model", "Sipariş no", "Etiketler", "Montaj", "Durum"], rows);
     }
+
+    /// <summary>Pano kablo listesi: yerleşimdeki iki cihaz arasındaki her şema kablosu için tahmini boy ve geçtiği kanallar.</summary>
+    public static ReportTable Wires(ProjectDocument doc, Network.ProjectNetwork network)
+    {
+        var (wires, _) = PanelWiring.Estimate(doc, network);
+        var rows = wires
+            .OrderBy(w => w.Number, NaturalComparer.Instance).ThenBy(w => w.From, NaturalComparer.Instance)
+            .Select(w => (IReadOnlyList<string>)
+            [
+                w.Number, w.From, w.To, string.IsNullOrWhiteSpace(w.CrossSection) ? $"{N(PanelWiring.DefaultCrossSectionMm2)} (varsayılan)" : w.CrossSection,
+                N(w.LengthMm), w.DuctFrom, w.DuctTo,
+            ]).ToList();
+        return new("Pano kablo listesi (tahmini)", ["Kablo no", "Kaynak", "Hedef", "Kesit (mm²)", "Tahmini boy (mm)", "Kaynak kanalı", "Hedef kanalı"], rows);
+    }
+
+    /// <summary>Kanal doluluğu: kanaldan geçen kablo sayısı, kullanılan alan ve doluluk oranı.</summary>
+    public static ReportTable DuctFill(ProjectDocument doc, Network.ProjectNetwork network)
+    {
+        var (_, fill) = PanelWiring.Estimate(doc, network);
+        var rows = fill.Select(f => (IReadOnlyList<string>)
+        [
+            f.Page.Name, f.Duct.SizeText, f.Wires.ToString(CultureInfo.InvariantCulture), N(Math.Round(f.UsedMm2)), N(f.CapacityMm2),
+            $"%{N(Math.Round(f.Ratio * 100))}", f.Ratio > 1 ? "Dolu — büyük kanal gerekli" : f.Ratio > PanelWiring.MaxFill ? "Yüksek" : "Uygun",
+        ]).ToList();
+        return new("Kanal doluluğu (tahmini)", ["Sayfa", "Kanal", "Kablo", "Kullanılan (mm²)", "Kapasite (mm²)", "Doluluk", "Durum"], rows);
+    }
 }

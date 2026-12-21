@@ -110,6 +110,9 @@ public sealed partial class SceneComposer(ISymbolCatalog catalog, Func<string, R
             case PanelDeviceObject pv:
                 ComposePanelDevice(pv, sink);
                 break;
+            case PanelLinkObject link:
+                ComposePanelLink(link, sink);
+                break;
             case PanelDimensionObject dim:
                 DrawPanelDimension(sink, dim.Start, dim.End, 0, FormatMm(dim.ValueMm));
                 break;

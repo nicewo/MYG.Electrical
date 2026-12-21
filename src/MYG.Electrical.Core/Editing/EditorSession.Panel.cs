@@ -171,8 +171,53 @@ public sealed partial class EditorSession
         return count;
     }
 
-    /// <summary>Pano denetimi (bütün pano sayfaları).</summary>
-    public IReadOnlyList<PanelIssue> CheckPanels() => PanelChecks.Run(Document);
+    /// <summary>Pano denetimi (bütün pano sayfaları) + kanal doluluğu uyarıları.</summary>
+    public IReadOnlyList<PanelIssue> CheckPanels()
+    {
+        var issues = PanelChecks.Run(Document).ToList();
+        foreach (var f in PanelWiring.Estimate(Document, Network).Fill.Where(f => f.Ratio > PanelWiring.MaxFill))
+        {
+            issues.Add(new PanelIssue(f.Ratio > 1 ? PanelIssueSeverity.Error : PanelIssueSeverity.Warning,
+                $"{f.Duct.SizeText} kanal tahminen %{Math.Round(f.Ratio * 100)} dolu ({f.Wires} kablo); en çok %{PanelWiring.MaxFill * 100:0} önerilir.", f.Page.Name, f.Duct.Id));
+        }
+        return issues;
+    }
+
+    /// <summary>
+    /// Şemadaki bağlantıları etkin pano sayfasında cihazlar arası çizgi olarak gösterir (önceki bağlantı çizgileri
+    /// yenilenir). Üretilen çizgi sayısını döndürür.
+    /// </summary>
+    public int ShowPanelLinks()
+    {
+        if (!IsPanelPage)
+        {
+            return 0;
+        }
+        var fresh = PanelWiring.BuildLinks(Document, Network, _activePage).Cast<DrawingObject>().ToList();
+        return ReplacePanelLinks(fresh, "Pano bağlantılarını göster");
+    }
+
+    /// <summary>Etkin pano sayfasındaki bağlantı çizgilerini siler.</summary>
+    public int ClearPanelLinks() => IsPanelPage ? ReplacePanelLinks([], "Pano bağlantılarını temizle") : 0;
+
+    private int ReplacePanelLinks(IReadOnlyList<DrawingObject> fresh, string description)
+    {
+        var old = _activePage.Objects.OfType<PanelLinkObject>().Cast<DrawingObject>().ToList();
+        var commands = new List<IEditCommand>();
+        if (old.Count > 0)
+        {
+            commands.Add(new RemoveObjectsCommand(_activePage, old));
+        }
+        if (fresh.Count > 0)
+        {
+            commands.Add(new AddObjectsCommand(_activePage, fresh));
+        }
+        if (commands.Count > 0)
+        {
+            Execute(new PageCompositeCommand(description, _activePage, commands), fresh.Select(o => o.Id).ToList());
+        }
+        return fresh.Count;
+    }
 
     /// <summary>Şemadan yerleştirilmemiş, ölçüsü olan cihazlar.</summary>
     public IReadOnlyList<DeviceRecord> UnplacedPanelDevices() => PanelPlacement.Unplaced(Document);

@@ -15,6 +15,7 @@ public static class ObjectBounds
         RectangleObject r => r.Bounds,
         PanelBox p => p.Bounds,
         PanelDimensionObject d => Rect2D.FromPoints(d.Start, d.End).Inflate(2),
+        PanelLinkObject k => Rect2D.FromPoints(k.Start, k.End).Inflate(1),
         ImageObject i => i.Bounds,
         TextObject t => TextBounds(t),
         FieldObject f => FieldBounds(f, null),
@@ -93,6 +94,7 @@ public static class ObjectBounds
         RectangleObject r => HitRectangleOutline(r.Bounds, p, tolerance),
         PanelEnclosureObject e => HitRectangleOutline(e.Bounds, p, tolerance),
         PanelDimensionObject d => CoordinateTransform.DistanceToSegment(p, d.Start, d.End) <= tolerance + 1,
+        PanelLinkObject k => CoordinateTransform.DistanceToSegment(p, k.Start, k.End) <= tolerance + 0.5,
         JunctionObject j => JunctionBounds(j).Inflate(tolerance).Contains(p),
         _ => Get(obj, catalog).Inflate(tolerance).Contains(p),
     };

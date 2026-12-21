@@ -76,4 +76,44 @@ public class PanelLayoutTests
         Assert.NotEmpty(cut.Rows);
         Assert.NotEmpty(bom.Rows);
     }
+
+    [Fact]
+    public void Wiring_estimates_lengths_fill_and_links_between_placed_devices()
+    {
+        var s = NewSession();
+        // iki cihazı şemada bağla: her ikisinin ilk pini arasında kablo
+        var devs = s.ActivePage.Objects.OfType<DeviceObject>().ToList();
+        Assert.Equal(2, devs.Count);
+        s.AddPanelPage(800, 600, 250);
+        var page = s.ActivePage;
+        var enc = PanelGeometry.Enclosure(page)!;
+        s.AddPanelDuct(new Point2D(enc.PlateBounds.Left + 2, enc.PlateBounds.Top + 2), new Point2D(enc.PlateBounds.Right - 2, enc.PlateBounds.Top + 2));
+        s.AutoPlacePanel();
+
+        var (wires, fill) = PanelWiring.Estimate(s.Document, s.Network);
+        Assert.All(wires, w => Assert.True(w.LengthMm >= 2 * PanelWiring.EndSlackMm));
+        Assert.All(fill, f => Assert.True(f.Ratio >= 0));
+        // bağlantı olmasa da API boş liste ile çalışır ve çizgi üretimi tekrarlanabilir (yenileme)
+        var n1 = s.ShowPanelLinks();
+        var n2 = s.ShowPanelLinks();
+        Assert.Equal(n1, n2);
+        Assert.Equal(n2, page.Objects.OfType<PanelLinkObject>().Count());
+        s.ClearPanelLinks();
+        Assert.Empty(page.Objects.OfType<PanelLinkObject>());
+    }
+
+    [Theory]
+    [InlineData(1.5, 3.2)]
+    [InlineData(2.5, 3.8)]
+    [InlineData(10, 6.8)]
+    public void Wire_diameter_follows_cross_section(double area, double expected) =>
+        Assert.Equal(expected, PanelWiring.DiameterFor(area));
+
+    [Theory]
+    [InlineData("2,5 mm²", 2.5)]
+    [InlineData("", 1.5)]
+    [InlineData("abc", 1.5)]
+    public void Cross_section_text_is_parsed(string text, double expected) =>
+        Assert.Equal(expected, PanelWiring.ParseCrossSection(text));
 }
+

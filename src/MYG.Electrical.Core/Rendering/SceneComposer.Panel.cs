@@ -39,6 +39,16 @@ public sealed partial class SceneComposer
         sink.DrawText(label, new Point2D(b.Left, b.Bottom + 6), 3, PanelInk, TextAlign.Left, true);
     }
 
+    private static void ComposePanelLink(PanelLinkObject k, ISceneSink sink)
+    {
+        sink.DrawLine(k.Start, k.End, PanelDash);
+        if (k.Count > 1)
+        {
+            var mid = new Point2D((k.X1 + k.X2) / 2, (k.Y1 + k.Y2) / 2);
+            sink.DrawText(k.Count.ToString(CultureInfo.InvariantCulture), new Point2D(mid.X, mid.Y - 0.8), 2, PanelInk, TextAlign.Center);
+        }
+    }
+
     private static void ComposePanelRail(PanelRailObject r, ISceneSink sink)
     {
         var b = r.Bounds;

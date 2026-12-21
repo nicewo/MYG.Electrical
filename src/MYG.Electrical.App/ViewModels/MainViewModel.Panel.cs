@@ -20,6 +20,8 @@ public sealed partial class MainViewModel
     public RelayCommand PanelAutoPlaceCommand { get; private set; } = null!;
     public RelayCommand PanelCheckCommand { get; private set; } = null!;
     public RelayCommand PanelRefreshCommand { get; private set; } = null!;
+    public RelayCommand PanelShowLinksCommand { get; private set; } = null!;
+    public RelayCommand PanelClearLinksCommand { get; private set; } = null!;
 
     private void InitPanelCommands()
     {
@@ -102,6 +104,21 @@ public sealed partial class MainViewModel
             _dialogs.ShowText("Pano denetimi", issues.Count == 0
                 ? "Sorun bulunamadı."
                 : string.Join(Environment.NewLine, issues.Select(i => $"[{i.Severity}] {i.Message}")));
+        });
+        PanelShowLinksCommand = new RelayCommand(() =>
+        {
+            if (RequirePanel())
+            {
+                var n = Session.ShowPanelLinks();
+                StatusMessage = n == 0 ? "Gösterilecek bağlantı yok (bağlı cihazların ikisi de yerleştirilmiş olmalı)." : $"{n} bağlantı çizgisi çizildi (sayı = kablo adedi).";
+            }
+        });
+        PanelClearLinksCommand = new RelayCommand(() =>
+        {
+            if (RequirePanel())
+            {
+                StatusMessage = $"{Session.ClearPanelLinks()} bağlantı çizgisi kaldırıldı.";
+            }
         });
         PanelRefreshCommand = new RelayCommand(() =>
         {
