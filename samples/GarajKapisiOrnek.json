@@ -1,0 +1,60 @@
+{
+  "format": "myg-makine/1",
+  "proje": {
+    "ad": "Cengiz Garaj Kapı Kontrol",
+    "makine": "GARAJ KAPISI KONTROL PANOSU",
+    "aciklama": "2 KANAT YANA AÇILIR GARAJ KAPISI + AYDINLATMA, ESP32 KONTROL KARTI",
+    "musteri": "Cengiz Kaya",
+    "firma": "MYG",
+    "projeNo": "2026-GK01",
+    "hazirlayan": "MYG",
+    "tarih": "21.12.2026",
+    "yer": "KÜTAHYA",
+    "kagit": "A3"
+  },
+  "besleme": {
+    "gerilim": "1x230VAC",
+    "anaSalterAkim": "16A",
+    "fazKontrol": false,
+    "kumandaGerilimi": "24VDC",
+    "gucKaynaklari": [
+      { "ad": "PSU1", "gerilim": "24VDC", "akim": "", "marka": "", "model": "", "siparisNo": "" },
+      { "ad": "PSU2", "gerilim": "12VDC", "akim": "", "marka": "", "model": "", "siparisNo": "", "seriBaglanti": "PSU1" }
+    ]
+  },
+  "plc": {
+    "tip": "kart",
+    "marka": "MYG",
+    "model": "ESP32 GARAJ KARTI",
+    "siparisNo": "",
+    "adresBicimi": "ondalik",
+    "cpuGiris": 8,
+    "cpuCikis": 8
+  },
+  "markalar": {},
+  "motorlar": [
+    {
+      "ad": "Kapı 1", "yolVerme": "dcRole", "gerilim": "36VDC", "besleme": "+36VDC",
+      "limitler": true, "limitGuvenlikRolesi": true, "kilitleme": true,
+      "pinler": { "ac": "GPIO16", "kapat": "GPIO17", "acikLimit": "GPIO13", "kapaliLimit": "GPIO12" }
+    },
+    {
+      "ad": "Kapı 2", "yolVerme": "dcRole", "gerilim": "36VDC", "besleme": "+36VDC",
+      "limitler": true, "limitGuvenlikRolesi": true, "kilitleme": true,
+      "pinler": { "ac": "GPIO5", "kapat": "GPIO18", "acikLimit": "GPIO14", "kapaliLimit": "GPIO27" }
+    }
+  ],
+  "isiticilar": [],
+  "girisler": [
+    { "ad": "Kapı 1 butonu", "tip": "buton", "pin": "GPIO26" },
+    { "ad": "Kapı 2 butonu", "tip": "buton", "pin": "GPIO25" },
+    { "ad": "Yedek giriş 1", "tip": "yedek", "pin": "GPIO33" },
+    { "ad": "Yedek giriş 2", "tip": "yedek", "pin": "GPIO32" }
+  ],
+  "cikislar": [
+    { "ad": "Lamba 1 rölesi", "tip": "lambaRolesi", "pin": "GPIO19" },
+    { "ad": "Lamba 2 rölesi", "tip": "lambaRolesi", "pin": "GPIO21" },
+    { "ad": "Yedek çıkış", "tip": "yedek", "pin": "GPIO22" },
+    { "ad": "Durum LED", "tip": "lamba", "pin": "GPIO23" }
+  ]
+}

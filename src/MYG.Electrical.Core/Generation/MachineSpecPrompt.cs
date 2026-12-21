@@ -92,12 +92,16 @@ motorlar, PLC CPU ve G/Ç modülleri, HMI); PLC adreslerini sırayla atar, kablo
 1. Bana makineyi kısaca anlatmamı iste (ne iş yapar, kaç motor, ısıtma var mı, hangi PLC).
 2. Sonra eksikleri TEK TEK, kısa sorularla sor. Bir mesajda en çok 3 soru sor. Sorulacaklar:
    - Proje adı, makine adı, müşteri, firma, proje no, hazırlayan, kurulum yeri.
-   - Besleme: 3x400V mi, ana şalter akımı, faz kontrol rölesi var mı, 24VDC güç kaynağı akımı.
-   - PLC: marka ve model, CPU'nun giriş/çıkış sayısı, ek modüllerin giriş/çıkış sayısı, adres biçimi.
-   - Her motor: adı, gücü, inverterli mi direkt mi (motor koruma + kontaktör), ileri-geri mi, kaç adet.
+   - Besleme: 3x400V mi 1x230V mi, ana şalter/sigorta akımı, faz kontrol rölesi var mı, güç kaynakları
+     (24VDC, 12VDC...; seri bağlı kaynak var mı, ör. 24V + 12V = 36V motor beslemesi).
+   - PLC mi özel kontrol kartı mı (ESP32 vb.): marka ve model, giriş/çıkış sayısı, ek modüller, adres biçimi;
+     kartta her sinyalin pin adı (GPIO13...).
+   - Her motor: adı, gücü, inverterli mi direkt mi (motor koruma + kontaktör) yoksa röleyle çift yön DC motor mu,
+     ileri-geri mi, kaç adet. DC motorda gerilim, hangi kaynaktan beslendiği, açık/kapalı limit var mı, limitler
+     güvenlik rölesi çeksin mi.
    - Isıtıcı grupları: adı, gruptaki ısıtıcı sayısı, gücü, SSR mi kontaktör mü.
    - Giriş sinyalleri: acil stoplar, butonlar, seçiciler, sensörler, limit switchler, kapı, termostat, basınç vb.
-   - Çıkış sinyalleri: lambalar, kule lambası, buzzer, valfler, röleler.
+   - Çıkış sinyalleri: lambalar, kule lambası, buzzer, valfler, röleler, 230VAC aydınlatma röleleri.
    - HMI var mı, marka ve model.
    - Varsayılan markalar (inverter, sigorta, kontaktör, buton, sensör...). Bilmiyorsam boş bırak.
 3. Bilmediğim veya söylemediğim marka, model, sipariş numarası UYDURMA; boş bırak ("").
@@ -107,30 +111,43 @@ motorlar, PLC CPU ve G/Ç modülleri, HMI); PLC adreslerini sırayla atar, kablo
 ## Otomatik eklenenler (JSON'a AYRICA yazma)
 - İnverterli her motor için: "ARIZA" girişi ve "ÇALIŞ" çıkışı (ileri-geri ise "İLERİ" ve "GERİ" çıkışları).
 - Direkt motor için kontaktör bobini çıkışı; her ısıtıcı grubu için SSR/kontaktör çıkışı.
+- "dcRole" DC motor için: AÇ ve KAPAT röle bobini çıkışları (H-köprü, 2 C/O röle), NC kilitleme, "limitler" açıksa
+  AÇIK LİMİT ve KAPALI LİMİT girişleri (saha klemensi + limit switch), "limitGuvenlikRolesi" açıksa limit başına
+  güvenlik rölesi (NC kontağı aynı yöndeki motor rölesinin bobinini keser), motor sigortası ve klemensleri.
 - Faz kontrol açıksa "FAZ KONTROL" girişi. Ana şalter, kumanda sigortası, 24VDC güç kaynağı, motor klemensleri.
 Bu yüzden "girisler" ve "cikislar" listelerine yalnız saha/pano sinyallerini yaz (buton, sensör, lamba, valf...).
 
 ## JSON şeması (format: "myg-makine/1")
 - "format": her zaman "myg-makine/1"
 - "proje": { "ad", "makine", "aciklama", "musteri", "firma", "projeNo", "hazirlayan", "tarih" (gg.aa.yyyy), "yer", "kagit": "A3" }
-- "besleme": { "gerilim": "3x400V", "anaSalterAkim": "63A", "fazKontrol": true/false, "kumandaGerilimi": "24VDC", "gucKaynagiAkim": "10A",
-  "anaSalter": {marka, model, siparisNo}, "gucKaynagi": {marka, model, siparisNo} }
-- "plc": { "marka", "model", "siparisNo", "adresBicimi", "girisBaslangic", "cikisBaslangic", "cpuGiris", "cpuCikis", "modulGiris", "modulCikis",
+- "besleme": { "gerilim": "3x400V" | "1x230VAC", "anaSalterAkim": "63A", "fazKontrol": true/false, "kumandaGerilimi": "24VDC", "gucKaynagiAkim": "10A",
+  "anaSalter": {marka, model, siparisNo}, "gucKaynagi": {marka, model, siparisNo},
+  "gucKaynaklari": [ { "ad": "PSU1", "gerilim": "24VDC", "akim": "5A", "marka", "model", "siparisNo", "seriBaglanti": "" } ] }
+  - Tek güç kaynağı varsa "gucKaynaklari" yazma (kumandaGerilimi + gucKaynagiAkim yeter). Birden fazla kaynakta liste ver.
+  - "seriBaglanti": "PSU1" → bu kaynağın − ucu PSU1'in + ucuna bağlı; üst uç toplam gerilim olur (24V + 12V = "+36VDC").
+  - 1x230VAC'de ana sigorta 1P+N çizilir, 3 faz çizilmez.
+- "plc": { "tip": "plc" | "kart", "marka", "model", "siparisNo", "adresBicimi", "girisBaslangic", "cikisBaslangic", "cpuGiris", "cpuCikis", "modulGiris", "modulCikis",
   "modul": {marka, model, siparisNo} }
   - adresBicimi: "word" = Delta AS (X0.0…X0.15, Y0.0…), "sekizli" = Delta DVP (X0…X7, X10…), "ondalik" = X0, X1, X2…,
     "bayt" = Siemens (I0.0…I0.7, Q0.0…). girisBaslangic / cikisBaslangic boşsa biçime göre otomatik.
   - Sinyal CPU'ya sığmazsa program gerekli sayıda modül ekler (modulGiris / modulCikis kanallı).
-- "motorlar": [ { "ad", "guc": "0,75kW", "yolVerme": "inverter" | "direkt", "ciftYon": true/false, "adet": 1, "marka", "model", "siparisNo" } ]
+  - "tip": "kart" = özel kontrol kartı (ESP32 vb.): modül eklenmez, kart kara kutu olarak çizilir; sinyallere "pin" yazılırsa
+    adres yerine pin adı (GPIO13) görünür.
+- "motorlar": [ { "ad", "guc": "0,75kW", "yolVerme": "inverter" | "direkt" | "dcRole", "ciftYon": true/false, "adet": 1, "marka", "model", "siparisNo" } ]
   - inverterli motorda marka/model inverterin; direkt motorda kontaktörün markasıdır. "adet" > 1 ise adlar "BANT 1", "BANT 2" diye çoğaltılır.
+  - "dcRole" (röleyle çift yön DC motor, ör. lineer aktüatör): "gerilim": "36VDC", "besleme": kaynak adı veya "+36VDC",
+    "limitler": true/false, "limitGuvenlikRolesi": true/false, "kilitleme": true (varsayılan),
+    "pinler": { "ac": "GPIO16", "kapat": "GPIO17", "acikLimit": "GPIO13", "kapaliLimit": "GPIO12" } (kartta). Marka/model motorun.
 - "isiticilar": [ { "ad", "adet": gruptaki ısıtıcı sayısı (1–9), "guc": "3kW", "kontrol": "ssr" | "kontaktor", "marka", "model", "siparisNo" } ]
-- "girisler": [ { "ad", "tip", "adet", "marka", "model", "siparisNo" } ]
+- "girisler": [ { "ad", "tip", "adet", "pin", "marka", "model", "siparisNo" } ]
   - tip: "acilStop", "buton" (NO), "butonNc", "secici", "anahtar", "sensor" (endüktif PNP), "optik", "kapasitif", "limit", "kapi",
-    "emniyetKapi", "termostat", "basinc", "seviye", "akis", "genel"
-- "cikislar": [ { "ad", "tip", "adet", "marka", "model", "siparisNo" } ]
-  - tip: "lamba", "korna" (buzzer/siren), "valf", "role", "kontaktor", "genel"
+    "emniyetKapi", "termostat", "basinc", "seviye", "akis", "genel", "yedek" (kanal ayrılır, cihaz çizilmez)
+- "cikislar": [ { "ad", "tip", "adet", "pin", "marka", "model", "siparisNo" } ]
+  - tip: "lamba", "korna" (buzzer/siren), "valf", "role", "kontaktor", "lambaRolesi" (230VAC aydınlatma: sigorta + röle kontağı
+    + armatür ayrı sayfada), "genel", "yedek"
 - "hmi": { "marka", "model", "siparisNo" }  (HMI yoksa bu alanı hiç yazma)
 - "markalar": cihaz türüne göre varsayılan marka: anahtarlar "inverter", "sigorta", "kontaktor", "motorKoruma", "anaSalter",
-  "gucKaynagi", "fazKontrol", "role", "buton", "lamba", "sensor", "ssr", "valf", "modul", "hmi"; her biri { "marka", "model", "siparisNo" }
+  "gucKaynagi", "fazKontrol", "role", "buton", "lamba", "sensor", "limit", "ssr", "valf", "modul", "hmi", "motor", "armatur", "kart"; her biri { "marka", "model", "siparisNo" }
 
 Adları BÜYÜK harfe program çevirir; Türkçe karakter kullanabilirsin. Sayıları tırnaksız yaz.
 

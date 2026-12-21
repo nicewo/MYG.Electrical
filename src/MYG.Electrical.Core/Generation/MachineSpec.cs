@@ -83,6 +83,11 @@ public sealed class MachineSpec
         Girisler = (Girisler ?? []).Where(s => s is not null).ToList();
         Cikislar = (Cikislar ?? []).Where(s => s is not null).ToList();
         Markalar = new Dictionary<string, SpecPart>(Markalar ?? [], StringComparer.OrdinalIgnoreCase);
+        Besleme.GucKaynaklari = (Besleme.GucKaynaklari ?? []).Where(g => g is not null).ToList();
+        foreach (var m in Motorlar)
+        {
+            m.Pinler = new Dictionary<string, string>(m.Pinler ?? [], StringComparer.OrdinalIgnoreCase);
+        }
     }
 }
 
@@ -125,10 +130,30 @@ public sealed class SpecSupply
     public string KumandaGerilimi { get; set; } = "24VDC";
     public string GucKaynagiAkim { get; set; } = string.Empty;
     public SpecPart? GucKaynagi { get; set; }
+
+    /// <summary>
+    /// Birden fazla güç kaynağı (24VDC, 12VDC...). Boşsa tek kaynak: <see cref="KumandaGerilimi"/> +
+    /// <see cref="GucKaynagiAkim"/> (eski tarifler). <c>seriBaglanti</c> verilen kaynağın − ucu o kaynağın + ucuna
+    /// bağlanır; üst uç toplam gerilimde tek potansiyel olarak çizilir (24V + 12V = +36VDC).
+    /// </summary>
+    public List<SpecPowerSupply> GucKaynaklari { get; set; } = [];
+}
+
+public sealed class SpecPowerSupply : SpecPart
+{
+    public string Ad { get; set; } = string.Empty;
+    public string Gerilim { get; set; } = "24VDC";
+    public string Akim { get; set; } = string.Empty;
+
+    /// <summary>Seri bağlandığı kaynağın adı: bu kaynağın − ucu onun + ucuna bağlıdır.</summary>
+    public string SeriBaglanti { get; set; } = string.Empty;
 }
 
 public sealed class SpecPlc : SpecPart
 {
+    /// <summary>"plc" (varsayılan) veya "kart" (özel kontrol kartı, ör. ESP32: modül eklenmez, kanallar pin adıyla).</summary>
+    public string Tip { get; set; } = "plc";
+
     /// <summary>"word" (Delta AS: X0.0…X0.15), "sekizli" (Delta DVP: X0…X7, X10), "ondalik" (X0, X1…), "bayt" (Siemens I0.0…I0.7).</summary>
     public string AdresBicimi { get; set; } = "word";
 
@@ -146,8 +171,27 @@ public sealed class SpecMotor : SpecPart
     public string Ad { get; set; } = string.Empty;
     public string Guc { get; set; } = string.Empty;
 
-    /// <summary>"inverter" (varsayılan) veya "direkt" (motor koruma şalteri + kontaktör).</summary>
+    /// <summary>"inverter" (varsayılan), "direkt" (motor koruma şalteri + kontaktör) veya "dcRole" (DC motor, AÇ/KAPAT
+    /// rölesiyle H-köprü çift yön).</summary>
     public string YolVerme { get; set; } = "inverter";
+
+    /// <summary>DC motor gerilimi ("36VDC").</summary>
+    public string Gerilim { get; set; } = string.Empty;
+
+    /// <summary>DC motorun beslendiği güç kaynağının adı veya potansiyel ("+36VDC"). Boşsa gerilime göre bulunur.</summary>
+    public string Besleme { get; set; } = string.Empty;
+
+    /// <summary>DC: açık / kapalı limit girişlerini ekle.</summary>
+    public bool Limitler { get; set; }
+
+    /// <summary>DC: her limit bir güvenlik rölesi çeker; NC kontağı aynı yöndeki motor rölesinin bobinini keser.</summary>
+    public bool LimitGuvenlikRolesi { get; set; }
+
+    /// <summary>DC: AÇ ve KAPAT rölelerinin birbirinin bobin hattında NC kilitlemesi.</summary>
+    public bool Kilitleme { get; set; } = true;
+
+    /// <summary>DC: otomatik sinyallerin kart pinleri; anahtarlar "ac", "kapat", "acikLimit", "kapaliLimit".</summary>
+    public Dictionary<string, string> Pinler { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>İleri / geri (inverterde ikinci çalış sinyali).</summary>
     public bool CiftYon { get; set; }
@@ -173,8 +217,11 @@ public sealed class SpecSignal : SpecPart
     public string Ad { get; set; } = string.Empty;
 
     /// <summary>Giriş: buton, butonNc, acilStop, secici, anahtar, sensor, optik, kapasitif, limit, kapi, emniyetKapi, termostat, basinc, seviye, akis, genel.
-    /// Çıkış: lamba, role, valf, korna, kontaktor, genel.</summary>
+    /// Çıkış: lamba, role, valf, korna, kontaktor, lambaRolesi (230VAC aydınlatma), genel. Her ikisinde "yedek": kanal ayrılır, cihaz çizilmez.</summary>
     public string Tip { get; set; } = "genel";
+
+    /// <summary>Kart pin adı ("GPIO13"); verilirse sıradaki adres yerine kutuda bu ad görünür.</summary>
+    public string Pin { get; set; } = string.Empty;
 
     public int Adet { get; set; } = 1;
 }

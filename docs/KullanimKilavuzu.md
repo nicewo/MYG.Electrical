@@ -79,6 +79,23 @@ numaralanır, PLC giriş kabloları BEYAZ, çıkış YEŞİL, motor damarları K
 Değişiklik için yapay zekâya söyleyin ("3. motoru 1,5 kW yap"), yeni JSON'u yapıştırıp tekrar oluşturun; ya da
 oluşan projeyi elle düzenleyin. JSON alanlarının tamamı komutun içinde yazılıdır; örnek: `samples/MakineTarifiOrnek.json`.
 
+**DC motor, çoklu güç kaynağı, kontrol kartı** (örnek: `samples/GarajKapisiOrnek.json`, garaj kapısı):
+
+- `besleme.gerilim: "1x230VAC"` → ana sigorta 1P+N, L / N / PE baraları (3 faz çizilmez).
+- `besleme.gucKaynaklari`: birden fazla güç kaynağı (24VDC, 12VDC...). `seriBaglanti: "PSU1"` verilen kaynağın − ucu
+  PSU1'in + ucuna bağlanır; üst uç toplam gerilimde tek potansiyel olur (24V + 12V → `+36VDC`). Eski tek
+  `gucKaynagiAkim` alanı aynen çalışır.
+- `motorlar[].yolVerme: "dcRole"` (+ `gerilim`, `besleme`, `limitler`, `limitGuvenlikRolesi`, `kilitleme`, `pinler`):
+  röleyle çift yönlü DC motor. Program çizer: **DC MOTORLAR** (motor sigortası, AÇ/KAPAT rölelerinin C/O kontakları
+  H-köprü, iki röle bırakıkken motorun iki ucu 0V'ta; klemens -X2, saha motoru), **RÖLE BOBİNLERİ** (çıkış → limit
+  güvenlik rölesi NC → karşı rölenin 21-22 NC kilitleme kontağı → bobin → 0V), **SAHA SİNYALLERİ** (+24V → -X3 →
+  limit switch → -X3 → giriş ve güvenlik rölesi bobini).
+- `plc.tip: "kart"`: PLC yerine özel kontrol kartı (ESP32): modül eklenmez, **KONTROL KARTI** sayfasında kara kutu.
+  Sinyallerde `pin: "GPIO13"` verilirse adres yerine pin adı kutuda ve kablo numarasında görünür. `tip: "yedek"`
+  kanalı ayırır, cihaz çizmez.
+- `cikislar[].tip: "lambaRolesi"`: bobin kart çıkışında, **AYDINLATMA** sayfasında 230VAC sigorta + röle NO kontağı +
+  klemens -X4 + armatür.
+
 ## 4. Çizim
 
 - **Grid ve snap:** 5 mm grid; Görünüm menüsünden veya araç çubuğundan açılıp kapatılır.

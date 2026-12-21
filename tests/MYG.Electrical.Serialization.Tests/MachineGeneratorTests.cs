@@ -61,6 +61,23 @@ public class MachineGeneratorTests
     }
 
     [Fact]
+    public void Garage_spec_exports_pdf_with_everything_inside_the_pages()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "samples", "GarajKapisiOrnek.json");
+        var (r, catalog) = Generate(File.ReadAllText(path));
+        var doc = r.Document;
+        var json = ProjectSerializer.Serialize(doc);
+        Assert.Equal(doc.Pages.Count, ProjectSerializer.Deserialize(json).Pages.Count);
+        var pdf = Environment.GetEnvironmentVariable("GEN_PDF_GARAJ");
+        using var stream = pdf is { Length: > 0 } ? (Stream)File.Create(pdf) : new MemoryStream();
+        var warnings = new PdfExporter(catalog, Serilog.Core.Logger.None).Export(doc, stream,
+            new PdfExportOptions { Colors = Core.Rendering.ColorScheme.Monochrome });
+        var outside = doc.Pages.SelectMany(pg => pg.Objects.Where(o => !pg.Bounds.Contains(Core.Editing.ObjectBounds.Get(o, catalog)))
+            .Select(o => $"{pg.Name}: {o.GetType().Name} {(o as PageLinkObject)?.Name}{(o as DeviceObject)?.Reference}")).ToList();
+        Assert.True(warnings.Count == 0 && outside.Count == 0, string.Join("\n", warnings.Concat(outside)));
+    }
+
+    [Fact]
     public void Addresses_follow_plc_format_and_unknown_types_warn()
     {
         var (r, _) = Generate("""
