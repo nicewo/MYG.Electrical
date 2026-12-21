@@ -145,6 +145,11 @@
                 </MenuItem>
             </MenuItem>
             <MenuItem Header="_Görünüm">
+                <MenuItem Header="Kablo eki görünümü">
+                    <MenuItem Header="Dolu nokta" IsChecked="{Binding IsJunctionDot, Mode=OneWay}" Command="{Binding SetJunctionStyleCommand}" CommandParameter="dot" ToolTip="T ve çapraz ekler dolu nokta; bütün proje bu görünüme geçer" />
+                    <MenuItem Header="Y bağlantı (eğik dal)" IsChecked="{Binding IsJunctionY, Mode=OneWay}" Command="{Binding SetJunctionStyleCommand}" CommandParameter="y" ToolTip="T ekler EPLAN gibi eğik dal çizgisi; bütün proje bu görünüme geçer" />
+                </MenuItem>
+                <Separator />
                 <MenuItem Header="Yakınlaştır" Command="{Binding ZoomInCommand}" InputGestureText="Ctrl++" />
                 <MenuItem Header="Uzaklaştır" Command="{Binding ZoomOutCommand}" InputGestureText="Ctrl+-" />
                 <MenuItem Header="Sayfaya sığdır" Command="{Binding ZoomFitCommand}" InputGestureText="F" />
@@ -469,7 +474,15 @@
                             <ad:LayoutAnchorable ContentId="explorer" Title="Proje gezgini" CanClose="False" CanHide="True">
                                 <DockPanel x:Name="ExplorerPanel" Background="{StaticResource PanelBrush}">
                                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,2">
-                                        <Button Style="{StaticResource ToolButton}" Content="+" FontWeight="Bold" ToolTip="Yeni şema sayfası" Command="{Binding AddSchematicPageCommand}" />
+                                        <Button Style="{StaticResource ToolButton}" Content="+" FontWeight="Bold" ToolTip="Sayfa ekle: şema / kapak / pano yerleşimi" Click="OnAddPageClick">
+                                            <Button.ContextMenu>
+                                                <ContextMenu>
+                                                    <MenuItem Header="Devre (şema) sayfası" Command="{Binding AddSchematicPageCommand}" />
+                                                    <MenuItem Header="Pano yerleşimi sayfası…" Command="{Binding AddPanelPageCommand}" />
+                                                    <MenuItem Header="Kapak sayfası" Command="{Binding AddCoverPageCommand}" />
+                                                </ContextMenu>
+                                            </Button.ContextMenu>
+                                        </Button>
                                         <Button Style="{StaticResource ToolButton}" Content="▲" ToolTip="Sayfayı yukarı taşı" Command="{Binding MovePageUpCommand}" />
                                         <Button Style="{StaticResource ToolButton}" Content="▼" ToolTip="Sayfayı aşağı taşı" Command="{Binding MovePageDownCommand}" />
                                         <Button Style="{StaticResource ToolButton}" Content="✕" ToolTip="Aktif sayfayı sil" Command="{Binding DeletePageCommand}" />
@@ -499,7 +512,61 @@
                         </ad:LayoutAnchorablePane>
                         <ad:LayoutAnchorablePane DockHeight="2*">
                             <ad:LayoutAnchorable ContentId="library" Title="Kütüphane" CanClose="False" CanHide="True">
-                                <DockPanel x:Name="LibraryPanel" Background="{StaticResource PanelBrush}">
+                                <Grid>
+                                <!-- Pano yerleşimi sayfasında: pano öğeleri + projedeki cihazlar -->
+                                <DockPanel Background="{StaticResource PanelBrush}" Visibility="{Binding IsPanelContext, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock DockPanel.Dock="Top" Text="Pano öğeleri" Foreground="{StaticResource MutedTextBrush}" Margin="8,6,0,2" />
+                                    <WrapPanel DockPanel.Dock="Top" Margin="6,0">
+                                        <Button Content="DIN ray 35x7,5" Padding="6,1" Margin="2" Command="{Binding PanelRailCommand}" CommandParameter="7.5" />
+                                        <Button Content="DIN ray 35x15" Padding="6,1" Margin="2" Command="{Binding PanelRailCommand}" CommandParameter="15" />
+                                        <Button Content="Kanal 20x20" Padding="6,1" Margin="2" Command="{Binding PanelDuctCommand}" CommandParameter="20x20" />
+                                        <Button Content="Kanal 25x40" Padding="6,1" Margin="2" Command="{Binding PanelDuctCommand}" CommandParameter="25x40" />
+                                        <Button Content="Kanal 40x60" Padding="6,1" Margin="2" Command="{Binding PanelDuctCommand}" CommandParameter="40x60" />
+                                        <Button Content="Kanal 60x80" Padding="6,1" Margin="2" Command="{Binding PanelDuctCommand}" CommandParameter="60x80" />
+                                        <Button Content="Kanal 60x100" Padding="6,1" Margin="2" Command="{Binding PanelDuctCommand}" CommandParameter="60x100" />
+                                        <Button Content="Kanal 80x80" Padding="6,1" Margin="2" Command="{Binding PanelDuctCommand}" CommandParameter="80x80" />
+                                        <Button Content="Kanal 100x100" Padding="6,1" Margin="2" Command="{Binding PanelDuctCommand}" CommandParameter="100x100" />
+                                        <Button Content="Ölçü çizgisi" Padding="6,1" Margin="2" Command="{Binding SetToolCommand}" CommandParameter="PanelDimension" />
+                                    </WrapPanel>
+                                    <WrapPanel DockPanel.Dock="Top" Margin="6,2">
+                                        <Button Content="Otomatik yerleştir" Padding="6,1" Margin="2" Command="{Binding PanelAutoPlaceCommand}" />
+                                        <Button Content="Bağlantı çizgileri" Padding="6,1" Margin="2" Command="{Binding PanelShowLinksCommand}" />
+                                        <Button Content="Denetim" Padding="6,1" Margin="2" Command="{Binding PanelCheckCommand}" />
+                                    </WrapPanel>
+                                    <TextBlock DockPanel.Dock="Top" Text="Projedeki cihazlar (sürükleyip panoya bırakın, çift tıkla: sıraya al)" Foreground="{StaticResource MutedTextBrush}" Margin="8,6,4,2" TextWrapping="Wrap" />
+                                    <ListBox ItemsSource="{Binding PanelDevices}" BorderThickness="0" Background="Transparent"
+                                             PreviewMouseLeftButtonDown="OnPanelDeviceMouseDown" PreviewMouseMove="OnPanelDeviceMouseMove" MouseDoubleClick="OnPanelDeviceDoubleClick">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Background="Transparent" ToolTip="{Binding Text}">
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="8,0,0,0" />
+                                                    <TextBlock Text="{Binding Reference}" FontWeight="SemiBold" Margin="0,0,6,0" />
+                                                    <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource MutedTextBrush}" />
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
+                                <!-- Kapak sayfasında: kapak öğeleri -->
+                                <DockPanel Background="{StaticResource PanelBrush}" Visibility="{Binding IsCoverContext, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock DockPanel.Dock="Top" Text="Kapak öğeleri" Foreground="{StaticResource MutedTextBrush}" Margin="8,6,0,2" />
+                                    <WrapPanel DockPanel.Dock="Top" Margin="6,0">
+                                        <Button Content="Metin" Padding="6,1" Margin="2" Command="{Binding SetToolCommand}" CommandParameter="Text" />
+                                        <Button Content="Dikdörtgen" Padding="6,1" Margin="2" Command="{Binding SetToolCommand}" CommandParameter="Rectangle" />
+                                        <Button Content="Çizgi" Padding="6,1" Margin="2" Command="{Binding SetToolCommand}" CommandParameter="Line" />
+                                        <Button Content="Resim / logo…" Padding="6,1" Margin="2" Command="{Binding InsertImageCommand}" />
+                                        <Button Content="Kapak şablonları…" Padding="6,1" Margin="2" Command="{Binding CoverTemplatesCommand}" />
+                                    </WrapPanel>
+                                    <TextBlock DockPanel.Dock="Top" Text="Bilgi alanları (proje bilgisinden gelir)" Foreground="{StaticResource MutedTextBrush}" Margin="8,6,4,2" />
+                                    <ItemsControl ItemsSource="{Binding PlaceableFields}" Margin="6,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding Header}" Command="{Binding Command}" CommandParameter="{Binding Parameter}" HorizontalContentAlignment="Left" Padding="6,2" Margin="0,1" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </DockPanel>
+                                <DockPanel x:Name="LibraryPanel" Background="{StaticResource PanelBrush}" Visibility="{Binding IsSchematicContext, Converter={StaticResource BoolToVis}}">
                                     <!-- Kütüphane: semboller ve cihazlar ayrı -->
                                     <StackPanel DockPanel.Dock="Top" DataContext="{Binding Library}">
                                         <DockPanel>
@@ -584,6 +651,7 @@
                                         </Border>
                                     </Grid>
                                 </DockPanel>
+                                </Grid>
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                     </ad:LayoutAnchorablePaneGroup>

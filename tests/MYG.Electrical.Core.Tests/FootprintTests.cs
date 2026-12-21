@@ -79,4 +79,19 @@ public class FootprintTests
         Assert.True(Footprint.Same(new Footprint { Width = 5, Height = 6, Depth = 7 }, new Footprint { Width = 5, Height = 6, Depth = 7 }));
         Assert.False(Footprint.Same(new Footprint { Width = 5, Height = 6 }, new Footprint { Width = 5, Height = 7 }));
     }
+
+    [Theory]
+    [InlineData("iec.mcb.1p koruma", 18, MountType.DinRail)]
+    [InlineData("iec.mcb.3p koruma", 54, MountType.DinRail)]
+    [InlineData("user.duzhat-ac10 motor ve sürücü", 150, MountType.Plate)]
+    [InlineData("iec.pushbutton.no", 30, MountType.Door)]
+    [InlineData("iec.terminal klemens", 6.2, MountType.DinRail)]
+    [InlineData("bilinmeyen cihaz", 36, MountType.DinRail)]
+    public void Estimated_footprint_follows_symbol_kind(string key, double width, MountType mount)
+    {
+        var fp = Cabinet.FootprintEstimator.Estimate(key);
+        Assert.Equal(width, fp.Width);
+        Assert.Equal(mount, fp.Mount);
+        Assert.True(fp.IsValid && fp.Verify);
+    }
 }

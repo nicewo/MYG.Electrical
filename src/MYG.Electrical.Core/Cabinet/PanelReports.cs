@@ -80,15 +80,16 @@ public static class PanelReports
     }
 
     /// <summary>Panodaki durumuna göre cihaz kayıtları (şemada yerleşimi olanlar).</summary>
-    private static IEnumerable<(DeviceRecord Record, string Mount, string Status, int Quantity)> DeviceLines(ProjectDocument doc)
+    public static IEnumerable<(DeviceRecord Record, string Mount, string Status, int Quantity)> DeviceLines(ProjectDocument doc)
     {
         var placed = PanelPlacement.PlacedReferences(doc);
         foreach (var r in doc.Devices.Where(r => !string.IsNullOrWhiteSpace(r.Reference) && DeviceRegistry.Placements(doc, r.Reference).Any())
                      .OrderBy(r => r.Reference, NaturalComparer.Instance))
         {
-            var mount = r.Footprint is { IsValid: true } fp ? Footprint.MountText(fp.Mount) : string.Empty;
-            var status = r.Footprint is not { IsValid: true } ? "Ölçü yok"
-                : r.Footprint.Mount == MountType.Door ? "Kapakta"
+            var resolved = FootprintEstimator.Resolve(doc, r);
+            var mount = resolved is { IsValid: true } fp ? Footprint.MountText(fp.Mount) : string.Empty;
+            var status = resolved is not { IsValid: true } ? (FootprintEstimator.IsFieldDevice(doc, r) ? "Saha cihazı" : "Ölçü yok")
+                : resolved.Mount == MountType.Door ? "Kapakta"
                 : placed.Contains(r.Reference) ? "Panoda" : "Yerleştirilmemiş";
             yield return (r, mount, status, PanelPlacement.UnitCount(doc, r));
         }

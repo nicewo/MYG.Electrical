@@ -74,7 +74,7 @@ public static class PanelChecks
             {
                 issues.Add(new PanelIssue(PanelIssueSeverity.Error, $"{d.Reference}: şemada böyle bir cihaz yok (silinmiş ya da etiketi değişmiş).", name, d.Id));
             }
-            else if (record.Footprint is { IsValid: true } fp)
+            else if (FootprintEstimator.Resolve(doc, record) is { IsValid: true } fp)
             {
                 var expectedW = PanelGeometry.ToPaper(page, fp.Width * PanelPlacement.UnitCount(doc, record));
                 var expectedH = PanelGeometry.ToPaper(page, fp.Height);

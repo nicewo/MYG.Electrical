@@ -1296,6 +1296,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             p.Refresh();
         }
+        RefreshPageContext();
     }
 
     private void RebuildPages()
@@ -1322,6 +1323,7 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedPage));
         OnPropertyChanged(nameof(ActivePageText));
         OnPropertyChanged(nameof(WireCountText));
+        RefreshPageContext();
     }
 
     private string PendingConnectorName => PendingConnector?.Name ?? string.Empty;

@@ -1,0 +1,107 @@
+using System.Collections.ObjectModel;
+using MYG.Electrical.App.Mvvm;
+using MYG.Electrical.Core.Cabinet;
+using MYG.Electrical.Core.Devices;
+using MYG.Electrical.Core.Geometry;
+using MYG.Electrical.Core.Pages;
+using MYG.Electrical.Drawing;
+
+namespace MYG.Electrical.App.ViewModels;
+
+/// <summary>Pano kütüphanesindeki cihaz satırı (projede kullanılan cihaz + panodaki durumu).</summary>
+public sealed record PanelDeviceItem(DeviceRecord Record, string Reference, string Text, string Status);
+
+/// <summary>Aktif sayfa türüne göre kütüphane içeriği ve proje genelindeki kablo eki görünümü.</summary>
+public sealed partial class MainViewModel
+{
+    private RelayCommand? _junctionStyleCommand;
+
+    public ObservableCollection<PanelDeviceItem> PanelDevices { get; } = [];
+
+    public bool IsPanelContext => Session.IsPanelPage;
+    public bool IsCoverContext => Session.ActivePage.Type == PageType.Cover;
+    public bool IsSchematicContext => !IsPanelContext && !IsCoverContext;
+
+    /// <summary>Kablo eki görünümü: dolu nokta (T ve çapraz eklerde).</summary>
+    public bool IsJunctionDot => !Session.Document.Settings.Display.EplanJunctions;
+
+    /// <summary>Kablo eki görünümü: Y (eğik dal) bağlantı.</summary>
+    public bool IsJunctionY => Session.Document.Settings.Display.EplanJunctions;
+
+    /// <summary>Parametre "dot" ya da "y": bütün projedeki kablo eklerini seçilen görünüme çevirir (tek geri alma adımı).</summary>
+    public RelayCommand SetJunctionStyleCommand => _junctionStyleCommand ??= new RelayCommand(p =>
+    {
+        var y = p?.ToString() == "y";
+        var display = Session.Document.Settings.Display;
+        if (display.EplanJunctions == y)
+        {
+            return;
+        }
+        Session.SetDocumentProperty("Kablo eki görünümü", () => display.EplanJunctions, v => display.EplanJunctions = v, y);
+        RefreshPageContext();
+        StatusMessage = y ? "Kablo ekleri: Y bağlantı (bütün proje)" : "Kablo ekleri: dolu nokta (bütün proje)";
+    });
+
+    private void RefreshPageContext()
+    {
+        OnPropertyChanged(nameof(IsPanelContext));
+        OnPropertyChanged(nameof(IsCoverContext));
+        OnPropertyChanged(nameof(IsSchematicContext));
+        OnPropertyChanged(nameof(IsJunctionDot));
+        OnPropertyChanged(nameof(IsJunctionY));
+        if (!IsPanelContext)
+        {
+            return;
+        }
+        var doc = Session.Document;
+        var rows = PanelReports.DeviceLines(doc)
+            .Where(l => l.Status != "Saha cihazı")
+            .Select(l => new PanelDeviceItem(l.Record, l.Record.Reference,
+                string.Join("  ", new[] { l.Record.Model, l.Record.Description }.Where(t => !string.IsNullOrWhiteSpace(t)).Take(1)), l.Status))
+            .ToList();
+        if (rows.Count == PanelDevices.Count && rows.Zip(PanelDevices).All(t => t.First.Reference == t.Second.Reference && t.First.Status == t.Second.Status))
+        {
+            return;
+        }
+        PanelDevices.Clear();
+        foreach (var r in rows)
+        {
+            PanelDevices.Add(r);
+        }
+    }
+
+    /// <summary>Kütüphaneden sürüklenen cihazı panoya bırakır.</summary>
+    public void DropPanelDevice(string reference, Point2D world)
+    {
+        if (!Session.IsPanelPage)
+        {
+            return;
+        }
+        if (DeviceRegistry.Find(Session.Document, reference) is not { } record)
+        {
+            return;
+        }
+        if (PanelPlacement.PlacedReferences(Session.Document).Contains(reference))
+        {
+            StatusMessage = $"{reference} zaten panoya yerleşmiş.";
+            return;
+        }
+        StatusMessage = Session.PlacePanelDevice(record, world) is null
+            ? $"{reference} yerleştirilemedi (kapak cihazı ya da saha cihazı)."
+            : $"{reference} yerleştirildi.";
+        RefreshPageContext();
+    }
+
+    /// <summary>Listede çift tıklanan cihazı tek başına sıraya alır; tuvale tıklayınca yerleşir.</summary>
+    public void QueuePanelDevice(string reference)
+    {
+        if (!RequirePanel() || DeviceRegistry.Find(Session.Document, reference) is not { } record)
+        {
+            return;
+        }
+        Session.PanelPlaceQueue.Clear();
+        Session.PanelPlaceQueue.Enqueue(record);
+        ActiveTool = EditorTool.PanelDevice;
+        StatusMessage = $"{reference}: yerleştirmek istediğiniz yere tıklayın.";
+    }
+}

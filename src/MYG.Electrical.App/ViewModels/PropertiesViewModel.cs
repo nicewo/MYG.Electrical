@@ -734,7 +734,8 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         BoolRow Flag(string label, Func<bool> get, Action<bool> set) =>
             new(label, get, v => s.SetDocumentProperty(label, get, set, v));
         Out.Add(Flag("Kablo no eğik çentikle", () => display.WireNumberTick, v => display.WireNumberTick = v));
-        Out.Add(Flag("T bağlantı eğik çizgiyle", () => display.EplanJunctions, v => display.EplanJunctions = v));
+        Out.Add(new ChoiceRow("Kablo eki görünümü (bütün proje)", ["Dolu nokta", "Y bağlantı"], () => display.EplanJunctions ? "Y bağlantı" : "Dolu nokta",
+            v => s.SetDocumentProperty("Kablo eki görünümü", () => display.EplanJunctions, x => display.EplanJunctions = x, v == "Y bağlantı")));
         Out.Add(Flag("Sayfa bağlantısı dolu ok", () => display.EplanPageLinks, v => display.EplanPageLinks = v));
         Out.Add(Flag("Kontak aynası resimli (bobin altında)", () => display.GraphicContactMirror, v => display.GraphicContactMirror = v));
         Out.Add(Flag("Etiket EPLAN gibi (solda; üretici, model ayrı satır)", () => display.EplanLabels, v => display.EplanLabels = v));

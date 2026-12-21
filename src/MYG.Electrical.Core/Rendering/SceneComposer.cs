@@ -193,14 +193,15 @@ public sealed partial class SceneComposer(ISymbolCatalog catalog, Func<string, R
                 sink.DrawLine(j.Anchor, j.Anchor + end, stub);
             }
         }
-        if (j.Visible && Document?.Settings?.Display is { EplanJunctions: true } && TeeArms(j) is { } arms)
+        // Kablo eki görünümü proje genelinde tek seçimdir: Y bağlantı ya da dolu nokta (nesnenin kendi Visible'ı bakılmaz)
+        if (Document?.Settings?.Display is { EplanJunctions: true } && TeeArms(j) is { } arms)
         {
             // EPLAN T düğümü: daldan ana hatta eğik çizgi (kablo rengiyle)
             var color = Colors.ForPotential(Network?.PotentialOf(new PinRef(j.Id, j.ActiveDirections[0].ToString()))?.Kind);
             sink.DrawLine(j.Anchor + arms.Branch * TeeKink, j.Anchor + arms.Main * TeeKink, new StrokeStyle(color, DrawingStyles.WireLine));
             return;
         }
-        if (j.ShowsDot)
+        if (j.Shape != JunctionShape.Angle)
         {
             sink.DrawEllipse(j.Anchor, j.Size / 2, j.Size / 2, null, Colors.Text);
         }
@@ -268,7 +269,7 @@ public sealed partial class SceneComposer(ISymbolCatalog catalog, Func<string, R
     /// <summary>Kablo ucu bir EPLAN T düğümünün dalındaysa ucu dal boyunca kısaltır (eğik çizgi oraya bağlanır).</summary>
     private static Point2D ShortenAtTee(Pages.Page page, PinRef end, Point2D at, Point2D other)
     {
-        if (page.Find(end.OwnerId) is JunctionObject { Visible: true } j && TeeArms(j) is { } arms
+        if (page.Find(end.OwnerId) is JunctionObject j && TeeArms(j) is { } arms
             && end.PinId == arms.BranchDirection.ToString() && at.DistanceTo(other) > TeeKink * 2)
         {
             return at + arms.Branch * TeeKink;

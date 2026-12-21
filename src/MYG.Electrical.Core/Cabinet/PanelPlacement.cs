@@ -27,21 +27,21 @@ public static class PanelPlacement
     private static IEnumerable<DeviceRecord> Candidates(ProjectDocument doc)
     {
         var placed = PlacedReferences(doc);
-        return doc.Devices.Where(r => InSchematic(doc, r) && !placed.Contains(r.Reference))
+        return doc.Devices.Where(r => InSchematic(doc, r) && !placed.Contains(r.Reference) && !FootprintEstimator.IsFieldDevice(doc, r))
             .OrderBy(r => r.Reference, NaturalComparer.Instance);
     }
 
     /// <summary>Panoya yerleştirilecek (ölçüsü olan, plaka veya ray) ama henüz yerleşmemiş cihazlar.</summary>
     public static IReadOnlyList<DeviceRecord> Unplaced(ProjectDocument doc) =>
-        Candidates(doc).Where(r => r.Footprint is { IsValid: true, Mount: not MountType.Door }).ToList();
+        Candidates(doc).Where(r => FootprintEstimator.Resolve(doc, r) is { IsValid: true, Mount: not MountType.Door }).ToList();
 
     /// <summary>Şemada olup ölçüsü girilmemiş cihazlar (kapak cihazı olmayanlar sayılmaz: ölçü bilinmiyor).</summary>
     public static IReadOnlyList<DeviceRecord> MissingFootprint(ProjectDocument doc) =>
-        Candidates(doc).Where(r => r.Footprint is not { IsValid: true }).ToList();
+        Candidates(doc).Where(r => FootprintEstimator.Resolve(doc, r) is not { IsValid: true }).ToList();
 
     /// <summary>Kapak/ön yüze monte cihazlar (plaka yerleşimine girmez, malzeme listesinde yer alır).</summary>
     public static IReadOnlyList<DeviceRecord> DoorDevices(ProjectDocument doc) =>
-        doc.Devices.Where(r => InSchematic(doc, r) && r.Footprint is { IsValid: true, Mount: MountType.Door })
+        doc.Devices.Where(r => InSchematic(doc, r) && FootprintEstimator.Resolve(doc, r) is { IsValid: true, Mount: MountType.Door })
             .OrderBy(r => r.Reference, NaturalComparer.Instance).ToList();
 
     /// <summary>Klemens bloğunda klemens sayısı (genişlik bununla çarpılır), diğer cihazlarda 1.</summary>
@@ -51,7 +51,7 @@ public static class PanelPlacement
     /// <summary>Cihaz kaydından pano nesnesi (konum 0,0; boyut kağıt mm). Ölçü yoksa null.</summary>
     public static PanelDeviceObject? CreateDevice(Page page, ProjectDocument doc, DeviceRecord record)
     {
-        if (record.Footprint is not { IsValid: true } fp)
+        if (FootprintEstimator.Resolve(doc, record) is not { IsValid: true } fp)
         {
             return null;
         }

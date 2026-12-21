@@ -114,14 +114,61 @@ public partial class MainWindow : Window, ICanvasController
     private void OnLibrarySelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e) =>
         _vm.Library.Selected = e.NewValue as LibraryItemViewModel;
 
+    private const string PanelDeviceDragFormat = "MYG.Electrical.PanelDevice";
+    private Point? _panelDragStart;
+
+    private void OnAddPageClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { ContextMenu: { } menu } button)
+        {
+            menu.DataContext = DataContext;
+            menu.PlacementTarget = button;
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+            menu.IsOpen = true;
+        }
+    }
+
+    private void OnPanelDeviceMouseDown(object sender, MouseButtonEventArgs e) => _panelDragStart = e.GetPosition(this);
+
+    private void OnPanelDeviceMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || _panelDragStart is not { } start
+            || (e.OriginalSource as FrameworkElement)?.DataContext is not PanelDeviceItem item)
+        {
+            return;
+        }
+        var d = e.GetPosition(this) - start;
+        if (Math.Abs(d.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(d.Y) < SystemParameters.MinimumVerticalDragDistance)
+        {
+            return;
+        }
+        _panelDragStart = null;
+        DragDrop.DoDragDrop((DependencyObject)sender, new DataObject(PanelDeviceDragFormat, item.Reference), DragDropEffects.Copy);
+    }
+
+    private void OnPanelDeviceDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is PanelDeviceItem item)
+        {
+            _vm.QueuePanelDevice(item.Reference);
+        }
+    }
+
     private void OnCanvasDragOver(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(LibraryDragFormat) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Effects = e.Data.GetDataPresent(LibraryDragFormat) || e.Data.GetDataPresent(PanelDeviceDragFormat) ? DragDropEffects.Copy : DragDropEffects.None;
         e.Handled = true;
     }
 
     private void OnCanvasDrop(object sender, DragEventArgs e)
     {
+        if (e.Data.GetData(PanelDeviceDragFormat) is string reference)
+        {
+            _vm.DropPanelDevice(reference, Canvas.ScreenToWorld(e.GetPosition(Canvas)));
+            Canvas.Focus();
+            e.Handled = true;
+            return;
+        }
         if (e.Data.GetData(LibraryDragFormat) is LibraryItemViewModel item)
         {
             _vm.DropLibraryItem(item, Canvas.ScreenToWorld(e.GetPosition(Canvas)));
