@@ -374,9 +374,9 @@
       },
       "footprint": {
         "width": 6.2,
-        "height": 80,
-        "depth": 70,
-        "verify": true
+        "height": 87.9,
+        "depth": 75.6,
+        "verify": false
       }
     },
     {
@@ -488,10 +488,10 @@
         "Kesme kapasitesi": "6kA"
       },
       "footprint": {
-        "width": 17.5,
+        "width": 18,
         "height": 90,
-        "depth": 70,
-        "verify": true
+        "depth": 76,
+        "verify": false
       }
     },
     {
@@ -509,10 +509,10 @@
         "Kesme kapasitesi": "6kA"
       },
       "footprint": {
-        "width": 17.5,
+        "width": 18,
         "height": 90,
-        "depth": 70,
-        "verify": true
+        "depth": 76,
+        "verify": false
       }
     },
     {
@@ -530,10 +530,10 @@
         "Kesme kapasitesi": "6kA"
       },
       "footprint": {
-        "width": 17.5,
+        "width": 18,
         "height": 90,
-        "depth": 70,
-        "verify": true
+        "depth": 76,
+        "verify": false
       }
     },
     {
@@ -551,10 +551,10 @@
         "Kesme kapasitesi": "6kA"
       },
       "footprint": {
-        "width": 17.5,
+        "width": 18,
         "height": 90,
-        "depth": 70,
-        "verify": true
+        "depth": 76,
+        "verify": false
       }
     },
     {
@@ -572,10 +572,10 @@
         "Kesme kapasitesi": "6kA"
       },
       "footprint": {
-        "width": 17.5,
+        "width": 18,
         "height": 90,
-        "depth": 70,
-        "verify": true
+        "depth": 76,
+        "verify": false
       }
     },
     {
@@ -593,10 +593,10 @@
         "Kesme kapasitesi": "6kA"
       },
       "footprint": {
-        "width": 52.5,
+        "width": 54,
         "height": 90,
-        "depth": 70,
-        "verify": true
+        "depth": 76,
+        "verify": false
       }
     },
     {
@@ -614,10 +614,10 @@
         "Kesme kapasitesi": "6kA"
       },
       "footprint": {
-        "width": 52.5,
+        "width": 54,
         "height": 90,
-        "depth": 70,
-        "verify": true
+        "depth": 76,
+        "verify": false
       }
     },
     {
@@ -635,10 +635,10 @@
         "Kesme kapasitesi": "6kA"
       },
       "footprint": {
-        "width": 52.5,
+        "width": 54,
         "height": 90,
-        "depth": 70,
-        "verify": true
+        "depth": 76,
+        "verify": false
       }
     },
     {
@@ -656,10 +656,10 @@
         "Kesme kapasitesi": "6kA"
       },
       "footprint": {
-        "width": 70,
+        "width": 72,
         "height": 90,
-        "depth": 70,
-        "verify": true
+        "depth": 76,
+        "verify": false
       }
     },
     {
@@ -1049,11 +1049,11 @@
         "Haberleşme": "Ethernet, RS485"
       },
       "footprint": {
-        "width": 200,
-        "height": 146,
-        "depth": 50,
+        "width": 215,
+        "height": 161,
+        "depth": 35.5,
         "mount": "door",
-        "verify": true
+        "verify": false
       }
     },
     {
@@ -1329,9 +1329,9 @@
       },
       "footprint": {
         "width": 8.2,
-        "height": 45,
-        "depth": 45,
-        "verify": true
+        "height": 72.5,
+        "depth": 56.5,
+        "verify": false
       }
     },
     {

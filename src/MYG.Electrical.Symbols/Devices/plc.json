@@ -306,7 +306,7 @@
         "width": 90,
         "height": 100,
         "depth": 75,
-        "verify": true
+        "verify": false
       }
     },
     {
@@ -331,7 +331,7 @@
         "width": 90,
         "height": 100,
         "depth": 75,
-        "verify": true
+        "verify": false
       }
     },
     {
@@ -356,7 +356,7 @@
         "width": 110,
         "height": 100,
         "depth": 75,
-        "verify": true
+        "verify": false
       }
     },
     {
@@ -381,7 +381,7 @@
         "width": 110,
         "height": 100,
         "depth": 75,
-        "verify": true
+        "verify": false
       }
     },
     {
@@ -400,6 +400,12 @@
         "Giriş": "16 DI 24VDC",
         "Çıkış": "16 DO transistör",
         "Besleme": "220VAC"
+      },
+      "footprint": {
+        "width": 160,
+        "height": 90,
+        "depth": 92.7,
+        "verify": false
       }
     },
     {

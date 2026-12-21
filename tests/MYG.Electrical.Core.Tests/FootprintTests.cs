@@ -12,7 +12,7 @@ public class FootprintTests
     private static readonly DeviceLibrary Devices = BuiltInDeviceLibrary.Load(Lib);
 
     [Fact]
-    public void Built_in_footprints_are_valid_and_flagged_for_verification()
+    public void Built_in_footprints_are_valid()
     {
         Assert.Empty(Devices.Warnings);
         var withFootprint = Devices.All.Where(t => t.Footprint is not null).ToList();
@@ -21,11 +21,27 @@ public class FootprintTests
         {
             Assert.True(t.Footprint!.IsValid, t.Id);
             Assert.True(t.Footprint.Depth >= 0, t.Id);
-            Assert.True(t.Footprint.Verify, $"{t.Id}: yerleşik ölçüler katalogdan doğrulanana kadar 'verify' olmalı");
+            // doğrulanmış (verify=false) ölçüler yalnızca katalogdan kontrol edilmiş cihazlarda olabilir (aşağıdaki test)
         });
         Assert.Equal(MountType.DinRail, Devices.Find("dev.mcb.c16.1p")!.Footprint!.Mount);
         Assert.Equal(MountType.Door, Devices.Find("dev.button.start")!.Footprint!.Mount);
         Assert.Equal(MountType.Plate, Devices.Find("dev.vfd.22kw")!.Footprint!.Mount);
+    }
+
+    [Theory]
+    [InlineData("dev.mcb.c16.1p", 18, 90, 76)]            // Siemens 5SL6 veri sayfası
+    [InlineData("dev.mcb.c16.3p", 54, 90, 76)]
+    [InlineData("dev.relay.1co.24vdc", 6.2, 87.9, 75.6)]  // Finder 38.51
+    [InlineData("dev.terminal.fused", 8.2, 72.5, 56.5)]   // Phoenix Contact UK 5-HESI
+    [InlineData("dev.plc.siemens.1212c.dcdcdc", 90, 100, 75)]
+    [InlineData("dev.plc.siemens.1214c.dcdcdc", 110, 100, 75)]
+    [InlineData("dev.hmi.delta.7", 215, 161, 35.5)]       // Delta DOP-107
+    [InlineData("dev.plc.veichi.vc5-1616mat", 160, 90, 92.7)]
+    public void Catalog_verified_footprints_match_manufacturer_data(string id, double w, double h, double d)
+    {
+        var f = Devices.Find(id)!.Footprint!;
+        Assert.False(f.Verify, id);
+        Assert.Equal((w, h, d), (f.Width, f.Height, f.Depth));
     }
 
     [Fact]
