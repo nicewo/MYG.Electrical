@@ -22,6 +22,69 @@ public sealed partial class MainViewModel
     public bool IsCoverContext => Session.ActivePage.Type == PageType.Cover;
     public bool IsSchematicContext => !IsPanelContext && !IsCoverContext;
 
+    private string _libraryTab = "symbols";
+    private Page? _tabPage;
+    private bool _onlyUnplaced;
+    private string _panelProgress = string.Empty;
+
+    /// <summary>Kütüphane sekmesi: symbols, devices, panel, cover. Sayfa değişince sayfa türünün varsayılanına döner.</summary>
+    public string LibraryTab
+    {
+        get => _libraryTab;
+        set
+        {
+            if (SetField(ref _libraryTab, value))
+            {
+                if (value == "symbols")
+                {
+                    Library.Mode = LibraryMode.Symbols;
+                }
+                else if (value == "devices")
+                {
+                    Library.Mode = LibraryMode.Devices;
+                }
+                OnPropertyChanged(nameof(IsTabSymbols));
+                OnPropertyChanged(nameof(IsTabDevices));
+                OnPropertyChanged(nameof(IsTabPanel));
+                OnPropertyChanged(nameof(IsTabCover));
+                OnPropertyChanged(nameof(ShowSchematicLibrary));
+                RefreshPageContext();
+            }
+        }
+    }
+
+    public bool IsTabSymbols { get => _libraryTab == "symbols"; set { if (value) { LibraryTab = "symbols"; } } }
+    public bool IsTabDevices { get => _libraryTab == "devices"; set { if (value) { LibraryTab = "devices"; } } }
+    public bool IsTabPanel { get => _libraryTab == "panel"; set { if (value) { LibraryTab = "panel"; } } }
+    public bool IsTabCover { get => _libraryTab == "cover"; set { if (value) { LibraryTab = "cover"; } } }
+    public bool ShowSchematicLibrary => _libraryTab is "symbols" or "devices";
+
+    /// <summary>Pano sekmesinde yalnız henüz yerleşmemiş cihazlar.</summary>
+    public bool OnlyUnplacedPanelDevices
+    {
+        get => _onlyUnplaced;
+        set
+        {
+            if (SetField(ref _onlyUnplaced, value))
+            {
+                RefreshPageContext();
+            }
+        }
+    }
+
+    public string PanelProgressText { get => _panelProgress; private set => SetField(ref _panelProgress, value); }
+
+    /// <summary>Aktif sayfa değiştiyse sekmeyi sayfa türünün varsayılanına çeker (devre: semboller, pano: pano, kapak: kapak).</summary>
+    private void ResetLibraryTabForPage()
+    {
+        if (ReferenceEquals(_tabPage, Session.ActivePage))
+        {
+            return;
+        }
+        _tabPage = Session.ActivePage;
+        LibraryTab = IsPanelContext ? "panel" : IsCoverContext ? "cover" : "symbols";
+    }
+
     /// <summary>Kablo eki görünümü: dolu nokta (T ve çapraz eklerde).</summary>
     public bool IsJunctionDot => !Session.Document.Settings.Display.EplanJunctions;
 
@@ -44,12 +107,13 @@ public sealed partial class MainViewModel
 
     private void RefreshPageContext()
     {
+        ResetLibraryTabForPage();
         OnPropertyChanged(nameof(IsPanelContext));
         OnPropertyChanged(nameof(IsCoverContext));
         OnPropertyChanged(nameof(IsSchematicContext));
         OnPropertyChanged(nameof(IsJunctionDot));
         OnPropertyChanged(nameof(IsJunctionY));
-        if (!IsPanelContext)
+        if (!IsPanelContext || !IsTabPanel)
         {
             return;
         }
@@ -59,6 +123,12 @@ public sealed partial class MainViewModel
             .Select(l => new PanelDeviceItem(l.Record, l.Record.Reference,
                 string.Join("  ", new[] { l.Record.Model, l.Record.Description }.Where(t => !string.IsNullOrWhiteSpace(t)).Take(1)), l.Status))
             .ToList();
+        var placed = rows.Count(r => r.Status is "Panoda" or "Kapakta");
+        PanelProgressText = rows.Count == 0 ? "Şemada pano cihazı yok" : $"{placed} / {rows.Count} cihaz yerleşti" + (rows.Count - placed > 0 ? $" — {rows.Count - placed} kaldı" : " ✓");
+        if (_onlyUnplaced)
+        {
+            rows = rows.Where(r => r.Status != "Panoda" && r.Status != "Kapakta").ToList();
+        }
         if (rows.Count == PanelDevices.Count && rows.Zip(PanelDevices).All(t => t.First.Reference == t.Second.Reference && t.First.Status == t.Second.Status))
         {
             return;

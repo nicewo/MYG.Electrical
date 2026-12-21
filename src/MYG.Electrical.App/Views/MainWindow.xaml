@@ -512,9 +512,16 @@
                         </ad:LayoutAnchorablePane>
                         <ad:LayoutAnchorablePane DockHeight="2*">
                             <ad:LayoutAnchorable ContentId="library" Title="Kütüphane" CanClose="False" CanHide="True">
+                                <DockPanel>
+                                <WrapPanel DockPanel.Dock="Top" Margin="6,4,6,2" Background="{StaticResource PanelBrush}">
+                                    <RadioButton GroupName="LibTab" Content="Semboller" IsChecked="{Binding IsTabSymbols}" Margin="0,0,10,0" ToolTip="IEC 60617 sembol kütüphanesi (devre sayfası)" />
+                                    <RadioButton GroupName="LibTab" Content="Cihazlar" IsChecked="{Binding IsTabDevices}" Margin="0,0,10,0" ToolTip="Ürün bilgili cihaz kütüphanesi" />
+                                    <RadioButton GroupName="LibTab" Content="Pano" IsChecked="{Binding IsTabPanel}" Margin="0,0,10,0" ToolTip="Pano öğeleri ve projedeki cihazlar (pano yerleşimi sayfası)" />
+                                    <RadioButton GroupName="LibTab" Content="Kapak" IsChecked="{Binding IsTabCover}" ToolTip="Kapak öğeleri ve bilgi alanları (kapak sayfası)" />
+                                </WrapPanel>
                                 <Grid>
                                 <!-- Pano yerleşimi sayfasında: pano öğeleri + projedeki cihazlar -->
-                                <DockPanel Background="{StaticResource PanelBrush}" Visibility="{Binding IsPanelContext, Converter={StaticResource BoolToVis}}">
+                                <DockPanel Background="{StaticResource PanelBrush}" Visibility="{Binding IsTabPanel, Converter={StaticResource BoolToVis}}">
                                     <TextBlock DockPanel.Dock="Top" Text="Pano öğeleri" Foreground="{StaticResource MutedTextBrush}" Margin="8,6,0,2" />
                                     <WrapPanel DockPanel.Dock="Top" Margin="6,0">
                                         <Button Content="DIN ray 35x7,5" Padding="6,1" Margin="2" Command="{Binding PanelRailCommand}" CommandParameter="7.5" />
@@ -533,7 +540,9 @@
                                         <Button Content="Bağlantı çizgileri" Padding="6,1" Margin="2" Command="{Binding PanelShowLinksCommand}" />
                                         <Button Content="Denetim" Padding="6,1" Margin="2" Command="{Binding PanelCheckCommand}" />
                                     </WrapPanel>
-                                    <TextBlock DockPanel.Dock="Top" Text="Projedeki cihazlar (sürükleyip panoya bırakın, çift tıkla: sıraya al)" Foreground="{StaticResource MutedTextBrush}" Margin="8,6,4,2" TextWrapping="Wrap" />
+                                    <TextBlock DockPanel.Dock="Top" Text="{Binding PanelProgressText}" FontWeight="SemiBold" Margin="8,8,4,0" />
+                                    <CheckBox DockPanel.Dock="Top" Content="Yalnız yerleşmemişleri göster" IsChecked="{Binding OnlyUnplacedPanelDevices}" Margin="8,2,4,0" />
+                                    <TextBlock DockPanel.Dock="Top" Text="Sürükleyip panoya bırakın · çift tıkla: sıraya al" Foreground="{StaticResource MutedTextBrush}" FontSize="11" Margin="8,2,4,2" TextWrapping="Wrap" />
                                     <ListBox ItemsSource="{Binding PanelDevices}" BorderThickness="0" Background="Transparent"
                                              PreviewMouseLeftButtonDown="OnPanelDeviceMouseDown" PreviewMouseMove="OnPanelDeviceMouseMove" MouseDoubleClick="OnPanelDeviceDoubleClick">
                                         <ListBox.ItemTemplate>
@@ -548,7 +557,7 @@
                                     </ListBox>
                                 </DockPanel>
                                 <!-- Kapak sayfasında: kapak öğeleri -->
-                                <DockPanel Background="{StaticResource PanelBrush}" Visibility="{Binding IsCoverContext, Converter={StaticResource BoolToVis}}">
+                                <DockPanel Background="{StaticResource PanelBrush}" Visibility="{Binding IsTabCover, Converter={StaticResource BoolToVis}}">
                                     <TextBlock DockPanel.Dock="Top" Text="Kapak öğeleri" Foreground="{StaticResource MutedTextBrush}" Margin="8,6,0,2" />
                                     <WrapPanel DockPanel.Dock="Top" Margin="6,0">
                                         <Button Content="Metin" Padding="6,1" Margin="2" Command="{Binding SetToolCommand}" CommandParameter="Text" />
@@ -566,15 +575,11 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </DockPanel>
-                                <DockPanel x:Name="LibraryPanel" Background="{StaticResource PanelBrush}" Visibility="{Binding IsSchematicContext, Converter={StaticResource BoolToVis}}">
+                                <DockPanel x:Name="LibraryPanel" Background="{StaticResource PanelBrush}" Visibility="{Binding ShowSchematicLibrary, Converter={StaticResource BoolToVis}}">
                                     <!-- Kütüphane: semboller ve cihazlar ayrı -->
                                     <StackPanel DockPanel.Dock="Top" DataContext="{Binding Library}">
                                         <DockPanel>
-                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,4,6,0">
-                                                <RadioButton Content="Semboller" IsChecked="{Binding IsSymbolMode}" Margin="0,0,8,0" ToolTip="IEC 60617 sembol kütüphanesi" />
-                                                <RadioButton Content="Cihazlar" IsChecked="{Binding IsDeviceMode}" ToolTip="Ürün bilgili cihaz kütüphanesi (sembolden ayrı)" />
-                                            </StackPanel>
-                                            <TextBlock Text="Semboller ve cihazlar" Foreground="{StaticResource MutedTextBrush}" Margin="8,6,0,0" />
+                                            <TextBlock Text="Sembol / cihaz ara" Foreground="{StaticResource MutedTextBrush}" Margin="8,6,0,0" />
                                         </DockPanel>
                                         <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Margin="8,0,8,4"
                                                  ToolTip="Ara: ad, kimlik, kategori, anahtar kelime, üretici, model (birden çok kelime)" />
@@ -652,6 +657,7 @@
                                     </Grid>
                                 </DockPanel>
                                 </Grid>
+                                </DockPanel>
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                     </ad:LayoutAnchorablePaneGroup>
