@@ -32,6 +32,18 @@ public enum EditorTool
 
     /// <summary>Cihaz tasarımı: kesikli cihaz/PLC kutusu (iki köşe).</summary>
     DeviceBox,
+
+    /// <summary>Pano yerleşimi: DIN ray (iki nokta).</summary>
+    PanelRail,
+
+    /// <summary>Pano yerleşimi: kablo kanalı (iki nokta).</summary>
+    PanelDuct,
+
+    /// <summary>Pano yerleşimi: ölçü (iki nokta, yatay/düşey).</summary>
+    PanelDimension,
+
+    /// <summary>Pano yerleşimi: sıradaki cihazı tıklanan yere (raya oturarak) yerleştirir.</summary>
+    PanelDevice,
 }
 
 public static class EditorToolExtensions
@@ -39,7 +51,7 @@ public static class EditorToolExtensions
     /// <summary>Tıklayınca nesne yerleştiren (önizlemesi olan) araçlar.</summary>
     public static bool IsPlacementTool(this EditorTool tool) =>
         tool is EditorTool.Symbol or EditorTool.Angle or EditorTool.Tee or EditorTool.Cross or EditorTool.Image
-            or EditorTool.Potential or EditorTool.PageLink or EditorTool.DevicePin;
+            or EditorTool.Potential or EditorTool.PageLink or EditorTool.DevicePin or EditorTool.PanelDevice;
 
     public static Core.Model.JunctionShape? ToJunctionShape(this EditorTool tool) => tool switch
     {

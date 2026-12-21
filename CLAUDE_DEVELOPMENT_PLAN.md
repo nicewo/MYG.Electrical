@@ -25,4 +25,7 @@ EPLAN tarzı siyah-beyaz ölçülü çıktı, malzeme listesi ve kesim listesi �
 5. (Sonra) DXF içe aktarma ile kullanıcının kendi CAD'ini ürüne bağlama.
 
 ## Durum
-- Faz 1: kod yazıldı, derleme/test doğrulaması sürüyor.
+- Faz 1: tamam (commit 9dd83bc), cihaz ölçüsü (Footprint).
+- Faz 2-4: tamam (biçim 21, 422 test geçiyor): pano sayfası, ray/kanal/ölçü araçları, cihaz yerleştirme (sırayla + otomatik), pano denetimi, PDF (SceneComposer.Panel), malzeme ve kesim listesi (CSV).
+- Kararlar: koordinatlar kağıt mm, gerçek mm = kağıt × ölçek (1:1,2,5,10,20); ızgara 5 mm gerçek; kapı cihazları plakada yer almaz ama BOM'a girer; kesim listesi 2000 mm boy, 2 mm kerf, FFD.
+- Yapılmadı: DXF içe aktarma (Faz 5); yerleşik cihaz ölçüleri katalogdan doğrulanmadı (verify=true); Schneider/WAGO/Veichi/Delta AS ölçüleri eklenmedi.

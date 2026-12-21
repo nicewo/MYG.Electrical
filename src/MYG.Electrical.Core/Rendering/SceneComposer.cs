@@ -9,7 +9,7 @@ namespace MYG.Electrical.Core.Rendering;
 /// Çizim nesnelerini hedeften bağımsız temel şekillere dönüştürür.
 /// Ekran (WPF) ve PDF çıktısı aynı kompozisyonu kullanır; böylece çıktı ekranla birebir aynıdır.
 /// </summary>
-public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources.ProjectResource?>? resources = null)
+public sealed partial class SceneComposer(ISymbolCatalog catalog, Func<string, Resources.ProjectResource?>? resources = null)
 {
     /// <summary>Proje ağı: kablo/potansiyel renkleri ve sayfa bağlantısı çapraz referansları için. Yoksa varsayılan renk.</summary>
     public Network.ProjectNetwork? Network { get; set; }
@@ -97,6 +97,21 @@ public sealed class SceneComposer(ISymbolCatalog catalog, Func<string, Resources
                 break;
             case JunctionObject j:
                 ComposeJunction(j, sink, options);
+                break;
+            case PanelEnclosureObject pe:
+                ComposePanelEnclosure(pe, sink);
+                break;
+            case PanelRailObject pr:
+                ComposePanelRail(pr, sink);
+                break;
+            case PanelDuctObject pd:
+                ComposePanelDuct(pd, sink);
+                break;
+            case PanelDeviceObject pv:
+                ComposePanelDevice(pv, sink);
+                break;
+            case PanelDimensionObject dim:
+                DrawPanelDimension(sink, dim.Start, dim.End, 0, FormatMm(dim.ValueMm));
                 break;
             case DeviceObject d:
                 ComposeSymbol(d, sink);

@@ -107,6 +107,20 @@ public sealed class DialogService : IDialogService
     public bool Confirm(string message) =>
         MessageBox.Show(Owner!, message, AppTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
 
+    public bool ShowPanelPage(ref double width, ref double height, ref double depth)
+    {
+        var w = new Views.PanelPageWindow(width, height, depth) { Owner = Owner };
+        if (w.ShowDialog() != true)
+        {
+            return false;
+        }
+        (width, height, depth) = (w.PanelWidth, w.PanelHeight, w.PanelDepth);
+        return true;
+    }
+
+    public void ShowText(string title, string text) =>
+        MessageBox.Show(Owner!, text, title, MessageBoxButton.OK, MessageBoxImage.Information);
+
     public void ShowError(string message) => MessageBox.Show(Owner!, message, AppTitle, MessageBoxButton.OK, MessageBoxImage.Error);
 
     public void ShowInfo(string message) => MessageBox.Show(Owner!, message, AppTitle, MessageBoxButton.OK, MessageBoxImage.Information);

@@ -23,6 +23,7 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
     {
         [PageType.Cover] = "Kapak",
         [PageType.Schematic] = "Şema",
+        [PageType.PanelLayout] = "Pano yerleşimi",
     };
 
     private static readonly Dictionary<Core.Rendering.TextAlign, string> AlignNames = new()

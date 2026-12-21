@@ -1,5 +1,5 @@
 {
-  "formatVersion": 20,
+  "formatVersion": 21,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -75,6 +75,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "panelScale": 0,
       "objects": [
         {
           "kind": "field",
@@ -349,6 +350,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "panelScale": 0,
       "objects": [
         {
           "kind": "potential",
@@ -2025,6 +2027,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "panelScale": 0,
       "objects": [
         {
           "kind": "potential",
@@ -2577,6 +2580,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "panelScale": 0,
       "objects": [
         {
           "kind": "potential",
@@ -2947,6 +2951,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "panelScale": 0,
       "objects": [
         {
           "kind": "pageLink",
@@ -3486,6 +3491,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "panelScale": 0,
       "objects": [
         {
           "kind": "device",
@@ -4159,6 +4165,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "panelScale": 0,
       "objects": [
         {
           "kind": "device",

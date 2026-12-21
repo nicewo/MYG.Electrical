@@ -90,6 +90,7 @@ public sealed partial class MainViewModel : ObservableObject
         SetToolCommand = new RelayCommand(p => ActiveTool = p is EditorTool t ? t : Enum.Parse<EditorTool>(p?.ToString() ?? nameof(EditorTool.Select)));
         InsertImageCommand = new RelayCommand(InsertImage);
         AddSchematicPageCommand = new RelayCommand(() => Session.AddPage(PageType.Schematic));
+        InitPanelCommands();
         AddCoverPageCommand = new RelayCommand(AddCoverPage);
         DeletePageCommand = new RelayCommand(DeleteActivePage, () => Session.Document.Pages.Count > 1);
         MovePageUpCommand = new RelayCommand(() => Session.MovePage(Session.ActivePage, -1));
@@ -522,7 +523,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         try
         {
-            var tables = Enum.GetValues<Core.Reports.ReportKind>().Select(CreateReport).ToList();
+            var tables = Enum.GetValues<Core.Reports.ReportKind>().Where(k => !k.ToString().StartsWith("Panel") || Session.Document.Pages.Any(Core.Cabinet.PanelGeometry.IsPanelPage)).Select(CreateReport).ToList();
             Infrastructure.Reports.XlsxReportWriter.Write(tables, path);
             StatusMessage = $"Raporlar oluşturuldu: {Path.GetFileName(path)} ({string.Join(", ", tables.Select(t => $"{t.Title} {t.Rows.Count}"))})";
         }
@@ -786,7 +787,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     public string GridText => string.Create(CultureInfo.CurrentCulture,
-        $"Izgara {Session.Settings.GridSpacing:0.#} mm · {(GridVisible ? "görünür" : "gizli")} · Yakalama {(SnapEnabled ? "açık" : "kapalı")}");
+        $"Izgara {Session.GridSpacing:0.#} mm · {(GridVisible ? "görünür" : "gizli")} · Yakalama {(SnapEnabled ? "açık" : "kapalı")}");
 
     public string ActivePageText
     {
@@ -1225,7 +1226,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         const double fineStepMm = 1.0;
         var parts = direction.Split(':');
-        var step = parts.Length > 1 && parts[1] == "fine" ? fineStepMm : Session.Settings.GridSpacing;
+        var step = parts.Length > 1 && parts[1] == "fine" ? fineStepMm : Session.GridSpacing;
         var (dx, dy) = parts[0] switch
         {
             "Left" => (-step, 0.0),
@@ -1257,7 +1258,7 @@ public sealed partial class MainViewModel : ObservableObject
         var n = action();
         StatusMessage = n == 0
             ? "Değişen bir şey yok (zaten hizalı ya da yeterli nesne seçili değil)."
-            : $"{n} nesne {verb} — {(SnapEnabled ? $"ızgaraya göre ({Session.Settings.GridSpacing:0.#} mm)" : "tam değerle (yakalama kapalı)")}.";
+            : $"{n} nesne {verb} — {(SnapEnabled ? $"ızgaraya göre ({Session.GridSpacing:0.#} mm)" : "tam değerle (yakalama kapalı)")}.";
     }
 
     // ---------- Oturum bağlama ----------
@@ -1338,6 +1339,10 @@ public sealed partial class MainViewModel : ObservableObject
         EditorTool.DeviceBox => "Cihaz kutusu: iki köşeye tıklayın · sonra pinleri ekleyin, hepsini seçip 'Seçimden cihaz oluştur'",
         EditorTool.Potential => $"Potansiyel {PendingConnectorName}: hattın başına tıklayın · R: yön · ad/tür sağ panelden",
         EditorTool.PageLink => $"Sayfa bağlantısı '{PendingConnectorName}': aynı adlı bağlantılar birleşir · R: yön",
+        EditorTool.PanelRail => "DIN ray: başlangıç ve bitiş noktasına tıklayın (yatay/düşey) · Esc: iptal",
+        EditorTool.PanelDuct => $"Kablo kanalı {Session.PanelDuct.Label}: başlangıç ve bitiş noktasına tıklayın · Esc: iptal",
+        EditorTool.PanelDimension => "Ölçü: iki noktaya tıklayın (gerçek mm yazılır) · Esc: iptal",
+        EditorTool.PanelDevice => "Cihaz yerleştir: tıklayın, sıradaki cihaz rayın üzerine otururken yanyana dizilir · Esc: bitir",
         EditorTool.Cross => "Çapraz düğüm: kesişen yatay ve dikey hattı BİRLEŞTİRİR · yalnızca gerçekten bağlıysa kullanın",
         _ => "Seç: tıkla / sürükle · Ctrl+tık çoklu seçim · R döndür · Del sil",
     };

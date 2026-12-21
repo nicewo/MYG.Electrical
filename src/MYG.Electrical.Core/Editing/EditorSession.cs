@@ -217,7 +217,7 @@ public sealed partial class EditorSession
     public IEnumerable<DrawingObject> ObjectsTouching(Rect2D area) =>
         _activePage.Objects.Where(o => ObjectBounds.Touches(o, area, Catalog));
 
-    public Point2D Snap(Point2D p) => Settings.SnapEnabled ? CoordinateTransform.Snap(p, Settings.GridSpacing) : p;
+    public Point2D Snap(Point2D p) => Settings.SnapEnabled ? CoordinateTransform.Snap(p, GridSpacing) : p;
 
     // ---------- Düzenleme ----------
 

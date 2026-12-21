@@ -52,7 +52,7 @@ public sealed partial class EditorSession
     }
 
     private double SnapDelta(double d) =>
-        Settings.SnapEnabled && Settings.GridSpacing > 0 ? Math.Round(d / Settings.GridSpacing) * Settings.GridSpacing : d;
+        Settings.SnapEnabled && GridSpacing > 0 ? Math.Round(d / GridSpacing) * GridSpacing : d;
 
     /// <summary>
     /// Seçili nesneleri hizalar: sol/sağ/üst/alt seçimin en dış kenarına, ortalar seçimin ortasına. Yakalama açıkken
@@ -152,10 +152,10 @@ public sealed partial class EditorSession
         };
         var w = sized.Max(o => SizeOf(o).W);
         var h = sized.Max(o => SizeOf(o).H);
-        if (Settings.SnapEnabled && Settings.GridSpacing > 0)
+        if (Settings.SnapEnabled && GridSpacing > 0)
         {
-            w = Math.Max(Settings.GridSpacing, SnapDelta(w));
-            h = Math.Max(Settings.GridSpacing, SnapDelta(h));
+            w = Math.Max(GridSpacing, SnapDelta(w));
+            h = Math.Max(GridSpacing, SnapDelta(h));
         }
         var commands = new List<IEditCommand>();
         foreach (var o in sized)

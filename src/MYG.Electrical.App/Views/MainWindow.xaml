@@ -227,8 +227,44 @@
                 <MenuItem Header="Çizgi" Command="{Binding SetToolCommand}" CommandParameter="Line" InputGestureText="L" />
                 <MenuItem Header="Dikdörtgen" Command="{Binding SetToolCommand}" CommandParameter="Rectangle" />
             </MenuItem>
+            <MenuItem Header="Pa_no">
+                <MenuItem Header="Yeni pano yerleşimi sayfası…" Command="{Binding AddPanelPageCommand}" />
+                <Separator />
+                <MenuItem Header="DIN ray TS35 x 7,5" Command="{Binding PanelRailCommand}" CommandParameter="7.5" />
+                <MenuItem Header="DIN ray TS35 x 15" Command="{Binding PanelRailCommand}" CommandParameter="15" />
+                <MenuItem Header="Kablo kanalı">
+                    <MenuItem Header="Kanal 20x20" Command="{Binding PanelDuctCommand}" CommandParameter="20x20" />
+                    <MenuItem Header="Kanal 25x25" Command="{Binding PanelDuctCommand}" CommandParameter="25x25" />
+                    <MenuItem Header="Kanal 25x40" Command="{Binding PanelDuctCommand}" CommandParameter="25x40" />
+                    <MenuItem Header="Kanal 40x40" Command="{Binding PanelDuctCommand}" CommandParameter="40x40" />
+                    <MenuItem Header="Kanal 40x60" Command="{Binding PanelDuctCommand}" CommandParameter="40x60" />
+                    <MenuItem Header="Kanal 60x60" Command="{Binding PanelDuctCommand}" CommandParameter="60x60" />
+                    <MenuItem Header="Kanal 60x80" Command="{Binding PanelDuctCommand}" CommandParameter="60x80" />
+                    <MenuItem Header="Kanal 60x100" Command="{Binding PanelDuctCommand}" CommandParameter="60x100" />
+                    <MenuItem Header="Kanal 80x80" Command="{Binding PanelDuctCommand}" CommandParameter="80x80" />
+                    <MenuItem Header="Kanal 80x100" Command="{Binding PanelDuctCommand}" CommandParameter="80x100" />
+                    <MenuItem Header="Kanal 100x100" Command="{Binding PanelDuctCommand}" CommandParameter="100x100" />
+                </MenuItem>
+                <MenuItem Header="Ölçü" Command="{Binding SetToolCommand}" CommandParameter="PanelDimension" />
+                <Separator />
+                <MenuItem Header="Cihaz yerleştir (sırayla)" Command="{Binding PanelPlaceDevicesCommand}" />
+                <MenuItem Header="Otomatik yerleştir" Command="{Binding PanelAutoPlaceCommand}" />
+                <MenuItem Header="Cihaz ölçülerini yenile" Command="{Binding PanelRefreshCommand}" />
+                <MenuItem Header="Pano denetimi" Command="{Binding PanelCheckCommand}" />
+                <MenuItem Header="Ölçek">
+                    <MenuItem Header="1:1" Command="{Binding PanelScaleCommand}" CommandParameter="1" />
+                    <MenuItem Header="1:2" Command="{Binding PanelScaleCommand}" CommandParameter="2" />
+                    <MenuItem Header="1:5" Command="{Binding PanelScaleCommand}" CommandParameter="5" />
+                    <MenuItem Header="1:10" Command="{Binding PanelScaleCommand}" CommandParameter="10" />
+                    <MenuItem Header="1:20" Command="{Binding PanelScaleCommand}" CommandParameter="20" />
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Pano malzeme listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelBom" />
+                <MenuItem Header="Ray ve kanal kesim listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelCutList" />
+            </MenuItem>
             <MenuItem Header="_Sayfa">
                 <MenuItem Header="Yeni şema sayfası" Command="{Binding AddSchematicPageCommand}" />
+                <MenuItem Header="Yeni pano yerleşimi sayfası…" Command="{Binding AddPanelPageCommand}" />
                 <MenuItem Header="Yeni kapak sayfası" Command="{Binding AddCoverPageCommand}" />
                 <MenuItem Header="Kapak şablonları…" Command="{Binding CoverTemplatesCommand}" />
                 <Separator />
@@ -710,4 +746,4 @@
             </ad:LayoutRoot>
         </ad:DockingManager>
     </DockPanel>
-</Window>
+</Window>

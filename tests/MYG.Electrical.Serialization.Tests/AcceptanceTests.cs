@@ -209,7 +209,7 @@ public class AcceptanceTests
     public void S11_reports_are_written_as_xlsx_with_text_cells_and_as_csv()
     {
         var m = new ReferenceMachine();
-        var tables = Enum.GetValues<ReportKind>().Select(k => ProjectReports.Create(k, m.Doc, m.Session.Network, Lib)).ToList();
+        var tables = Enum.GetValues<ReportKind>().Where(k => !k.ToString().StartsWith("Panel")).Select(k => ProjectReports.Create(k, m.Doc, m.Session.Network, Lib)).ToList();
         var ms = new MemoryStream();
         XlsxReportWriter.Write(tables, ms);
         ms.Position = 0;

@@ -17,7 +17,7 @@ public sealed class PageItemViewModel(Page page, int number) : ObservableObject
     public Page Page { get; } = page;
     public int Number { get; } = number;
     public string Name => Page.Name;
-    public string Kind => Page.Type == PageType.Cover ? "Kapak" : "Şema";
+    public string Kind => Page.Type switch { PageType.Cover => "Kapak", PageType.PanelLayout => "Pano", _ => "Şema" };
     public string Display => $"{Number}. {Page.Name}";
     public string Details => $"{Kind} · {Page.Format} {(Page.Orientation == PageOrientation.Landscape ? "yatay" : "dikey")}";
 

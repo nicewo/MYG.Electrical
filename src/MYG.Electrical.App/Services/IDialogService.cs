@@ -52,6 +52,12 @@ public interface IDialogService
     /// <summary>Evet/Hayır onayı (ör. dolu sayfayı silme).</summary>
     bool Confirm(string message);
 
+    /// <summary>Yeni pano yerleşimi: pano ölçüleri (mm). Tamam → true.</summary>
+    bool ShowPanelPage(ref double width, ref double height, ref double depth);
+
+    /// <summary>Metin sonucu gösteren bilgi penceresi (pano denetimi gibi uzun listeler).</summary>
+    void ShowText(string title, string text);
+
     void ShowError(string message);
     void ShowInfo(string message);
 }

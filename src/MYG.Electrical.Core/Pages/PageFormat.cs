@@ -20,6 +20,9 @@ public enum PageType
 {
     Cover,
     Schematic,
+
+    /// <summary>Pano yerleşimi (montaj plakası, ray, kanal, cihaz yerleşimi).</summary>
+    PanelLayout,
 }
 
 /// <summary>ISO 216 sayfa ölçüleri (mm, dikey yönelimde kısa × uzun kenar).</summary>

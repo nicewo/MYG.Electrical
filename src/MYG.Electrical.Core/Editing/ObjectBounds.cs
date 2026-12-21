@@ -13,6 +13,8 @@ public static class ObjectBounds
     {
         LineObject l => Rect2D.FromPoints(l.Start, l.End),
         RectangleObject r => r.Bounds,
+        PanelBox p => p.Bounds,
+        PanelDimensionObject d => Rect2D.FromPoints(d.Start, d.End).Inflate(2),
         ImageObject i => i.Bounds,
         TextObject t => TextBounds(t),
         FieldObject f => FieldBounds(f, null),
@@ -89,6 +91,8 @@ public static class ObjectBounds
     {
         LineObject l => CoordinateTransform.DistanceToSegment(p, l.Start, l.End) <= tolerance + l.Thickness / 2,
         RectangleObject r => HitRectangleOutline(r.Bounds, p, tolerance),
+        PanelEnclosureObject e => HitRectangleOutline(e.Bounds, p, tolerance),
+        PanelDimensionObject d => CoordinateTransform.DistanceToSegment(p, d.Start, d.End) <= tolerance + 1,
         JunctionObject j => JunctionBounds(j).Inflate(tolerance).Contains(p),
         _ => Get(obj, catalog).Inflate(tolerance).Contains(p),
     };
@@ -98,6 +102,7 @@ public static class ObjectBounds
     {
         LineObject l => LabelArranger.ClippedLength(area, l.Start, l.End) > 0 || area.Contains(l.Start),
         RectangleObject r => area.Contains(r.Bounds) || Edges(r.Bounds).Any(e => LabelArranger.ClippedLength(area, e.A, e.B) > 0),
+        PanelEnclosureObject e => area.Contains(e.Bounds) || Edges(e.Bounds).Any(x => LabelArranger.ClippedLength(area, x.A, x.B) > 0),
         _ => area.IntersectsWith(Get(obj, catalog)),
     };
 

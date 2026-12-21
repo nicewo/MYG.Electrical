@@ -1,0 +1,31 @@
+<Window x:Class="MYG.Electrical.App.Views.PanelPageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Yeni pano yerleşimi" Icon="/Assets/myg-electrical.ico" SizeToContent="Height" Width="360"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize"
+        Background="{StaticResource AnthraciteBrush}" Foreground="{StaticResource TextBrush}">
+    <StackPanel Margin="14">
+        <TextBlock Text="Pano dış ölçüleri (mm)" Foreground="{StaticResource MutedTextBrush}" />
+        <Grid Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="Genişlik" VerticalAlignment="Center" />
+            <TextBox x:Name="WidthBox" Grid.Column="1" Margin="0,3" />
+            <TextBlock Grid.Row="1" Text="Yükseklik" VerticalAlignment="Center" />
+            <TextBox x:Name="HeightBox" Grid.Row="1" Grid.Column="1" Margin="0,3" />
+            <TextBlock Grid.Row="2" Text="Derinlik" VerticalAlignment="Center" />
+            <TextBox x:Name="DepthBox" Grid.Row="2" Grid.Column="1" Margin="0,3" />
+        </Grid>
+        <TextBlock Text="Kağıt boyu ve ölçek (1:2, 1:5, 1:10 …) panoya göre kendiliğinden seçilir; sonradan Pano menüsünden değiştirilebilir."
+                   FontSize="11" Foreground="{StaticResource MutedTextBrush}" Margin="0,8,0,0" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Oluştur" IsDefault="True" MinWidth="90" Margin="0,0,8,0" Click="OnOk" />
+            <Button Content="İptal" IsCancel="True" MinWidth="90" />
+        </StackPanel>
+    </StackPanel>
+</Window>

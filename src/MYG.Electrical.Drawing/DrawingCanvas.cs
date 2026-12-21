@@ -420,11 +420,11 @@ public sealed partial class DrawingCanvas : FrameworkElement
         dc.DrawRectangle(ShadowBrush, null, WpfConvert.ToRect(new Rect2D(page.X + PageShadowMm, page.Y + PageShadowMm, page.Width, page.Height)));
         dc.DrawRectangle(PageBrush, null, WpfConvert.ToRect(page));
 
-        if (!Session.Settings.GridVisible || Session.Settings.GridSpacing <= 0)
+        if (!Session.Settings.GridVisible || Session.GridSpacing <= 0)
         {
             return;
         }
-        var spacing = Session.Settings.GridSpacing;
+        var spacing = Session.GridSpacing;
         while (spacing * View.Scale < MinGridPixels)
         {
             spacing *= 2;
@@ -483,6 +483,7 @@ public sealed partial class DrawingCanvas : FrameworkElement
             EditorTool.Image => PendingImageAt(p),
             EditorTool.Potential or EditorTool.PageLink => PendingConnectorAt(p),
             EditorTool.DevicePin => PendingPinAt(p),
+            EditorTool.PanelDevice => Session.PanelDeviceGhost(p),
             _ => PendingSymbol?.CreateDevice(p.X, p.Y, string.Empty),
         };
         if (ghost is DeviceObject d)
@@ -539,7 +540,7 @@ public sealed partial class DrawingCanvas : FrameworkElement
             dc.DrawRectangle(crossing ? CrossingFill : RubberFill, crossing ? CrossingPen : RubberPen, ScreenRect(Rect2D.FromPoints(rs, _cursorWorld), 0));
         }
 
-        if ((ActiveTool is EditorTool.Line or EditorTool.Rectangle or EditorTool.Text || ActiveTool.IsPlacementTool()) && IsMouseOver)
+        if ((ActiveTool is EditorTool.Line or EditorTool.Rectangle or EditorTool.Text or EditorTool.PanelRail or EditorTool.PanelDuct or EditorTool.PanelDimension || ActiveTool.IsPlacementTool()) && IsMouseOver)
         {
             var snapped = Session.Snap(_cursorWorld);
             var s = ToScreen(snapped);
@@ -551,6 +552,12 @@ public sealed partial class DrawingCanvas : FrameworkElement
                 if (ActiveTool == EditorTool.Line)
                 {
                     dc.DrawLine(PreviewPen, ToScreen(start), s);
+                }
+                else if (ActiveTool is EditorTool.PanelRail or EditorTool.PanelDuct or EditorTool.PanelDimension)
+                {
+                    // Baskın eksende düz çizgi (ray/kanal/ölçü yatay ya da düşey olur)
+                    var horizontal = Math.Abs(snapped.X - start.X) >= Math.Abs(snapped.Y - start.Y);
+                    dc.DrawLine(PreviewPen, ToScreen(start), ToScreen(horizontal ? new Point2D(snapped.X, start.Y) : new Point2D(start.X, snapped.Y)));
                 }
                 else if (ActiveTool is EditorTool.Rectangle or EditorTool.DeviceBox)
                 {
@@ -749,6 +756,9 @@ public sealed partial class DrawingCanvas : FrameworkElement
             case EditorTool.Line:
             case EditorTool.Rectangle:
             case EditorTool.DeviceBox:
+            case EditorTool.PanelRail:
+            case EditorTool.PanelDuct:
+            case EditorTool.PanelDimension:
                 if (_shapeStart is not { } start)
                 {
                     _shapeStart = snapped;
@@ -757,13 +767,27 @@ public sealed partial class DrawingCanvas : FrameworkElement
                 {
                     if (start != snapped)
                     {
-                        DrawingObject shape = ActiveTool switch
+                        switch (ActiveTool)
                         {
-                            EditorTool.Line => new LineObject { X1 = start.X, Y1 = start.Y, X2 = snapped.X, Y2 = snapped.Y },
-                            EditorTool.DeviceBox => WithDash(CreateRectangle(start, snapped)),
-                            _ => CreateRectangle(start, snapped),
-                        };
-                        session.AddObject(shape);
+                            case EditorTool.PanelRail:
+                                session.AddPanelRail(start, snapped);
+                                break;
+                            case EditorTool.PanelDuct:
+                                session.AddPanelDuct(start, snapped);
+                                break;
+                            case EditorTool.PanelDimension:
+                                session.AddPanelDimension(start, snapped);
+                                break;
+                            default:
+                                DrawingObject shape = ActiveTool switch
+                                {
+                                    EditorTool.Line => new LineObject { X1 = start.X, Y1 = start.Y, X2 = snapped.X, Y2 = snapped.Y },
+                                    EditorTool.DeviceBox => WithDash(CreateRectangle(start, snapped)),
+                                    _ => CreateRectangle(start, snapped),
+                                };
+                                session.AddObject(shape);
+                                break;
+                        }
                     }
                     _shapeStart = null;
                 }
@@ -791,6 +815,13 @@ public sealed partial class DrawingCanvas : FrameworkElement
 
             case EditorTool.Potential or EditorTool.PageLink when PendingConnectorAt(snapped) is { } connector:
                 session.AddObject(connector);
+                break;
+
+            case EditorTool.PanelDevice:
+                if (!session.PlaceNextPanelDevice(snapped))
+                {
+                    ActiveTool = EditorTool.Select; // sıra bitti
+                }
                 break;
 
             case EditorTool.Symbol when PendingDevice is { } template && PendingSymbol?.Id == template.Symbol:
@@ -912,7 +943,7 @@ public sealed partial class DrawingCanvas : FrameworkElement
             if (Session.Settings.SnapEnabled)
             {
                 // Tutulan nesnenin referans noktası grid'e oturur (grid dışında kalmış nesne de hizaya gelir)
-                total = CoordinateTransform.SnapDelta(_dragSnapOrigin, total, Session.Settings.GridSpacing);
+                total = CoordinateTransform.SnapDelta(_dragSnapOrigin, total, Session.GridSpacing);
             }
             var step = total - _dragApplied;
             if (step != Point2D.Zero)

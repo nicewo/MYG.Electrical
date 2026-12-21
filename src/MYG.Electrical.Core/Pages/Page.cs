@@ -18,6 +18,11 @@ public sealed class Page
     /// <summary>Antet alanlarında sayfaya özel değerler (proje değerlerini ezer).</summary>
     public Dictionary<string, string> TitleBlock { get; set; } = [];
 
+    /// <summary>
+    /// Pano yerleşim sayfasında ölçek paydası (1:5 → 5). Kağıt mm × ölçek = gerçek mm. Diğer sayfa tiplerinde 0.
+    /// </summary>
+    public double PanelScale { get; set; }
+
     public List<DrawingObject> Objects { get; set; } = [];
 
     /// <summary>Bu sayfadaki kablolara girilen bilgiler (numara, renk, kesit...).</summary>

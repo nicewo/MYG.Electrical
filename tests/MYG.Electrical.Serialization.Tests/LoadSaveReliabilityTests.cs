@@ -21,6 +21,11 @@ public class LoadSaveReliabilityTests
         ["text"] = () => new TextObject { X = 7, Y = 8, Text = "Çağrı ğüşıöç", Height = 5, Rotation = 90, Align = Core.Rendering.TextAlign.Right, Bold = true },
         ["symbol"] = () => new SymbolObject { SymbolId = SymbolIds.Lamp, X = 9, Y = 10, Rotation = 180, Scale = 1.5 },
         ["device"] = () => BuiltInSymbolLibrary.Instance.Find(SymbolIds.Contactor)!.CreateDevice(100, 60, "-K7"),
+        ["panelEnclosure"] = () => new PanelEnclosureObject { X = 30, Y = 30, Width = 160, Height = 120, Name = "Pano A", RealWidthMm = 800, RealHeightMm = 600, DepthMm = 250, PlateInsetMm = 25 },
+        ["panelRail"] = () => new PanelRailObject { X = 40, Y = 50, Width = 80, Height = 7, Profile = Core.Model.RailProfile.Ts35x15 },
+        ["panelDuct"] = () => new PanelDuctObject { X = 40, Y = 70, Width = 80, Height = 12, FaceMm = 60, DepthMm = 40 },
+        ["panelDevice"] = () => new PanelDeviceObject { X = 45, Y = 52, Width = 9, Height = 18, Reference = "-Q1", Caption = "MCB C16", Mount = Core.Devices.MountType.DinRail, DepthMm = 70, Turned = true },
+        ["panelDimension"] = () => new PanelDimensionObject { X1 = 30, Y1 = 20, X2 = 190, Y2 = 20, ValueMm = 800 },
         ["junction"] = () => new JunctionObject { X = 11, Y = 12, Shape = JunctionShape.Tee, Rotation = 270, Size = 2, Visible = false },
         ["image"] = () => new ImageObject
         {
