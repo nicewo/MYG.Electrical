@@ -4,7 +4,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 
 ```json
 {
-  "formatVersion": 19,
+  "formatVersion": 20,
   "project": {
     "name": "Machine01",
     "company": "MYG TECH",
@@ -148,6 +148,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 | 17 | EPLAN çıktısı: `settings.frame` (`classic` / `eplan` — yoksa klasik), `display.eplanLabels`; proje bilgisinde `description`, `brand`, `installationSite`, `projectManager`, `createdDate`, `modifiedDate`, `abbreviation`, `companyAddress`, `companyPhone`, `documentNumber`, `origin`, `plant` (=), `location` (+), `revisions` [{change, date, name}]. v16 dosyalar değişiklik gerektirmeden açılır, görünümleri değişmez. |
 | 18 | Kablo kuralları: `settings.plcInputWireColor` / `plcOutputWireColor` (PLC giriş/çıkış kablosu rengi), `settings.wireNaming` (`sequential` / `signal`), `display.showWireColor`. v17 dosyalar değişiklik gerektirmeden açılır. |
 | 19 | Pin işlev yazıları: cihaz yerleşiminde `pinTexts` (pin kimliği → işlev yazısı, PLC kutusunda kanalın görevi), `settings.text.pinFunctionHeight`. v18 dosyalar değişiklik gerektirmeden açılır. |
+| 20 | Pano yerleşimi: proje cihazında `footprint` (`width`, `height`, `depth` mm; `mount`: `dinRail` / `plate` / `door`; `verify`: ölçü katalogdan doğrulanmadı). v19 dosyalar değişiklik gerektirmeden açılır. |
 
 > **Bilinen hata (37afe6e):** Bu commit'teki derleme, sürüm sabiti 2'de kaldığı için resim içeren dosyaları
 > `"formatVersion": 2` olarak yazdı. Bu dosyalar güncel sürümde sorunsuz açılır ve bir sonraki kayıtta 3 olur.

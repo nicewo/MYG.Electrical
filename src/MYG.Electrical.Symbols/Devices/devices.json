@@ -59,6 +59,12 @@
         "Bobin gerilimi": "24VDC",
         "AC-3 akım": "9A",
         "AC-3 güç (400V)": "4kW"
+      },
+      "footprint": {
+        "width": 45,
+        "height": 80,
+        "depth": 85,
+        "verify": true
       }
     },
     {
@@ -117,6 +123,12 @@
         "Bobin gerilimi": "24VDC",
         "AC-3 akım": "18A",
         "AC-3 güç (400V)": "7.5kW"
+      },
+      "footprint": {
+        "width": 45,
+        "height": 85,
+        "depth": 95,
+        "verify": true
       }
     },
     {
@@ -175,6 +187,12 @@
         "Bobin gerilimi": "24VDC",
         "AC-3 akım": "50A",
         "AC-3 güç (400V)": "22kW"
+      },
+      "footprint": {
+        "width": 55,
+        "height": 127,
+        "depth": 120,
+        "verify": true
       }
     },
     {
@@ -232,6 +250,12 @@
         "Bobin gerilimi": "230VAC",
         "AC-3 akım": "9A",
         "AC-3 güç (400V)": "4kW"
+      },
+      "footprint": {
+        "width": 45,
+        "height": 80,
+        "depth": 85,
+        "verify": true
       }
     },
     {
@@ -313,6 +337,12 @@
       "properties": {
         "Bobin gerilimi": "24VDC",
         "Kontak akımı": "8A"
+      },
+      "footprint": {
+        "width": 15.5,
+        "height": 78,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -341,6 +371,12 @@
       "properties": {
         "Bobin gerilimi": "24VDC",
         "Kontak akımı": "6A"
+      },
+      "footprint": {
+        "width": 6.2,
+        "height": 80,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -370,6 +406,12 @@
       "properties": {
         "Bobin gerilimi": "24VDC",
         "Süre aralığı": "0.1s-10dk"
+      },
+      "footprint": {
+        "width": 22.5,
+        "height": 90,
+        "depth": 65,
+        "verify": true
       }
     },
     {
@@ -383,6 +425,12 @@
       ],
       "properties": {
         "Gerilim": "3x400VAC"
+      },
+      "footprint": {
+        "width": 22.5,
+        "height": 90,
+        "depth": 65,
+        "verify": true
       }
     },
     {
@@ -397,6 +445,12 @@
       "properties": {
         "Besleme": "24VDC",
         "Kategori / PL": ""
+      },
+      "footprint": {
+        "width": 45,
+        "height": 100,
+        "depth": 120,
+        "verify": true
       }
     },
     {
@@ -411,6 +465,12 @@
       "properties": {
         "Yük akımı": "25A",
         "Kontrol gerilimi": "3-32VDC"
+      },
+      "footprint": {
+        "width": 22.5,
+        "height": 90,
+        "depth": 80,
+        "verify": true
       }
     },
     {
@@ -426,6 +486,12 @@
         "Anma akımı": "6A",
         "Karakteristik": "C",
         "Kesme kapasitesi": "6kA"
+      },
+      "footprint": {
+        "width": 17.5,
+        "height": 90,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -441,6 +507,12 @@
         "Anma akımı": "10A",
         "Karakteristik": "C",
         "Kesme kapasitesi": "6kA"
+      },
+      "footprint": {
+        "width": 17.5,
+        "height": 90,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -456,6 +528,12 @@
         "Anma akımı": "16A",
         "Karakteristik": "C",
         "Kesme kapasitesi": "6kA"
+      },
+      "footprint": {
+        "width": 17.5,
+        "height": 90,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -471,6 +549,12 @@
         "Anma akımı": "16A",
         "Karakteristik": "B",
         "Kesme kapasitesi": "6kA"
+      },
+      "footprint": {
+        "width": 17.5,
+        "height": 90,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -486,6 +570,12 @@
         "Anma akımı": "2A",
         "Karakteristik": "C",
         "Kesme kapasitesi": "6kA"
+      },
+      "footprint": {
+        "width": 17.5,
+        "height": 90,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -501,6 +591,12 @@
         "Anma akımı": "16A",
         "Karakteristik": "C",
         "Kesme kapasitesi": "6kA"
+      },
+      "footprint": {
+        "width": 52.5,
+        "height": 90,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -516,6 +612,12 @@
         "Anma akımı": "32A",
         "Karakteristik": "C",
         "Kesme kapasitesi": "6kA"
+      },
+      "footprint": {
+        "width": 52.5,
+        "height": 90,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -531,6 +633,12 @@
         "Anma akımı": "63A",
         "Karakteristik": "C",
         "Kesme kapasitesi": "6kA"
+      },
+      "footprint": {
+        "width": 52.5,
+        "height": 90,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -546,6 +654,12 @@
         "Anma akımı": "25A",
         "Karakteristik": "C",
         "Kesme kapasitesi": "6kA"
+      },
+      "footprint": {
+        "width": 70,
+        "height": 90,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -560,6 +674,12 @@
       ],
       "properties": {
         "Ayar aralığı": "9-14A"
+      },
+      "footprint": {
+        "width": 45,
+        "height": 90,
+        "depth": 97,
+        "verify": true
       }
     },
     {
@@ -574,6 +694,12 @@
       ],
       "properties": {
         "Ayar aralığı": "4-6.3A"
+      },
+      "footprint": {
+        "width": 45,
+        "height": 90,
+        "depth": 97,
+        "verify": true
       }
     },
     {
@@ -588,6 +714,12 @@
       ],
       "properties": {
         "Ayar aralığı": "37-50A"
+      },
+      "footprint": {
+        "width": 70,
+        "height": 140,
+        "depth": 130,
+        "verify": true
       }
     },
     {
@@ -620,6 +752,12 @@
       ],
       "properties": {
         "Ayar aralığı": "9-13A"
+      },
+      "footprint": {
+        "width": 45,
+        "height": 75,
+        "depth": 85,
+        "verify": true
       }
     },
     {
@@ -634,6 +772,12 @@
       "properties": {
         "Anma akımı": "40A",
         "Kaçak akım": "300mA"
+      },
+      "footprint": {
+        "width": 70,
+        "height": 90,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -649,6 +793,12 @@
       "properties": {
         "Anma akımı": "25A",
         "Kaçak akım": "30mA"
+      },
+      "footprint": {
+        "width": 35,
+        "height": 90,
+        "depth": 70,
+        "verify": true
       }
     },
     {
@@ -663,6 +813,12 @@
       "properties": {
         "Uc": "275V",
         "Tip": "2"
+      },
+      "footprint": {
+        "width": 18,
+        "height": 90,
+        "depth": 68,
+        "verify": true
       }
     },
     {
@@ -676,6 +832,12 @@
       ],
       "properties": {
         "Anma akımı": "63A"
+      },
+      "footprint": {
+        "width": 54,
+        "height": 90,
+        "depth": 80,
+        "verify": true
       }
     },
     {
@@ -707,6 +869,13 @@
         "Güç": "22kW",
         "Giriş gerilimi": "3x380-480VAC",
         "Çıkış akımı": "45A"
+      },
+      "footprint": {
+        "width": 250,
+        "height": 420,
+        "depth": 210,
+        "mount": "plate",
+        "verify": true
       }
     },
     {
@@ -738,6 +907,13 @@
         "Güç": "2.2kW",
         "Giriş gerilimi": "1x220-240VAC",
         "Çıkış akımı": "10A"
+      },
+      "footprint": {
+        "width": 105,
+        "height": 180,
+        "depth": 150,
+        "mount": "plate",
+        "verify": true
       }
     },
     {
@@ -782,6 +958,13 @@
       ],
       "properties": {
         "Güç": "22kW"
+      },
+      "footprint": {
+        "width": 150,
+        "height": 240,
+        "depth": 170,
+        "mount": "plate",
+        "verify": true
       }
     },
     {
@@ -864,6 +1047,13 @@
         "Ekran": "7\"",
         "Besleme": "24VDC",
         "Haberleşme": "Ethernet, RS485"
+      },
+      "footprint": {
+        "width": 200,
+        "height": 146,
+        "depth": 50,
+        "mount": "door",
+        "verify": true
       }
     },
     {
@@ -877,6 +1067,12 @@
       ],
       "properties": {
         "Besleme": "24VDC"
+      },
+      "footprint": {
+        "width": 30,
+        "height": 110,
+        "depth": 95,
+        "verify": true
       }
     },
     {
@@ -978,6 +1174,13 @@
       ],
       "properties": {
         "Renk": "Yeşil"
+      },
+      "footprint": {
+        "width": 30,
+        "height": 30,
+        "depth": 50,
+        "mount": "door",
+        "verify": true
       }
     },
     {
@@ -990,6 +1193,13 @@
       ],
       "properties": {
         "Renk": "Kırmızı"
+      },
+      "footprint": {
+        "width": 30,
+        "height": 30,
+        "depth": 50,
+        "mount": "door",
+        "verify": true
       }
     },
     {
@@ -1002,6 +1212,13 @@
       ],
       "properties": {
         "Renk": "Kırmızı/Sarı"
+      },
+      "footprint": {
+        "width": 40,
+        "height": 40,
+        "depth": 55,
+        "mount": "door",
+        "verify": true
       }
     },
     {
@@ -1012,7 +1229,14 @@
       "keywords": [
         "seçici",
         "0-1"
-      ]
+      ],
+      "footprint": {
+        "width": 30,
+        "height": 30,
+        "depth": 50,
+        "mount": "door",
+        "verify": true
+      }
     },
     {
       "id": "dev.lamp.green.24v",
@@ -1026,6 +1250,13 @@
       "properties": {
         "Renk": "Yeşil",
         "Gerilim": "24V"
+      },
+      "footprint": {
+        "width": 30,
+        "height": 30,
+        "depth": 45,
+        "mount": "door",
+        "verify": true
       }
     },
     {
@@ -1040,6 +1271,13 @@
       "properties": {
         "Renk": "Kırmızı",
         "Gerilim": "24V"
+      },
+      "footprint": {
+        "width": 30,
+        "height": 30,
+        "depth": 45,
+        "mount": "door",
+        "verify": true
       }
     },
     {
@@ -1052,6 +1290,12 @@
       ],
       "properties": {
         "Kesit": "2.5mm²"
+      },
+      "footprint": {
+        "width": 5.2,
+        "height": 45,
+        "depth": 45,
+        "verify": true
       }
     },
     {
@@ -1064,6 +1308,12 @@
       ],
       "properties": {
         "Kesit": "2.5mm²"
+      },
+      "footprint": {
+        "width": 5.2,
+        "height": 45,
+        "depth": 45,
+        "verify": true
       }
     },
     {
@@ -1076,6 +1326,12 @@
       ],
       "properties": {
         "Sigorta": "5x20"
+      },
+      "footprint": {
+        "width": 8.2,
+        "height": 45,
+        "depth": 45,
+        "verify": true
       }
     },
     {
@@ -1091,6 +1347,12 @@
         "Besleme": "85-265VAC",
         "Akım girişi": "x/5A",
         "Haberleşme": "RS485 Modbus RTU"
+      },
+      "footprint": {
+        "width": 72,
+        "height": 90,
+        "depth": 65,
+        "verify": true
       }
     },
     {
@@ -1148,6 +1410,12 @@
         "Çıkış": "24VDC",
         "Akım": "5A",
         "Giriş": "100-240VAC"
+      },
+      "footprint": {
+        "width": 40,
+        "height": 90,
+        "depth": 100,
+        "verify": true
       }
     },
     {
@@ -1163,6 +1431,12 @@
         "Çıkış": "24VDC",
         "Akım": "10A",
         "Giriş": "100-240VAC"
+      },
+      "footprint": {
+        "width": 60,
+        "height": 125,
+        "depth": 115,
+        "verify": true
       }
     },
     {
@@ -1190,6 +1464,13 @@
         "Güç": "100VA",
         "Primer": "400V",
         "Sekonder": "24V"
+      },
+      "footprint": {
+        "width": 100,
+        "height": 95,
+        "depth": 90,
+        "mount": "plate",
+        "verify": true
       }
     }
   ]

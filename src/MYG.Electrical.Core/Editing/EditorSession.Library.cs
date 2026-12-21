@@ -53,6 +53,12 @@ public sealed partial class EditorSession
                 SetDocumentProperty("Sipariş no", () => r.OrderNumber, v => r.OrderNumber = v, updated.OrderNumber);
                 SetDocumentProperty("Kategori", () => r.Category, v => r.Category = v, updated.Category);
                 SetDocumentProperty("Katalog", () => r.Datasheet, v => r.Datasheet = v, updated.Datasheet);
+                var footprintChanged = false;
+                if (!Footprint.Same(r.Footprint, updated.Footprint) && (r.Footprint is null || Footprint.Same(r.Footprint, old.Footprint)))
+                {
+                    SetDocumentProperty("Ölçüler", () => r.Footprint, v => r.Footprint = v, updated.Footprint?.Clone());
+                    footprintChanged = true;
+                }
                 if (r.Description == oldDescription)
                 {
                     SetDocumentProperty("Açıklama", () => r.Description, v => r.Description = v, newDescription);
@@ -64,7 +70,7 @@ public sealed partial class EditorSession
                     count++;
                     continue;
                 }
-                if (before != (r.Manufacturer, r.Model, r.OrderNumber, r.Category, r.Datasheet, r.Description, r.TemplateId))
+                if (footprintChanged || before != (r.Manufacturer, r.Model, r.OrderNumber, r.Category, r.Datasheet, r.Description, r.TemplateId))
                 {
                     count++;
                 }

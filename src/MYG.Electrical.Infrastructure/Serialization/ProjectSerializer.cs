@@ -220,6 +220,7 @@ public static class ProjectSerializer
         // v6 → v7: devicePin nesnesi, dikdörtgende dashed, gömülü kullanıcı sembolleri (symbols). Dönüşüm gerekmez.
         // v7 → v8: gömülü sembolde etiket yeri (referencePosition, varsayılan right). Dönüşüm gerekmez.
         // v8 → v9: bilgi alanı (field), metinde align/bold. Boş kapaklara Standart şablon nesneye çevirdikten sonra eklenir.
+        // v19 → v20: cihaz kaydına pano yerleşimi ölçüleri (footprint, boş varsayılan). Dönüşüm gerekmez.
         root[FormatVersionProperty] = ProjectDocument.CurrentFormatVersion;
     }
 

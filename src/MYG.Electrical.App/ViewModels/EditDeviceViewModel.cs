@@ -24,6 +24,14 @@ public sealed class EditDeviceViewModel : ObservableObject
         Keywords = string.Join(", ", template.Keywords);
         Properties = string.Join(Environment.NewLine, template.Properties.Select(p => $"{p.Key} = {p.Value}"));
         Contacts = ContactSlot.Format(template.Contacts);
+        if (template.Footprint is { } fp)
+        {
+            FootWidth = Num(fp.Width);
+            FootHeight = Num(fp.Height);
+            FootDepth = Num(fp.Depth);
+            FootMount = fp.Mount;
+            FootVerify = fp.Verify;
+        }
         UpdateProject = usedInProject > 0;
         Title = IsCopy ? $"Cihazı düzenle: {template.Name} (yerleşik → kullanıcı kopyası)" : $"Cihazı düzenle: {template.Name}";
         Note = (IsCopy
@@ -55,7 +63,26 @@ public sealed class EditDeviceViewModel : ObservableObject
     /// <summary>"NO 13-14; NC 21-22".</summary>
     public string Contacts { get; set; }
 
+    /// <summary>Pano yerleşimi ölçüleri (mm). Genişlik ve yükseklik boşsa cihaz panoya yerleştirilemez.</summary>
+    public string FootWidth { get; set; } = string.Empty;
+    public string FootHeight { get; set; } = string.Empty;
+    public string FootDepth { get; set; } = string.Empty;
+    public MountType FootMount { get; set; } = MountType.DinRail;
+    public bool FootVerify { get; set; }
+
+    public IReadOnlyList<KeyValuePair<MountType, string>> MountOptions { get; } =
+        Enum.GetValues<MountType>().Select(m => new KeyValuePair<MountType, string>(m, Footprint.MountText(m))).ToList();
+
     public bool UpdateProject { get; set; }
+
+    private static string Num(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>"45", "45.5" ve "45,5" kabul edilir.</summary>
+    private static bool TryNum(string? text, out double value) =>
+        double.TryParse((text ?? string.Empty).Trim().Replace(',', '.'), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out value);
+
+    private bool HasFootprintText => !string.IsNullOrWhiteSpace(FootWidth) || !string.IsNullOrWhiteSpace(FootHeight) || !string.IsNullOrWhiteSpace(FootDepth);
 
     public string? Validate()
     {
@@ -67,12 +94,33 @@ public sealed class EditDeviceViewModel : ObservableObject
         {
             return error;
         }
+        if (HasFootprintText)
+        {
+            if (!TryNum(FootWidth, out var w) || w <= 0 || !TryNum(FootHeight, out var h) || h <= 0)
+            {
+                return "Pano ölçüsü için genişlik ve yüksekliği mm olarak yazın (ör. 45 ve 90); hiç istemiyorsanız üçünü de boş bırakın.";
+            }
+            if (!string.IsNullOrWhiteSpace(FootDepth) && (!TryNum(FootDepth, out var d) || d < 0))
+            {
+                return "Derinlik mm olarak sayı olmalı (boş bırakılabilir).";
+            }
+        }
         var bad = PropertyLines().FirstOrDefault(l => !l.Contains('='));
         return bad is not null ? $"Özellik satırı 'anahtar = değer' olmalı: {bad}" : null;
     }
 
     private IEnumerable<string> PropertyLines() =>
         (Properties ?? string.Empty).Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    private Footprint? ToFootprint()
+    {
+        if (!HasFootprintText || !TryNum(FootWidth, out var w) || !TryNum(FootHeight, out var h))
+        {
+            return null;
+        }
+        TryNum(FootDepth, out var d);
+        return new Footprint { Width = w, Height = h, Depth = d, Mount = FootMount, Verify = FootVerify };
+    }
 
     public DeviceInfo ToInfo()
     {
@@ -89,6 +137,6 @@ public sealed class EditDeviceViewModel : ObservableObject
         return new DeviceInfo(Name, Category ?? string.Empty, Manufacturer ?? string.Empty, Model ?? string.Empty, OrderNumber ?? string.Empty,
             Description ?? string.Empty, Datasheet ?? string.Empty,
             (Keywords ?? string.Empty).Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
-            properties, contacts);
+            properties, contacts, ToFootprint());
     }
 }

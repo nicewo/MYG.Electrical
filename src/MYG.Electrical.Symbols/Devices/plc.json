@@ -176,6 +176,12 @@
         "Giriş": "8 DI 24VDC sink/source",
         "Çıkış": "4 DO röle",
         "Besleme": "24VDC"
+      },
+      "footprint": {
+        "width": 70,
+        "height": 90,
+        "depth": 60,
+        "verify": true
       }
     },
     {
@@ -195,6 +201,12 @@
         "Giriş": "8 DI 24VDC sink/source",
         "Çıkış": "4 DO transistör NPN",
         "Besleme": "24VDC"
+      },
+      "footprint": {
+        "width": 70,
+        "height": 90,
+        "depth": 60,
+        "verify": true
       }
     },
     {
@@ -214,6 +226,12 @@
         "Giriş": "8 DI 24VDC sink/source",
         "Çıkış": "4 DO röle",
         "Besleme": "24VDC"
+      },
+      "footprint": {
+        "width": 70,
+        "height": 90,
+        "depth": 60,
+        "verify": true
       }
     },
     {
@@ -233,6 +251,12 @@
         "Giriş": "8 DI 24VDC sink/source",
         "Çıkış": "4 DO transistör NPN",
         "Besleme": "24VDC"
+      },
+      "footprint": {
+        "width": 70,
+        "height": 90,
+        "depth": 60,
+        "verify": true
       }
     },
     {
@@ -252,6 +276,12 @@
         "Giriş": "8 DI 24VDC",
         "Çıkış": "4 DO röle",
         "Besleme": "24VDC"
+      },
+      "footprint": {
+        "width": 70,
+        "height": 90,
+        "depth": 60,
+        "verify": true
       }
     },
     {
@@ -271,6 +301,12 @@
         "Çıkış": "4 DQ transistör 0,5 A",
         "Analog": "2 AI 0-10V",
         "Besleme": "24VDC"
+      },
+      "footprint": {
+        "width": 90,
+        "height": 100,
+        "depth": 75,
+        "verify": true
       }
     },
     {
@@ -290,6 +326,12 @@
         "Çıkış": "6 DQ transistör 0,5 A",
         "Analog": "2 AI 0-10V",
         "Besleme": "24VDC"
+      },
+      "footprint": {
+        "width": 90,
+        "height": 100,
+        "depth": 75,
+        "verify": true
       }
     },
     {
@@ -309,6 +351,12 @@
         "Çıkış": "10 DQ transistör 0,5 A",
         "Analog": "2 AI 0-10V",
         "Besleme": "24VDC"
+      },
+      "footprint": {
+        "width": 110,
+        "height": 100,
+        "depth": 75,
+        "verify": true
       }
     },
     {
@@ -328,6 +376,12 @@
         "Çıkış": "10 DQ röle 2 A",
         "Analog": "2 AI 0-10V",
         "Besleme": "24VDC"
+      },
+      "footprint": {
+        "width": 110,
+        "height": 100,
+        "depth": 75,
+        "verify": true
       }
     },
     {

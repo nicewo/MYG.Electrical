@@ -1,5 +1,5 @@
 {
-  "formatVersion": 19,
+  "formatVersion": 20,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -4664,7 +4664,8 @@
       },
       "notes": "",
       "templateId": "dev.mcb.c63.3p",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-T1",
@@ -4692,7 +4693,8 @@
             "RA"
           ]
         }
-      ]
+      ],
+      "footprint": null
     },
     {
       "reference": "-M1",
@@ -4712,7 +4714,8 @@
       },
       "notes": "",
       "templateId": "dev.motor.22kw",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-F2",
@@ -4730,7 +4733,8 @@
       },
       "notes": "",
       "templateId": "dev.rcd.2p.25a.30ma",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-T2",
@@ -4758,7 +4762,8 @@
             "RA"
           ]
         }
-      ]
+      ],
+      "footprint": null
     },
     {
       "reference": "-M2",
@@ -4778,7 +4783,8 @@
       },
       "notes": "",
       "templateId": "dev.motor.2.2kw",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-K1",
@@ -4795,7 +4801,8 @@
       },
       "notes": "",
       "templateId": "dev.relay.phase",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-T3",
@@ -4813,7 +4820,8 @@
       },
       "notes": "",
       "templateId": "dev.ct.100",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-X1",
@@ -4830,7 +4838,8 @@
       },
       "notes": "",
       "templateId": "dev.terminal.2.5",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-T4",
@@ -4848,7 +4857,8 @@
       },
       "notes": "",
       "templateId": "dev.ct.100",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-X2",
@@ -4865,7 +4875,8 @@
       },
       "notes": "",
       "templateId": "dev.terminal.2.5",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-T5",
@@ -4883,7 +4894,8 @@
       },
       "notes": "",
       "templateId": "dev.ct.100",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-X3",
@@ -4900,7 +4912,8 @@
       },
       "notes": "",
       "templateId": "dev.terminal.2.5",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-P1",
@@ -4921,7 +4934,8 @@
       },
       "notes": "",
       "templateId": "dev.analyzer.modbus",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-Q1",
@@ -4939,7 +4953,8 @@
       },
       "notes": "",
       "templateId": "dev.mpcb.4-6.3",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-F3",
@@ -4972,7 +4987,8 @@
             "98"
           ]
         }
-      ]
+      ],
+      "footprint": null
     },
     {
       "reference": "-M3",
@@ -4992,7 +5008,8 @@
       },
       "notes": "",
       "templateId": "dev.motor.2.2kw",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-T6",
@@ -5011,7 +5028,8 @@
       },
       "notes": "",
       "templateId": "dev.psu.24v.10a",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-F4",
@@ -5028,7 +5046,8 @@
       },
       "notes": "",
       "templateId": "dev.dist.24v",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-F5",
@@ -5047,7 +5066,8 @@
       },
       "notes": "",
       "templateId": "dev.mcb.c2.1p",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-S1",
@@ -5064,7 +5084,8 @@
       },
       "notes": "",
       "templateId": "dev.button.estop",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-S2",
@@ -5081,7 +5102,8 @@
       },
       "notes": "",
       "templateId": "dev.button.stop",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-S3",
@@ -5098,7 +5120,8 @@
       },
       "notes": "",
       "templateId": "dev.button.start",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-K3",
@@ -5153,7 +5176,8 @@
             "22"
           ]
         }
-      ]
+      ],
+      "footprint": null
     },
     {
       "reference": "-P2",
@@ -5171,7 +5195,8 @@
       },
       "notes": "",
       "templateId": "dev.lamp.green.24v",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-A1",
@@ -5190,7 +5215,8 @@
       },
       "notes": "",
       "templateId": "dev.plc.cpu",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-A2",
@@ -5208,7 +5234,8 @@
       },
       "notes": "",
       "templateId": "dev.plc.di8",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-B1",
@@ -5223,7 +5250,8 @@
       "properties": {},
       "notes": "",
       "templateId": "dev.door.reed",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-B2",
@@ -5240,7 +5268,8 @@
       },
       "notes": "",
       "templateId": "dev.pressure.switch",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-B3",
@@ -5259,7 +5288,8 @@
       },
       "notes": "",
       "templateId": "dev.prox.m18.pnp",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-A3",
@@ -5277,7 +5307,8 @@
       },
       "notes": "",
       "templateId": "dev.plc.do8",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-K4",
@@ -5312,7 +5343,8 @@
             "24"
           ]
         }
-      ]
+      ],
+      "footprint": null
     },
     {
       "reference": "-Y1",
@@ -5329,7 +5361,8 @@
       },
       "notes": "",
       "templateId": "",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     },
     {
       "reference": "-A4",
@@ -5349,7 +5382,8 @@
       },
       "notes": "",
       "templateId": "dev.hmi.delta.7",
-      "contacts": []
+      "contacts": [],
+      "footprint": null
     }
   ],
   "symbols": [],

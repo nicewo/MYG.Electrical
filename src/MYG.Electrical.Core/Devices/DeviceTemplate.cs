@@ -99,6 +99,9 @@ public sealed class DeviceTemplate
 
     public IReadOnlyDictionary<string, string> Properties { get; init; } = new Dictionary<string, string>();
 
+    /// <summary>Pano yerleşimi için fiziksel ölçüler ve montaj şekli (yoksa cihaz panoya yerleştirilemez).</summary>
+    public Footprint? Footprint { get; init; }
+
     /// <summary>Kütüphane adı ve sürümü (yükleyici doldurur).</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string Library { get; internal set; } = string.Empty;
@@ -112,7 +115,7 @@ public sealed class DeviceTemplate
     /// <summary>Düzenlenebilir bilgiler (sembol ve parçalar hariç).</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public DeviceInfo Info => new(Name, Category, Manufacturer, Model, OrderNumber, Description, Datasheet, Keywords,
-        new Dictionary<string, string>(Properties), Contacts.Select(c => c.Clone()).ToList());
+        new Dictionary<string, string>(Properties), Contacts.Select(c => c.Clone()).ToList(), Footprint?.Clone());
 
     /// <summary>
     /// Bilgileri değiştirilmiş kullanıcı cihazı (sembol ve parçalar aynı kalır). <paramref name="id"/> verilirse
@@ -131,6 +134,7 @@ public sealed class DeviceTemplate
         Keywords = info.Keywords.Select(k => k.Trim()).Where(k => k.Length > 0).Distinct().ToList(),
         Properties = info.Properties.Where(p => p.Key.Trim().Length > 0).ToDictionary(p => p.Key.Trim(), p => p.Value.Trim()),
         Contacts = info.Contacts.Select(c => c.Clone()).ToList(),
+        Footprint = info.Footprint is { IsValid: true } fp ? fp.Clone() : null,
         Symbol = Symbol,
         Parts = Parts,
         Library = "Kullanıcı",
@@ -154,6 +158,7 @@ public sealed class DeviceTemplate
             record.Properties[k] = v;
         }
         record.Contacts = Contacts.Select(c => c.Clone()).ToList();
+        record.Footprint = Footprint?.Clone();
         return record;
     }
 }
@@ -169,4 +174,5 @@ public sealed record DeviceInfo(
     string Datasheet,
     IReadOnlyList<string> Keywords,
     IReadOnlyDictionary<string, string> Properties,
-    IReadOnlyList<ContactSlot> Contacts);
+    IReadOnlyList<ContactSlot> Contacts,
+    Footprint? Footprint = null);

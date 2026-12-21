@@ -18,7 +18,7 @@
                 <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <TextBlock Text="Ad" VerticalAlignment="Center" />
             <TextBox x:Name="NameBox" Grid.Column="1" Text="{Binding Name}" Margin="0,3" FontWeight="SemiBold" />
@@ -43,6 +43,20 @@
             <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding Properties}" Margin="0,3" AcceptsReturn="True" Height="90"
                      VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap" FontFamily="Consolas"
                      ToolTip="Her satıra bir özellik: Güç = 1,5 kW" />
+            <TextBlock Grid.Row="10" Text="Pano ölçüsü (mm)" VerticalAlignment="Center" />
+            <StackPanel Grid.Row="10" Grid.Column="1" Orientation="Horizontal" Margin="0,3"
+                        ToolTip="Pano yerleşim sayfası için: genişlik × yükseklik × derinlik (mm) ve montaj şekli. Boş bırakılırsa cihaz panoya yerleştirilemez.">
+                <TextBlock Text="G" VerticalAlignment="Center" Margin="0,0,3,0" />
+                <TextBox Text="{Binding FootWidth}" Width="48" />
+                <TextBlock Text="Y" VerticalAlignment="Center" Margin="8,0,3,0" />
+                <TextBox Text="{Binding FootHeight}" Width="48" />
+                <TextBlock Text="D" VerticalAlignment="Center" Margin="8,0,3,0" />
+                <TextBox Text="{Binding FootDepth}" Width="48" />
+                <ComboBox ItemsSource="{Binding MountOptions}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                          SelectedValue="{Binding FootMount}" Width="80" Margin="10,0,0,0" />
+                <CheckBox Content="doğrulanmadı" IsChecked="{Binding FootVerify}" VerticalAlignment="Center" Margin="10,0,0,0"
+                          ToolTip="Ölçü katalogdan kontrol edilmedi" />
+            </StackPanel>
         </Grid>
         <CheckBox Content="{Binding UpdateProjectText}" IsChecked="{Binding UpdateProject}" Margin="0,10,0,0"
                   Visibility="{Binding HasProjectUse, Converter={StaticResource BoolToVis}}" />

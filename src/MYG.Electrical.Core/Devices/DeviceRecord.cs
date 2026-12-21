@@ -42,6 +42,12 @@ public sealed class DeviceRecord
     /// <summary>Cihazın kontak kapasitesi (şablondan). Boşsa kapasite bilinmiyor; kullanılan kontaklar yine listelenir.</summary>
     public List<ContactSlot> Contacts { get; set; } = [];
 
+    /// <summary>
+    /// Pano yerleşimi için fiziksel ölçüler (şablondan kopyalanır; proje başka bilgisayarda da aynı ölçülerle açılsın diye
+    /// projede saklanır). Boşsa ölçü bilinmiyor.
+    /// </summary>
+    public Footprint? Footprint { get; set; }
+
     /// <summary>Üretici/model gibi ticari bilgilerin hiçbiri girilmemiş mi (DRC "eksik bilgi").</summary>
     public bool HasCommercialData => Manufacturer.Length > 0 || Model.Length > 0 || OrderNumber.Length > 0;
 
@@ -60,5 +66,6 @@ public sealed class DeviceRecord
         Notes = Notes,
         TemplateId = TemplateId,
         Contacts = Contacts.Select(c => c.Clone()).ToList(),
+        Footprint = Footprint?.Clone(),
     };
 }
