@@ -1292,7 +1292,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         var session = new EditorSession(doc, _catalog);
         session.SceneChanged += (_, _) => OnDocumentChanged();
-        session.HistoryChanged += (_, _) => { MarkChanged(); OnPropertyChanged(nameof(Title)); };
+        session.HistoryChanged += (_, _) => { MarkChanged(); ScheduleRevisionMarks(); OnPropertyChanged(nameof(Title)); };
         session.WiresChanged += (_, _) => OnPropertyChanged(nameof(WireCountText));
         session.PagesChanged += (_, _) => RebuildPages();
         session.ActivePageChanged += (_, _) => SyncSelectedPage();
@@ -1330,6 +1330,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         ProjectTree.Clear();
         ProjectTree.Add(new ProjectNodeViewModel(Session.Document.Project.Name, Pages));
+        UpdateRevisionMarks();
         SyncSelectedPage();
         OnPropertyChanged(nameof(Title));
     }

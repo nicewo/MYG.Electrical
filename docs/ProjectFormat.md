@@ -154,6 +154,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 | 23 | Pano yerleşimi: `page.panelFront` (kapak/ön yüz yerleşimi sayfası). v22 dosyalar değişiklik gerektirmeden açılır. |
 | 22 | Pano yerleşimi: `panelLink` nesnesi (şema bağlantı çizgisi: `x1,y1,x2,y2`, `count`, `from`, `to`). v21 dosyalar değişiklik gerektirmeden açılır. |
 | 24 | Çok damarlı kablo: `cable` nesnesi (`x1,y1,x2,y2` tanım çizgisi, `reference`, `cableType`, `cores`, `hasPe`, `crossSection`, `length`, `shielded`, `coreScheme`: `colors`/`numbers`, `fromText`, `toText`, `description`); kestiği teller damar olur. v23 dosyalar değişiklik gerektirmeden açılır. |
+| 25 | Revizyon izleme: `page.revisionMark` (sayfanın son değiştiği revizyon) ve `baseline` (son yayın: `revision`, `date`, `pageHashes`, `pageNames`, `devices`). v24 dosyalar değişiklik gerektirmeden açılır. |
 
 > **Bilinen hata (37afe6e):** Bu commit'teki derleme, sürüm sabiti 2'de kaldığı için resim içeren dosyaları
 > `"formatVersion": 2` olarak yazdı. Bu dosyalar güncel sürümde sorunsuz açılır ve bir sonraki kayıtta 3 olur.

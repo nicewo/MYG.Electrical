@@ -21,7 +21,7 @@ public sealed class ProjectDocument
     /// Yeni bir alan veya nesne türü eklendiğinde bu değer artırılmalı ve
     /// ProjectSerializer.Migrate içine dönüşüm adımı yazılmalıdır.
     /// </summary>
-    public const int CurrentFormatVersion = 24;
+    public const int CurrentFormatVersion = 25;
     public const string FileExtension = ".myge";
 
     public int FormatVersion { get; set; } = CurrentFormatVersion;
@@ -37,6 +37,9 @@ public sealed class ProjectDocument
 
     /// <summary>Proje cihazları (etiket başına bir kayıt). Yerleşimler sayfalardaki DeviceObject'lerdir.</summary>
     public List<Devices.DeviceRecord> Devices { get; set; } = [];
+
+    /// <summary>Son yayınlanan revizyonun fotoğrafı (revizyon izleme); hiç yayınlanmadıysa null.</summary>
+    public RevisionBaseline? Baseline { get; set; }
 
     /// <summary>Projede kullanılan kullanıcı sembolleri (başka bilgisayarda da çizilebilsin diye).</summary>
     public List<Symbols.SymbolDefinition> Symbols { get; set; } = [];

@@ -96,6 +96,8 @@ Program arayüzü (örnek projelerle; `tools/screenshots.ps1` ile yeniden üreti
   yeşil-sarı), kablo planı, malzeme listesinde metre, DRC (fazla tel, yeşil-sarısız kabloda PE).
 - **Sipariş listesi:** malzeme listesi tek dosyada (.mygsip) **MyG Sipariş Form**'a gider; katalogla eşleşir, eksik
   bilgili cihazlar ayrıca işaretlenir.
+- **Revizyon izleme:** Proje → Revizyon yayınla; sonra değişen sayfalar işaretlenir, bir sonraki yayında revizyon
+  harfiyle antete damgalanır, revizyon tablosu kendiliğinden dolar.
 - **Güvenli çalışma:** son açılan projeler, 3 dakikada bir kurtarma kopyası (elektrik kesintisi/çökmede açılışta sorar),
   PDF'te sayfa yer imleri ve tıklanabilir çapraz referanslar (/5.3'e dokun → o sayfa). PDF'in sonunda EPLAN gibi
   rapor sayfaları: içindekiler, malzeme listesi, klemens planı, kablo planı, PLC G/Ç listesi.

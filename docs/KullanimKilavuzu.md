@@ -320,6 +320,20 @@ okunmaya devam eder; içlerindeki bir cihaz düzenlenince kendi dosyasına taş�
 - **DRC**: damar sayısından fazla tel (hata), PE teli var ama kablo yeşil-sarısız (uyarı), hiç tel kesmeyen kablo
   (uyarı), aynı etiketli iki kablo (hata).
 
+## 5h. Revizyon izleme
+
+- **Proje → Revizyon yayınla…**: projeyi müşteriye / atölyeye verdiğiniz an. İlk yayında projenin şu anki hâli
+  revizyon olarak kaydedilir (proje revizyonu, ör. A). Bundan sonra değişen ya da eklenen sayfalar proje gezgininde
+  **●** ile ve "yayından sonra değişti" yazısıyla işaretlenir (taşıma, kablo bilgisi, köprü, ad, antet dahil her şey).
+- Sonraki yayında pencere değişiklikleri listeler (değişen/eklenen/kaldırılan sayfalar, eklenen/kaldırılan cihazlar)
+  ve açıklamayı bu özetle doldurur ("Sayfa 4, 7 değişti · -K5 eklendi"); düzeltip **Yayınla** deyin:
+  - revizyon harfi ilerler (A → B … Z → AA; R09 → R10),
+  - değişen sayfalar yeni harfle damgalanır: EPLAN antetinde "Değiştirildi: Rev. B", klasik antette Rev. alanında B,
+  - revizyon tablosuna "B: açıklama · tarih · yapan" satırı eklenir (antetin sol alt tablosunda son 3 revizyon),
+  - işaretler sıfırlanır. Bütün yayın tek **Ctrl+Z** ile geri alınır.
+- Atölyede eski çıktıyla çalışan teknisyen yalnız damgası yeni olan sayfaları değiştirir; hangi sayfaların yeniden
+  basılacağı bellidir.
+
 ## 5g. Sipariş listesi → MyG Sipariş Form
 
 - **Raporlar → Sipariş listesi → MyG Sipariş Form (.mygsip)**: malzeme listesi (cihazlar + kablolar) sipariş formunun

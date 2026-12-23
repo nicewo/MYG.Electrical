@@ -41,6 +41,7 @@ public static class ProjectSerializer
             Devices = document.Devices,
             Symbols = document.Symbols,
             Resources = document.UsedResources(),
+            Baseline = document.Baseline,
         };
         return JsonSerializer.Serialize(snapshot, Options);
     }

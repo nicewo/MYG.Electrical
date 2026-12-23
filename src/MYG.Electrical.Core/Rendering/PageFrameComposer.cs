@@ -73,7 +73,7 @@ public static class PageFrameComposer
             (5.0, ("Sayfa Başlığı", F(TitleBlockFields.PageTitle)), null),
             (3.0, ("Müşteri", F(TitleBlockFields.Customer)), ("Proje No", F(TitleBlockFields.ProjectNumber))),
             (3.0, ("Düzenleyen", F(TitleBlockFields.PreparedBy)), ("Kontrol", F(TitleBlockFields.CheckedBy))),
-            (2.2, ("Tarih", F(TitleBlockFields.Date)), ("Rev.", F(TitleBlockFields.Revision))),
+            (2.2, ("Tarih", F(TitleBlockFields.Date)), ("Rev.", page.RevisionMark.Length > 0 ? page.RevisionMark : F(TitleBlockFields.Revision))),
             (1.6, ("Sayfa", pageText), null),
         ];
 

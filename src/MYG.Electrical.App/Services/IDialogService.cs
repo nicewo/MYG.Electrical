@@ -25,6 +25,9 @@ public interface IDialogService
     /// <summary>Kanal tablosu (PLC / modül / sürücü kanal işlevleri). Uygula → true.</summary>
     bool ShowChannelTable(ViewModels.ChannelTableViewModel vm);
 
+    /// <summary>Revizyon yayınlama penceresi. Yayınla → true.</summary>
+    bool ShowRevision(ViewModels.RevisionViewModel vm);
+
     /// <summary>Klasör seç (kütüphane klasörü). İptal → null.</summary>
     string? PickFolder(string title, string? initialFolder);
 

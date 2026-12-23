@@ -318,6 +318,7 @@
                 <MenuItem Header="Seçili etiketi sıradaki konuma al" Command="{Binding CycleLabelCommand}" InputGestureText="Shift+R" />
                 <Separator />
                 <MenuItem Header="Kanal tablosu (PLC / sürücü işlevleri)…" Command="{Binding ChannelTableCommand}" InputGestureText="Ctrl+Shift+K" />
+                <MenuItem Header="Revizyon yayınla…" Command="{Binding PublishRevisionCommand}" />
                 <Separator />
                 <MenuItem Header="Seçili klemensleri köprüle" Command="{Binding BridgeTerminalsCommand}" />
                 <MenuItem Header="Seçili klemenslerin köprüsünü kaldır" Command="{Binding RemoveBridgesCommand}" />

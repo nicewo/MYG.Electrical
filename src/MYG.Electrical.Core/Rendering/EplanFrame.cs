@@ -129,7 +129,8 @@ internal static class EplanFrame
         V(6, 3, 4);
         var description = F(TitleBlockFields.Description);
         T(description.Length > 0 ? description : F(TitleBlockFields.Project), Xs(5) + Pad, 2, BigHeight);
-        T("Değiştirildi", Xs(5) + Pad, 3, LabelHeight);
+        // Sayfanın son değiştiği revizyon (revizyon izleme damgası)
+        T(page.RevisionMark.Length > 0 ? $"Değiştirildi: Rev. {page.RevisionMark}" : "Değiştirildi", Xs(5) + Pad, 3, LabelHeight);
         T("Şununla değiştirildi", Xs(6) + Pad, 3, LabelHeight);
 
         // Firma (iki satıra bölünür), sayfa açıklaması

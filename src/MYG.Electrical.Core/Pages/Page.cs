@@ -28,6 +28,9 @@ public sealed class Page
 
     public List<DrawingObject> Objects { get; set; } = [];
 
+    /// <summary>Sayfanın en son değiştiği yayınlanmış revizyon (ör. "B"); antette gösterilir. Boş: ilk yayından beri değişmedi.</summary>
+    public string RevisionMark { get; set; } = string.Empty;
+
     /// <summary>Bu sayfadaki kablolara girilen bilgiler (numara, renk, kesit...).</summary>
     public List<Devices.WireData> WireData { get; set; } = [];
 

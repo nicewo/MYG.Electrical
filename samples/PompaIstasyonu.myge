@@ -1,5 +1,5 @@
 {
-  "formatVersion": 24,
+  "formatVersion": 25,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -339,6 +339,7 @@
           "id": "ddf678d8-620d-497b-9c5f-135848d6cfd8"
         }
       ],
+      "revisionMark": "",
       "wireData": [],
       "terminalBridges": []
     },
@@ -1370,6 +1371,7 @@
           "id": "cd574cd6-9b29-4045-830c-43e9429dcd03"
         }
       ],
+      "revisionMark": "",
       "wireData": [
         {
           "a": {
@@ -2323,6 +2325,7 @@
           "id": "77107968-3293-4247-b840-e507e67291cc"
         }
       ],
+      "revisionMark": "",
       "wireData": [
         {
           "a": {
@@ -2790,6 +2793,7 @@
           "id": "794ad6ff-d21a-43ee-868f-59e98599ddf3"
         }
       ],
+      "revisionMark": "",
       "wireData": [
         {
           "a": {
@@ -3293,6 +3297,7 @@
           "id": "aa63760c-e389-4732-ab83-bd02ef72d0a4"
         }
       ],
+      "revisionMark": "",
       "wireData": [
         {
           "a": {
@@ -3911,6 +3916,7 @@
           "id": "babf94d3-39ec-4f1f-8b14-e2f39fc8debe"
         }
       ],
+      "revisionMark": "",
       "wireData": [
         {
           "a": {
@@ -4484,6 +4490,7 @@
           "id": "53109709-7c18-4c0b-a495-95b374d365ce"
         }
       ],
+      "revisionMark": "",
       "wireData": [
         {
           "a": {
@@ -5400,6 +5407,7 @@
       "footprint": null
     }
   ],
+  "baseline": null,
   "symbols": [],
   "resources": []
 }

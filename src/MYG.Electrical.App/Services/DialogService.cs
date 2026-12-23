@@ -55,6 +55,9 @@ public sealed class DialogService : IDialogService
     public bool ShowAiProject(ViewModels.AiProjectViewModel vm) =>
         new Views.AiProjectWindow(vm) { Owner = Owner }.ShowDialog() == true;
 
+    public bool ShowRevision(ViewModels.RevisionViewModel vm) =>
+        new Views.RevisionWindow(vm) { Owner = Owner }.ShowDialog() == true;
+
     public bool ShowChannelTable(ViewModels.ChannelTableViewModel vm) =>
         new Views.ChannelTableWindow(vm) { Owner = Owner }.ShowDialog() == true;
 

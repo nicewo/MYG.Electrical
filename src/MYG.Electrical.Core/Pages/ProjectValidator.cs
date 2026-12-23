@@ -22,6 +22,14 @@ public static class ProjectValidator
         doc.Settings.WireNumberFormat = string.IsNullOrWhiteSpace(doc.Settings.WireNumberFormat)
             ? ProjectSettings.DefaultWireNumberFormat : doc.Settings.WireNumberFormat;
         doc.Settings.Display ??= new DisplaySettings();
+        if (doc.Baseline is { } baseline)
+        {
+            baseline.Revision ??= string.Empty;
+            baseline.Date ??= string.Empty;
+            baseline.PageHashes ??= [];
+            baseline.PageNames ??= [];
+            baseline.Devices ??= [];
+        }
         var label = doc.Settings.WireLabel ??= new Network.WireLabelSettings();
         label.Parts = (label.Parts ?? []).Where(p => p is not null).ToList();
         if (label.Parts.Count == 0)
@@ -125,6 +133,7 @@ public static class ProjectValidator
                 warnings.Add($"'{page.Name}' sayfasında {nulls} boş nesne kaydı atlandı.");
             }
 
+            page.RevisionMark ??= string.Empty;
             foreach (var obj in page.Objects)
             {
                 if (obj.Id == Guid.Empty || !seenObjects.Add(obj.Id))
