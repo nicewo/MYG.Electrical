@@ -323,4 +323,37 @@ public sealed partial class MainViewModel
             _dialogs.ShowError($"Klasör açılamadı:\n{root}\n{ex.Message}");
         }
     }
+    // ---------- Kanal tablosu ----------
+
+    private RelayCommand? _channelTableCommand;
+
+    /// <summary>Proje → Kanal tablosu: seçili PLC/sürücü varsa ona süzülü açılır.</summary>
+    public RelayCommand ChannelTableCommand => _channelTableCommand ??= new RelayCommand(() =>
+        OpenChannelTable(Session.SelectedObjects.OfType<DeviceObject>().FirstOrDefault(Core.Plc.PlcChannels.HasChannels)));
+
+    /// <summary>PLC / modül / sürücü kanal işlevlerini tablo hâlinde düzenler; Uygula → tek geri alma adımı.</summary>
+    public void OpenChannelTable(DeviceObject? device)
+    {
+        var channels = Core.Plc.PlcChannels.All(Session.Document);
+        if (channels.Count == 0)
+        {
+            _dialogs.ShowInfo("Projede kanal tablosu olan cihaz yok.\n\nPLC, G/Ç modülü ya da sürücü kutusu yerleştirin " +
+                              "(kütüphane: PLC ve Otomasyon, Motor ve Sürücü).");
+            return;
+        }
+        var network = Session.Network;
+        var rows = channels.Select(c =>
+        {
+            var pin = c.Device.GetGlobalPins().FirstOrDefault(p => p.PinId == c.PinId);
+            var x = pin.PinId is null ? c.Device.X : pin.Position.X;
+            return new ChannelRowViewModel(c, Core.Plc.PlcChannels.ConnectedTo(Session.Document, network, c), network.LocationOf(c.Page, x).ToString());
+        });
+        var vm = new ChannelTableViewModel(rows, device?.Reference, _dialogs, Session.Document.Project.Name);
+        if (!_dialogs.ShowChannelTable(vm))
+        {
+            return;
+        }
+        var count = Session.SetPinTexts(vm.Changes());
+        StatusMessage = count == 0 ? "Kanal tablosu: değişiklik yok." : $"Kanal tablosu: {count} kanal güncellendi (geri almak için Ctrl+Z).";
+    }
 }

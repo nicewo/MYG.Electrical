@@ -77,6 +77,7 @@
     <Window.InputBindings>
         <KeyBinding Key="F1" Command="{Binding UserGuideCommand}" />
         <KeyBinding Key="F7" Command="{Binding RunDrcCommand}" />
+        <KeyBinding Key="K" Modifiers="Control+Shift" Command="{Binding ChannelTableCommand}" />
         <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewCommand}" />
         <KeyBinding Key="O" Modifiers="Control" Command="{Binding OpenCommand}" />
         <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveCommand}" />
@@ -98,6 +99,17 @@
             <MenuItem Header="_Dosya">
                 <MenuItem Header="_Yeni proje" Command="{Binding NewCommand}" InputGestureText="Ctrl+N" />
                 <MenuItem Header="_Aç…" Command="{Binding OpenCommand}" InputGestureText="Ctrl+O" />
+                <MenuItem Header="Son açılanlar" ItemsSource="{Binding RecentProjects}" IsEnabled="{Binding HasRecentProjects}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                            <Setter Property="Header" Value="{Binding Header}" />
+                            <Setter Property="Command" Value="{Binding Command}" />
+                            <Setter Property="CommandParameter" Value="{Binding Parameter}" />
+                            <Setter Property="ToolTip" Value="{Binding Parameter}" />
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+                <MenuItem Header="Son açılanlar listesini temizle" Command="{Binding ClearRecentCommand}" />
                 <MenuItem Header="Yapay zekâ ile proje oluştur (makine tarifi)…" Command="{Binding AiProjectCommand}" />
                 <Separator />
                 <MenuItem Header="_Kaydet" Command="{Binding SaveCommand}" InputGestureText="Ctrl+S" />
@@ -302,6 +314,8 @@
                 <MenuItem Header="Etiketleri düzenle (aktif sayfa)" Command="{Binding ArrangeLabelsCommand}" CommandParameter="page" />
                 <MenuItem Header="Etiketleri düzenle (tüm proje)" Command="{Binding ArrangeLabelsCommand}" CommandParameter="all" />
                 <MenuItem Header="Seçili etiketi sıradaki konuma al" Command="{Binding CycleLabelCommand}" InputGestureText="Shift+R" />
+                <Separator />
+                <MenuItem Header="Kanal tablosu (PLC / sürücü işlevleri)…" Command="{Binding ChannelTableCommand}" InputGestureText="Ctrl+Shift+K" />
                 <Separator />
                 <MenuItem Header="Seçili klemensleri köprüle" Command="{Binding BridgeTerminalsCommand}" />
                 <MenuItem Header="Seçili klemenslerin köprüsünü kaldır" Command="{Binding RemoveBridgesCommand}" />
@@ -843,4 +857,4 @@
             </ad:LayoutRoot>
         </ad:DockingManager>
     </DockPanel>
-</Window>
+</Window>

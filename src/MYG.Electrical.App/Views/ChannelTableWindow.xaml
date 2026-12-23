@@ -1,0 +1,57 @@
+<Window x:Class="MYG.Electrical.App.Views.ChannelTableWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding Title}" Icon="/Assets/myg-electrical.ico" Width="980" Height="680" MinWidth="700" MinHeight="400"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource AnthraciteBrush}" Foreground="{StaticResource TextBrush}">
+    <DockPanel Margin="12">
+        <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,8"
+                   Text="İşlev sütununa yazın (iki satır için | koyun: KULE | KIRMIZI). Excel'den sinyal listesini kopyalayıp bir satırı seçerek Ctrl+V yapın: satırlar seçili kanaldan aşağı doğru dağılır; ilk sütunda adres varsa (X0.0, I0.1) doğrudan o kanala yazılır. Boş hücre kanalı atlar, '-' kanalı boşaltır." />
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <TextBlock Text="Cihaz" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding Filter}" Width="140" />
+            <TextBlock Text="Ara" VerticalAlignment="Center" Margin="14,0,6,0" />
+            <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="180" ToolTip="İşlev, adres ya da bağlı cihaz" />
+            <CheckBox Content="Yalnız boş kanallar" IsChecked="{Binding OnlyEmpty}" VerticalAlignment="Center" Margin="14,0,0,0" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Panodan yapıştır" Padding="10,2" Margin="0,0,6,0" Click="OnPaste" ToolTip="Ctrl+V — seçili satırdan başlar" />
+                <Button Content="Excel'e kopyala" Padding="10,2" Click="OnCopy" ToolTip="Görünen satırlar, sekme ayrılmış" />
+            </StackPanel>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button Content="Uygula" IsDefault="True" MinWidth="100" Margin="0,0,8,0" Click="OnOk" />
+                <Button Content="İptal" IsCancel="True" MinWidth="90" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="PLC yazılımına:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource MutedTextBrush}" />
+                <Button Content="TIA Portal etiketleri (.xlsx)" Padding="10,2" Margin="0,0,6,0" Click="OnExportTia"
+                        ToolTip="S7-1200/1500: PLC etiketleri → etiket tablosu → İçe aktar. Yalnız I/Q adresli, yazısı olan kanallar." />
+                <Button Content="Sembol listesi (CSV)" Padding="10,2" Click="OnExportCsv"
+                        ToolTip="Ad; Adres; Tip; Açıklama — ISPSoft, VEICHI, HMI programlarına kopyala/yapıştır veya içe aktarma için" />
+                <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{StaticResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DockPanel>
+        <DataGrid x:Name="Grid" ItemsSource="{Binding View}" AutoGenerateColumns="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" SelectionUnit="FullRow" SelectionMode="Single"
+                  EnableRowVirtualization="True" PreviewKeyDown="OnGridKeyDown">
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsChanged}" Value="True">
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Cihaz" Binding="{Binding Device}" IsReadOnly="True" Width="70" />
+                <DataGridTextColumn Header="Adres" Binding="{Binding Address}" IsReadOnly="True" Width="70" />
+                <DataGridTextColumn Header="Tür" Binding="{Binding Kind}" IsReadOnly="True" Width="55" />
+                <DataGridTextColumn Header="İşlev (şemada pinin yanında)" Binding="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                <DataGridTextColumn Header="Bağlı saha cihazı" Binding="{Binding Connected}" IsReadOnly="True" Width="190" />
+                <DataGridTextColumn Header="Konum" Binding="{Binding Location}" IsReadOnly="True" Width="70" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

@@ -191,12 +191,12 @@ public static class ProjectReports
         return new("Kablo etiketleri", ["Etiket", "Kablo no", "Uç", "Bağlı uç", "Potansiyel", "Kesit", "Renk", "Konum"], rows);
     }
 
-    /// <summary>PLC G/Ç listesi: PLC parçalarının (A) giriş/çıkış pinleri, adres, işlev metni ve bağlı saha cihazı.</summary>
+    /// <summary>PLC G/Ç listesi: PLC, modül ve sürücü kutularının giriş/çıkış pinleri, adres, işlev metni ve bağlı saha cihazı.</summary>
     public static ReportTable PlcIoList(ProjectDocument doc, ProjectNetwork network, ISymbolCatalog catalog)
     {
         var rows = new List<IReadOnlyList<string>>();
         var plcParts = doc.Pages.SelectMany(p => p.Objects.OfType<DeviceObject>().Select(d => (Page: p, Device: d)))
-            .Where(x => x.Device.SymbolId.StartsWith("iec.plc.", StringComparison.Ordinal))
+            .Where(x => Plc.PlcChannels.HasChannels(x.Device))
             .OrderBy(x => x.Device.Reference, NaturalComparer.Instance).ThenBy(x => doc.Pages.IndexOf(x.Page)).ThenBy(x => x.Device.X);
         foreach (var (page, d) in plcParts)
         {
@@ -206,7 +206,7 @@ public static class ProjectReports
                 var connected = network.NetOf(pin) is not null && network.Wires.Values.SelectMany(x => x).Any(w => w.From == pin || w.To == pin);
                 rows.Add(
                 [
-                    d.Reference, d.PinLabel(cp.Id), cp.Function == PinFunction.Input ? "Giriş" : "Çıkış", d.Description,
+                    d.Reference, d.PinLabel(cp.Id), cp.Function == PinFunction.Input ? "Giriş" : "Çıkış", IoFunction(d, cp.Id),
                     connected ? Targets(doc, network, pin) : "", network.PotentialOf(pin)?.Name ?? "",
                     network.LocationOf(page, d.X).ToString(),
                 ]);
@@ -214,6 +214,20 @@ public static class ProjectReports
         }
         return new("PLC G/Ç listesi", ["PLC", "Adres / uç", "Tür", "İşlev", "Saha cihazı", "Potansiyel", "Konum"], rows);
     }
+
+    /// <summary>Kanalın işlevi: pin işlev yazısı; tek kanallı PLC parçasında (yazı yoksa) parçanın açıklaması.</summary>
+    private static string IoFunction(DeviceObject d, string pinId)
+    {
+        var text = d.PinText(pinId);
+        if (text.Length > 0)
+        {
+            return Plc.PlcChannels.OneLine(text);
+        }
+        return d.ConnectionPoints.Count(c => c.Function is PinFunction.Input or PinFunction.Output) == 1 ? d.Description : string.Empty;
+    }
+
+    /// <summary>Bir pinin bağlı olduğu diğer cihaz uçları (aynı net, klemensler dahil): "-K1:A1, -S2:14".</summary>
+    public static string ConnectedTo(ProjectDocument doc, ProjectNetwork network, PinRef pin) => Targets(doc, network, pin);
 
     private static int PageLayoutColumn(Page page, WireConnection w, FrameStyle frame) => Rendering.PageLayout.ColumnAt(page, Math.Min(w.Start.X, w.End.X), frame);
 

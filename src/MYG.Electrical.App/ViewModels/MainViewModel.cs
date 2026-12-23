@@ -56,11 +56,12 @@ public sealed partial class MainViewModel : ObservableObject
         _pdf = pdf;
         _log = log;
         _catalog = catalog;
-        Properties = new PropertiesViewModel(dialogs, EditImage, () => Canvas?.InvalidateFileImages(), d => OpenDeviceProperties(d), OpenCoverTemplates);
+        Properties = new PropertiesViewModel(dialogs, EditImage, () => Canvas?.InvalidateFileImages(), d => OpenDeviceProperties(d), OpenCoverTemplates, d => OpenChannelTable(d));
         _coverTemplates = new Infrastructure.Library.CoverTemplateStore(settings.LibraryRoot);
 
         _session = CreateSession(NewDocument());
         AttachSession(_session);
+        InitRecovery();
 
         NewCommand = new RelayCommand(NewProject);
         OpenCommand = new RelayCommand(() => _ = OpenProjectAsync(null));
@@ -668,6 +669,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (!ReferenceEquals(_session, value))
             {
                 _session = value;
+                ClearRecovery(); // önceki proje kaydedildi ya da bırakıldı
                 AttachSession(value);
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(Title));
@@ -957,6 +959,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             var result = await _files.OpenAsync(path);
             _filePath = path;
+            RememberProject(path);
             Session = CreateSession(result.Document);
             StatusMessage = $"Açıldı: {Path.GetFileName(path)}";
             if (result.Warnings.Count > 0)
@@ -997,6 +1000,8 @@ public sealed partial class MainViewModel : ObservableObject
             _files.Save(Session.Document, path);
             _filePath = path;
             Session.IsDirty = false;
+            ClearRecovery();
+            RememberProject(path);
             OnPropertyChanged(nameof(Title));
             StatusMessage = $"Kaydedildi: {Path.GetFileName(path)}";
             return true;
@@ -1271,7 +1276,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         var session = new EditorSession(doc, _catalog);
         session.SceneChanged += (_, _) => OnDocumentChanged();
-        session.HistoryChanged += (_, _) => OnPropertyChanged(nameof(Title));
+        session.HistoryChanged += (_, _) => { MarkChanged(); OnPropertyChanged(nameof(Title)); };
         session.WiresChanged += (_, _) => OnPropertyChanged(nameof(WireCountText));
         session.PagesChanged += (_, _) => RebuildPages();
         session.ActivePageChanged += (_, _) => SyncSelectedPage();

@@ -43,8 +43,10 @@
 - [ ] Çok dilli arayüz (aşağıya bakın)
 - [ ] Sayfa şablonları, özelleştirilebilir antet düzeni
 - [ ] Ayna (flip) ve serbest açılı döndürme
-- [ ] Doğrudan yazdırma, PDF içinde sayfa yer imleri
-- [ ] Son açılan dosyalar, otomatik yedekleme
+- [x] PDF yer imleri ve tıklanabilir çapraz referanslar
+- [ ] Doğrudan yazdırma
+- [x] Son açılan dosyalar, otomatik kurtarma kopyası
+- [x] Kanal tablosu: Excel'den yapıştırma, TIA Portal etiket tablosu, sembol listesi CSV
 - [ ] `.myge` dosya ilişkilendirmesi ve kurulum paketi (MSIX)
 
 ## Çok dilli arayüz planı

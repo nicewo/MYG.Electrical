@@ -22,6 +22,9 @@ public interface IDialogService
     /// <summary>Yapay zekâ ile proje penceresi. Projeyi oluştur → true (tarif okunmuştur).</summary>
     bool ShowAiProject(ViewModels.AiProjectViewModel vm);
 
+    /// <summary>Kanal tablosu (PLC / modül / sürücü kanal işlevleri). Uygula → true.</summary>
+    bool ShowChannelTable(ViewModels.ChannelTableViewModel vm);
+
     /// <summary>Klasör seç (kütüphane klasörü). İptal → null.</summary>
     string? PickFolder(string title, string? initialFolder);
 

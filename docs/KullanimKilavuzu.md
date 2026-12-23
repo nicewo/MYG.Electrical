@@ -200,6 +200,22 @@ haberleşme uçları, sağda ortak uçlar (S/S, C0, COM, UP/ZP, 3L+/3M), içinde
 - **Pin işlevi:** pin kodunun (X0.0) altındaki büyük yazı ("PANO ACİL STOP") yerleşime aittir: kutunun içinde kanalın
   yerine çift tıklayıp yazın (Shift+Enter yeni satır) veya sağ paneldeki **Pin işlevleri** bölümünden girin. Uzun
   yazı kanal genişliğine göre satırlara bölünür; "|" ile elle de bölünür. Boyu: Yazılar → Pin işlev yazısı.
+- **Kanal tablosu (Ctrl+Shift+K, Proje menüsü ya da sağ panel → Kanal tablosu…):** bütün PLC, modül ve sürücü
+  kanalları Excel gibi tek tabloda: Cihaz · Adres · Tür · **İşlev** · Bağlı saha cihazı · Konum. İşlev sütununa yazıp
+  Enter ile aşağı inin. **Excel'den yapıştırma:** sinyal listesini kopyalayın, tabloda başlanacak satırı seçip Ctrl+V:
+  - Tek sütun (yalnız işlevler) → seçili kanaldan aşağı doğru sırayla dağılır; boş hücre kanalı atlar (yedek).
+  - İki sütun (adres + işlev) → satırlar sıradan bağımsız doğrudan adresine gider (X0.0, I0.1, %Q0.3; Siemens
+    Almanca E0.0/A0.0 da olur). Fazla sütunlar (cihaz, not) yok sayılır. "-" yazılan kanal boşaltılır.
+  - **Uygula** → bütün değişiklik tek Ctrl+Z ile geri alınır. Değişen satırlar kalın görünür.
+  - Süzgeç: cihaz, arama (işlev/adres/bağlı cihaz), "Yalnız boş kanallar" (yedekleri bulmak için).
+  - **Excel'e kopyala:** görünen satırlar başlıklı olarak panoya (PLC programcısına liste).
+  - **TIA Portal etiketleri (.xlsx):** S7-1200/1500 projesinde PLC etiketleri → etiket tablosu → İçe aktar ile
+    alınır ("PLC Tags" sayfası: Name, Path, Data Type, Logical Address, Comment…). Etiket adı işlev yazısından
+    üretilir (Türkçe harfler sadeleşir: "Kapı kapalı" → Kapi_kapali; aynı ad ikinci kez _2). Yalnız yazısı olan ve
+    I/Q adresli kanallar girer.
+  - **Sembol listesi (CSV):** Ad; Adres; Tip; Açıklama; Cihaz; Tür — Delta ISPSoft, VEICHI ve HMI programlarına
+    kopyala-yapıştır için (Excel'de açılır).
+- **PLC G/Ç listesi** raporunda (Raporlar menüsü) İşlev sütunu bu yazılardır; EPLAN tipi PLC ve sürücü kutuları da listelenir.
 - Genişleme modüllerinde pin adı modül üzerindeki addır (X0…X7); gerçek PLC adresi modülün sırasına göre değişir,
   pin işlevine yazabilirsiniz.
 - VC5'in çıkış ortak uçları (COM0–COM2) VC ailesi düzenine göre çizildi; kendi kılavuzunuzdan doğrulayın.
@@ -460,6 +476,12 @@ Sonradan değiştirmek için resmi seçip sağ paneldeki **Resim ayarları…** 
 - Her kayıtta önceki sürüm `<dosya>.myge.bak` olarak saklanır. Kayıt herhangi bir nedenle yarım kalırsa
   mevcut dosya değişmez.
 - Açılışta onarılan sorunlar (ör. eksik resim) bir liste halinde gösterilir.
+- **Son açılanlar:** Dosya → Son açılanlar (son 10 proje; dosya taşındıysa listeden kaldırmayı sorar).
+- **Otomatik kurtarma:** kaydedilmemiş değişiklik varsa program 3 dakikada bir ayrı bir kurtarma kopyası yazar
+  (`%AppData%\MYG.Electrical\Kurtarma`; asıl dosyanıza dokunmaz). Elektrik kesilir ya da program çökerse sonraki
+  açılışta sorar: **Evet** kurtarılan çalışmayı açar (asıl dosya yoluyla, kaydedilmemiş olarak; kontrol edip Ctrl+S),
+  **Hayır** kopyayı siler, **İptal** bir sonraki açılışa bırakır. Normal kapanışta ve kayıtta kopya silinir.
+  Aralık `settings.json` içinde `AutosaveMinutes` (0 = kapalı).
 
 ## 9. PDF çıktısı
 
@@ -467,6 +489,10 @@ Sonradan değiştirmek için resmi seçip sağ paneldeki **Resim ayarları…** 
 - Çıktı vektöreldir, sayfalar gerçek ölçüsünde (A4–A1) ve kapak/antetle birlikte basılır.
 - Varsayılan olarak siyah-beyazdır (EPLAN çıktısı gibi); renkli için Dosya → PDF'i siyah-beyaz aktar işaretini kaldırın.
 - Sayfa sınırının dışına taşan nesneler için uyarı verilir.
+- **Yer imleri:** PDF okuyucunun kenar çubuğunda sayfa listesi ("3 — Motorlar") açılır; tablette sayfalar arasında hızlı gezinme.
+- **Tıklanabilir çapraz referanslar:** kontak aynası, bobin konumu ve sayfa bağlantılarındaki /5.3 gibi yazılara
+  dokununca o sayfa açılır (arıza ararken kontaktörden bobinine, sayfa bağlantısından karşı sayfaya). Yalnız aktif
+  sayfa aktarıldığında başka sayfaya giden bağlantılar konmaz.
 
 ## 10. Sorun giderme
 

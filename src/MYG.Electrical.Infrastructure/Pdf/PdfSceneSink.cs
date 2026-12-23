@@ -6,8 +6,18 @@ using Serilog;
 namespace MYG.Electrical.Infrastructure.Pdf;
 
 /// <summary>Sahne şekillerini PDFsharp XGraphics üzerine vektörel olarak çizer. Koordinatlar mm.</summary>
-internal sealed class PdfSceneSink(XGraphics gfx, ILogger logger, string? fontFamily = null) : ISceneSink
+internal sealed partial class PdfSceneSink(XGraphics gfx, ILogger logger, string? fontFamily = null) : ISceneSink
 {
+    /// <summary>Çapraz referans yazısı: "/12.4" → sayfa 12 (proje sırası).</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"/(\d{1,4})\.\d{1,2}")]
+    private static partial System.Text.RegularExpressions.Regex CrossReference();
+
+    /// <summary>
+    /// Çizilen çapraz referans yazılarının sayfa üzerindeki yeri (punto, sol üst köken) ve hedef sayfa numarası.
+    /// PDF'te tıklanabilir bağlantı olur: sahada tablette /5.3'e dokununca 5. sayfa açılır.
+    /// </summary>
+    public List<(XRect Rect, int TargetPage)> Links { get; } = [];
+
     private static readonly double[] DashPattern = [4, 3];
     private readonly Dictionary<(double Size, bool Bold), XFont> _fonts = [];
     private readonly Dictionary<string, XImage> _images = [];
@@ -85,7 +95,40 @@ internal sealed class PdfSceneSink(XGraphics gfx, ILogger logger, string? fontFa
             TextAlign.Right => XStringFormats.CenterRight,
             _ => XStringFormats.CenterLeft,
         };
-        gfx.DrawString(text, Font(height, bold), new XSolidBrush(Color(color)), new XPoint(position.X, position.Y), format);
+        var font = Font(height, bold);
+        gfx.DrawString(text, font, new XSolidBrush(Color(color)), new XPoint(position.X, position.Y), format);
+        if (text.Contains('/', StringComparison.Ordinal))
+        {
+            CollectLinks(text, font, position, height, align);
+        }
+    }
+
+    private void CollectLinks(string text, XFont font, Point2D position, double height, TextAlign align)
+    {
+        var matches = CrossReference().Matches(text);
+        if (matches.Count == 0)
+        {
+            return;
+        }
+        var total = gfx.MeasureString(text, font).Width;
+        var left = align switch
+        {
+            TextAlign.Center => position.X - total / 2,
+            TextAlign.Right => position.X - total,
+            _ => position.X,
+        };
+        var m = gfx.Transform;
+        foreach (System.Text.RegularExpressions.Match match in matches)
+        {
+            var x0 = left + gfx.MeasureString(text[..match.Index], font).Width;
+            var x1 = x0 + gfx.MeasureString(match.Value, font).Width;
+            var y0 = position.Y - height * 0.6;
+            var y1 = position.Y + height * 0.6;
+            // Dönmüş yazıda da doğru olsun: dört köşeyi dönüştürüp kapsayan dikdörtgen
+            var corners = new[] { new XPoint(x0, y0), new XPoint(x1, y0), new XPoint(x0, y1), new XPoint(x1, y1) }.Select(m.Transform).ToList();
+            var rect = new XRect(new XPoint(corners.Min(c => c.X), corners.Min(c => c.Y)), new XPoint(corners.Max(c => c.X), corners.Max(c => c.Y)));
+            Links.Add((rect, int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)));
+        }
     }
 
     public void DrawText(string text, Point2D position, double height, uint color, TextAlign align, bool bold, double rotation)

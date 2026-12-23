@@ -88,6 +88,11 @@ Program arayüzü (örnek projelerle; `tools/screenshots.ps1` ile yeniden üreti
 - **Yapay zekâ ile proje:** Dosya → Yapay zekâ ile proje oluştur: hazır komutu herhangi bir yapay zekâya yapıştırın,
   makineyi tarif edin, verdiği JSON'u (`myg-makine/1`) yapıştırın; program EPLAN düzeninde sayfaları, PLC adreslerini ve
   kabloları kendisi üretir (örnek: `samples/MakineTarifiOrnek.json`).
+- **Kanal tablosu (Ctrl+Shift+K):** bütün PLC / modül / sürücü kanallarının işlevlerini Excel gibi düzenleyin, sinyal
+  listesini Excel'den yapıştırın (sırayla ya da adres sütunuyla); TIA Portal etiket tablosu (.xlsx) ve sembol listesi
+  (CSV, ISPSoft/HMI) olarak PLC programcısına aktarın.
+- **Güvenli çalışma:** son açılan projeler, 3 dakikada bir kurtarma kopyası (elektrik kesintisi/çökmede açılışta sorar),
+  PDF'te sayfa yer imleri ve tıklanabilir çapraz referanslar (/5.3'e dokun → o sayfa).
 - Semboller **JSON**: kendi sembolünüzü kütüphane klasöründe `Symbols\*.json` dosyasına ekleyin, kod değişmez
   ([biçim](docs/SymbolLibrary.md)). Pinlerin işlevi (güç, bobin, NO/NC, giriş/çıkış, besleme, PE...) ve iç
   bağlantıları tanımlıdır.

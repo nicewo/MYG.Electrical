@@ -10,7 +10,7 @@ namespace MYG.Electrical.App.ViewModels;
 
 /// <summary>Sağ panel: seçili nesne, yoksa sayfa ve proje (kapak/antet) özellikleri.</summary>
 public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObject> editImage, Action fileImagesChanged,
-    Action<DeviceObject> openDevice, Action openCoverTemplates) : ObservableObject
+    Action<DeviceObject> openDevice, Action openCoverTemplates, Action<DeviceObject>? openChannels = null) : ObservableObject
 {
     private static readonly IReadOnlyList<string> Rotations = ["0", "90", "180", "270"];
     private static readonly IReadOnlyList<string> Formats = Enum.GetNames<PageFormat>();
@@ -176,6 +176,10 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 if (io.Count > 0)
                 {
                     Out.Add(new SectionRow("Pin işlevleri (kutuda yazılır; \"|\" ile satır böl)"));
+                    if (openChannels is not null && Core.Plc.PlcChannels.HasChannels(d))
+                    {
+                        Out.Add(new ButtonRow("Kanal tablosu… (Excel'den yapıştır)", () => openChannels(d)));
+                    }
                     foreach (var c in io)
                     {
                         var pinId = c.Id;

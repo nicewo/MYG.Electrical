@@ -63,6 +63,7 @@ public partial class MainWindow : Window, ICanvasController
         }
         else
         {
+            _vm.OnShutdown();
             SaveLayout();
             DockFloatingToolbars();
             SaveToolbars();

@@ -41,5 +41,6 @@ public static class ShortcutCatalog
         ("Fare", "Kabloya tık", "Kablo bilgisi (numara, renk, kesit) sağ panelde"),
         ("Fare", "Kütüphaneden sürükle", "Sembol veya cihazı bırakılan noktaya yerleştir"),
         ("Proje", "F7", "Tasarım kuralları denetimi (DRC)"),
+        ("Proje", "Ctrl+Shift+K", "Kanal tablosu (PLC / sürücü kanal işlevleri, Excel'den yapıştır)"),
     ];
 }

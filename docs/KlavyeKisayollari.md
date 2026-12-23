@@ -73,3 +73,4 @@ yalnızca çizim alanı etkinken çalışır; özellik panelinde yazı yazarken 
 | Kısayol | İşlem |
 |---|---|
 | F7 | Tasarım kuralları denetimi (DRC) |
+| Ctrl+Shift+K | Kanal tablosu (PLC / sürücü kanal işlevleri) |

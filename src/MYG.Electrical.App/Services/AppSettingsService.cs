@@ -33,6 +33,12 @@ public sealed class AppSettings
     /// <summary>PDF siyah-beyaz (EPLAN çıktısı gibi). Varsayılan açık.</summary>
     public bool PdfMonochrome { get; set; } = true;
 
+    /// <summary>Son açılan / kaydedilen projeler (tam yol, en yenisi önce).</summary>
+    public List<string> RecentProjects { get; set; } = [];
+
+    /// <summary>Kaydedilmemiş çalışmanın kurtarma kopyası aralığı (dakika). 0 = kapalı.</summary>
+    public int AutosaveMinutes { get; set; } = 3;
+
     public List<string> Favorites { get; set; } = [];
     public List<string> Recent { get; set; } = [];
 
@@ -109,6 +115,21 @@ public sealed class AppSettingsService
         if (!Settings.Favorites.Remove(id))
         {
             Settings.Favorites.Add(id);
+        }
+        Save();
+    }
+
+    public const int MaxRecentProjects = 10;
+
+    /// <summary>Projeyi son açılanların başına alır.</summary>
+    public void AddRecentProject(string path)
+    {
+        var full = System.IO.Path.GetFullPath(path);
+        Settings.RecentProjects.RemoveAll(p => string.Equals(p, full, StringComparison.OrdinalIgnoreCase));
+        Settings.RecentProjects.Insert(0, full);
+        if (Settings.RecentProjects.Count > MaxRecentProjects)
+        {
+            Settings.RecentProjects.RemoveRange(MaxRecentProjects, Settings.RecentProjects.Count - MaxRecentProjects);
         }
         Save();
     }

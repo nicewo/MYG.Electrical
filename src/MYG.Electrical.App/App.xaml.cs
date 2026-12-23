@@ -78,8 +78,9 @@ public partial class App : Application
         window.Show();
 
         // İnternet varsa GitHub'daki son sürümü arka planda denetle ve indir
-        window.ContentRendered += (_, _) =>
+        window.ContentRendered += async (_, _) =>
         {
+            await vm.OfferRecoveryAsync(); // çökme / elektrik kesintisinden kalan kaydedilmemiş çalışma
             vm.AskLibraryFolderOnFirstRun();
             _ = vm.CheckForUpdatesAsync(manual: false);
         };

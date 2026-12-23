@@ -53,6 +53,7 @@ public sealed class PdfExporter(ISymbolCatalog catalog, ILogger logger)
         pdf.Info.Subject = document.Project.MachineName;
         pdf.Info.Creator = "MYG Electrical";
 
+        var links = new List<(PdfPage Page, List<(XRect Rect, int TargetPage)> Links)>();
         foreach (var index in indices)
         {
             var page = document.Pages[index];
@@ -69,6 +70,8 @@ public sealed class PdfExporter(ISymbolCatalog catalog, ILogger logger)
             var pdfPage = pdf.AddPage();
             pdfPage.Width = XUnit.FromMillimeter(paperW);
             pdfPage.Height = XUnit.FromMillimeter(paperH);
+            // Yer imi: PDF okuyucunun kenar çubuğunda sayfa listesi (sahada tablette hızlı gezinme)
+            pdf.Outlines.Add(BookmarkTitle(index, page), pdfPage, opened: false);
 
             using var gfx = XGraphics.FromPdfPage(pdfPage);
             gfx.ScaleTransform(GeometryConstants.PointPerMm);
@@ -80,9 +83,33 @@ public sealed class PdfExporter(ISymbolCatalog catalog, ILogger logger)
             composer.ComposeWires(page, network.Wires[page], sink);
             composer.PanelScale = page.PanelScale;
             composer.ComposeObjects(page.Objects, sink, SceneComposerOptions.Print);
+            links.Add((pdfPage, sink.Links));
         }
 
+        // Çapraz referans bağlantıları: hedef sayfa dışa aktarılan sayfalar arasındaysa tıklanabilir
+        var pdfNumber = indices.Select((docIndex, i) => (docIndex, i)).ToDictionary(x => x.docIndex + 1, x => x.i + 1);
+        foreach (var (pdfPage, pageLinks) in links)
+        {
+            var heightPt = pdfPage.Height.Point;
+            foreach (var (rect, target) in pageLinks)
+            {
+                if (pdfNumber.TryGetValue(target, out var number))
+                {
+                    // PDF koordinatı: köken sol alt
+                    pdfPage.AddDocumentLink(new PdfRectangle(new XPoint(rect.Left, heightPt - rect.Bottom), new XPoint(rect.Right, heightPt - rect.Top)), number);
+                }
+            }
+        }
+
+        if (indices.Count > 1)
+        {
+            pdf.PageMode = PdfPageMode.UseOutlines;
+        }
         pdf.Save(output);
         return warnings;
     }
+
+    /// <summary>Yer imi başlığı: "3 — Motorlar" (sayfa numarası proje sırası).</summary>
+    public static string BookmarkTitle(int index, Page page) =>
+        string.IsNullOrWhiteSpace(page.Name) ? $"{index + 1}" : $"{index + 1} — {page.Name.Trim()}";
 }

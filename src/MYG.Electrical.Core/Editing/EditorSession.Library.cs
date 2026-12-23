@@ -27,6 +27,48 @@ public sealed partial class EditorSession
     }
 
     /// <summary>
+    /// Kanal tablosundan toplu pin işlev yazısı: cihaz başına tek komut, hepsi tek geri alma adımı.
+    /// Değişen kanal sayısını döndürür.
+    /// </summary>
+    public int SetPinTexts(IEnumerable<(Model.DeviceObject Device, string PinId, string Text)> changes)
+    {
+        var groups = changes
+            .Select(c => (c.Device, c.PinId, Text: c.Text.Trim()))
+            .Where(c => c.Device.PinText(c.PinId) != c.Text)
+            .GroupBy(c => c.Device)
+            .ToList();
+        if (groups.Count == 0)
+        {
+            return 0;
+        }
+        var count = 0;
+        using (BeginBatch("Kanal işlevleri"))
+        {
+            foreach (var g in groups)
+            {
+                var d = g.Key;
+                var before = new Dictionary<string, string>(d.PinTexts);
+                var after = new Dictionary<string, string>(d.PinTexts);
+                foreach (var (_, pinId, text) in g)
+                {
+                    if (text.Length == 0)
+                    {
+                        after.Remove(pinId);
+                    }
+                    else
+                    {
+                        after[pinId] = text;
+                    }
+                    count++;
+                }
+                var page = Document.Pages.FirstOrDefault(p => p.Objects.Contains(d)) ?? ActivePage;
+                Execute(new SetPropertyCommand<Dictionary<string, string>>($"Kanal işlevleri {d.Reference}", v => d.PinTexts = v, before, after, d, page), [d.Id]);
+            }
+        }
+        return count;
+    }
+
+    /// <summary>
     /// Kütüphanede düzenlenen cihazın ticari bilgilerini projede o şablondan konmuş cihazlara uygular
     /// (üretici, model, sipariş no, kategori, katalog). Açıklama yalnızca projede değiştirilmediyse güncellenir.
     /// Kimlik değiştiyse (yerleşik cihazın kullanıcı kopyası) cihazlar yeni şablona bağlanır.
