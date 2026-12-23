@@ -470,6 +470,18 @@ numaraları ve çapraz referanslar yeni çerçeveye göre yeniden hesaplanır).
   tıklayınca ilgili sayfa açılır ve nesneler seçilir; hatalı/uyarılı nesneler çizimde kırmızı çerçevelenir.
   **DRC elektriksel güvenlik veya mevzuat uygunluğu sertifikası değildir**; kesit, koruma seçimi ve
   standartlara uygunluk ayrıca doğrulanmalıdır.
+- **Kesit denetimi** (DRC içinde): koruma anma akımı telin akım taşıma kapasitesini (Iz) aşmamalı. Iz değerleri
+  EN 60204-1 Tablo 6, **B2** döşeme (kanal içi kablo / pano kablo kanalı), 40 °C, PVC yalıtımlı bakır: 0,75 mm² 8,5 A ·
+  1 mm² 10,1 A · 1,5 mm² 13,1 A · 2,5 mm² 17,4 A · 4 mm² 23 A · 6 mm² 30 A · 10 mm² 40 A · 16 mm² 54 A · 25 mm² 70 A.
+  35 mm² ve üstü denetlenmez. Tel kesiti tel özelliğinden ya da geçtiği çok damarlı kablodan alınır; kesiti girilmemiş
+  teller denetlenmez. Kurallar:
+  - **DRC-CS-01** otomatik sigortanın "Anma akımı" bağlı en ince telin Iz'sinden büyük (uyarı).
+  - **DRC-CS-02** motor koruma şalterinin "Ayar" değeri (girilmemişse "Ayar aralığı" üstü, bilgi düzeyinde) Iz'den büyük.
+    Gerçek ayarı cihaz özelliklerinde **Ayar** adlı özelliğe yazın (ör. "11A").
+  - **DRC-CS-03** motorun "Akım" değeri motora bağlı telin Iz'sinden büyük (uyarı).
+  - **DRC-CS-04** tel kesiti klemensin "Kesit" değerinden büyük (uyarı).
+  B1/C/E döşemede, farklı sıcaklıkta ya da gruplamada (ör. aynı kanalda çok kablo) Iz değişir; denetim en sık durumu
+  esas alır, son karar tasarımcınındır.
 - **Raporlar → Tüm raporlar (Excel):** cihaz listesi, malzeme listesi, klemens planı, kablo listesi ve PLC G/Ç
   listesi tek .xlsx dosyasında (her biri ayrı sayfa). Tek tek CSV de alınabilir.
 - Alt paneldeki **Mesajlar**, **Çapraz referanslar** ve **Proje bilgisi** sekmeleri; panel **Görünüm → Alt

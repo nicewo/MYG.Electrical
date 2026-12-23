@@ -52,6 +52,7 @@ public static class DrcEngine
         CheckPotentials(network, findings);
         CheckPageLinks(doc, network, findings);
         CheckCables(doc, network, findings);
+        ConductorChecks.Run(doc, network, findings);
 
         return findings
             .OrderBy(f => f.Severity)
