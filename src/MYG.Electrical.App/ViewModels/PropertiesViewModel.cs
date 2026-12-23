@@ -242,6 +242,38 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 Out.Add(new NumberRow("Uzunluk", () => l.Start.DistanceTo(l.End), null));
                 break;
 
+            case CableObject cbl:
+            {
+                Header = $"Kablo {cbl.Reference}";
+                TextRow Str(string label, Func<string> get, Action<string> set) => new(label, get, v => Set(label, get, set, v.Trim()));
+                Out.Add(Str("Etiket", () => cbl.Reference, v => cbl.Reference = v));
+                Out.Add(Str("Kablo tipi", () => cbl.CableType, v => cbl.CableType = v));
+                Out.Add(Num("Damar sayısı", () => cbl.Cores, v => cbl.Cores = Math.Clamp((int)Math.Round(v), 1, 99)));
+                Out.Add(new BoolRow("Yeşil-sarı damarlı (G)", () => cbl.HasPe, v => Set("Yeşil-sarı", () => cbl.HasPe, x => cbl.HasPe = x, v)));
+                Out.Add(Str("Kesit (mm²)", () => cbl.CrossSection, v => cbl.CrossSection = v));
+                Out.Add(new BoolRow("Ekranlı (CY)", () => cbl.Shielded, v => Set("Ekranlı", () => cbl.Shielded, x => cbl.Shielded = x, v)));
+                Out.Add(new ChoiceRow("Damar adları", ["Renkli (BN BK GY…)", "Numaralı (1 2 3…)"],
+                    () => cbl.CoreScheme == CableCoreScheme.Colors ? "Renkli (BN BK GY…)" : "Numaralı (1 2 3…)",
+                    v => Set("Damar adları", () => cbl.CoreScheme, x => cbl.CoreScheme = x, v.StartsWith("Renkli", StringComparison.Ordinal) ? CableCoreScheme.Colors : CableCoreScheme.Numbers)));
+                Out.Add(Str("Uzunluk (m)", () => cbl.Length, v => cbl.Length = v));
+                Out.Add(Str("Nereden", () => cbl.FromText, v => cbl.FromText = v));
+                Out.Add(Str("Nereye", () => cbl.ToText, v => cbl.ToText = v));
+                Out.Add(Str("Açıklama", () => cbl.Description, v => cbl.Description = v));
+                var page = s.Document.Pages.FirstOrDefault(p => p.Objects.Contains(cbl)) ?? s.ActivePage;
+                var cores = Core.Network.CableCores.Of(s.Document, s.Network, page, cbl);
+                Out.Add(new SectionRow($"Damarlar ({cbl.Specification}: {cores.Count(c => !c.IsSpare)} kullanılan, {cores.Count(c => c.IsSpare)} yedek)"));
+                foreach (var core in cores)
+                {
+                    var target = core.Wire is null ? "yedek" : $"{Core.Reports.ProjectReports.EndName(s.Document, core.Wire.From)} → {Core.Reports.ProjectReports.EndName(s.Document, core.Wire.To)}";
+                    Out.Add(new TextRow(core.Name, () => target, null));
+                }
+                Out.Add(Num("X1", () => cbl.X1, v => cbl.X1 = v));
+                Out.Add(Num("Y1", () => cbl.Y1, v => cbl.Y1 = v));
+                Out.Add(Num("X2", () => cbl.X2, v => cbl.X2 = v));
+                Out.Add(Num("Y2", () => cbl.Y2, v => cbl.Y2 = v));
+                break;
+            }
+
             case RectangleObject r:
                 Header = "Dikdörtgen";
                 Out.Add(Num("X", () => r.X, v => r.X = v));

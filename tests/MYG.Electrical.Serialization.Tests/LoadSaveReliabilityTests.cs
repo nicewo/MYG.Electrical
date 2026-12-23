@@ -28,6 +28,7 @@ public class LoadSaveReliabilityTests
         ["panelLink"] = () => new PanelLinkObject { X1 = 50, Y1 = 60, X2 = 90, Y2 = 80, Count = 3, From = "-Q1", To = "-K1" },
         ["panelLink"] = () => new PanelLinkObject { X1 = 50, Y1 = 60, X2 = 90, Y2 = 80, Count = 3, From = "-Q1", To = "-K1" },
         ["panelDimension"] = () => new PanelDimensionObject { X1 = 30, Y1 = 20, X2 = 190, Y2 = 20, ValueMm = 800 },
+        ["cable"] = () => new CableObject { X1 = 40, Y1 = 90, X2 = 80, Y2 = 90, Reference = "-W3", CableType = "ÖLFLEX CLASSIC 110", Cores = 5, HasPe = true, CrossSection = "2,5", Length = "18", Shielded = true, CoreScheme = CableCoreScheme.Numbers, FromText = "Pano", ToText = "Motor", Description = "Konveyör" },
         ["junction"] = () => new JunctionObject { X = 11, Y = 12, Shape = JunctionShape.Tee, Rotation = 270, Size = 2, Visible = false },
         ["image"] = () => new ImageObject
         {

@@ -217,7 +217,7 @@ public class AcceptanceTests
         {
             var wb = doc.WorkbookPart!;
             var sheets = wb.Workbook!.Sheets!.Elements<Sheet>().Select(x => x.Name!.Value).ToList();
-            Assert.Equal(["Cihaz listesi", "Malzeme listesi", "Klemens planı", "Kablo listesi", "PLC G-Ç listesi", "Kablo etiketleri"], sheets);
+            Assert.Equal(["Cihaz listesi", "Malzeme listesi", "Klemens planı", "Kablo listesi", "PLC G-Ç listesi", "Kablo etiketleri", "Kablo planı"], sheets);
             var first = wb.WorksheetParts.First().Worksheet!.Descendants<Cell>().First();
             Assert.Equal(CellValues.InlineString, first.DataType!.Value);
         }

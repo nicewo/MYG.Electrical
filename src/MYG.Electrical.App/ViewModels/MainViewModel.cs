@@ -1345,6 +1345,7 @@ public sealed partial class MainViewModel : ObservableObject
         EditorTool.DevicePin => $"Pin {PendingPin?.Name}: tıklayın · sonraki ad kendiliğinden artar (X0 → X1, I0.7 → I1.0) · R: yön · Esc: bitir",
         EditorTool.DeviceBox => "Cihaz kutusu: iki köşeye tıklayın · sonra pinleri ekleyin, hepsini seçip 'Seçimden cihaz oluştur'",
         EditorTool.Potential => $"Potansiyel {PendingConnectorName}: hattın başına tıklayın · R: yön · ad/tür sağ panelden",
+        EditorTool.Cable => "Kablo: tellerin üzerinden çapraz, başlangıç ve bitişe tıklayın — kestiği teller damar olur (Esc: iptal)",
         EditorTool.PageLink => $"Sayfa bağlantısı '{PendingConnectorName}': aynı adlı bağlantılar birleşir · R: yön",
         EditorTool.PanelRail => "DIN ray: başlangıç ve bitiş noktasına tıklayın (yatay/düşey) · Esc: iptal",
         EditorTool.PanelDuct => $"Kablo kanalı {Session.PanelDuct.Label}: başlangıç ve bitiş noktasına tıklayın · Esc: iptal",

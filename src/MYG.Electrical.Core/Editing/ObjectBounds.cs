@@ -16,6 +16,7 @@ public static class ObjectBounds
         PanelBox p => p.Bounds,
         PanelDimensionObject d => Rect2D.FromPoints(d.Start, d.End).Inflate(2),
         PanelLinkObject k => Rect2D.FromPoints(k.Start, k.End).Inflate(1),
+        CableObject c => CableBounds(c),
         ImageObject i => i.Bounds,
         TextObject t => TextBounds(t),
         FieldObject f => FieldBounds(f, null),
@@ -24,6 +25,16 @@ public static class ObjectBounds
         SymbolObject s => SymbolBounds(s, catalog),
         _ => Rect2D.Empty,
     };
+
+    /// <summary>Kablo etiketinin yaklaşık alanı (bitiş ucunda iki satır).</summary>
+    private static Rect2D CableLabel(CableObject c)
+    {
+        var right = c.End.X >= c.Start.X;
+        const double w = 30, h = 7;
+        return right ? new Rect2D(c.End.X + 1, c.End.Y - 3, w, h) : new Rect2D(c.End.X - 1 - w, c.End.Y - 3, w, h);
+    }
+
+    private static Rect2D CableBounds(CableObject c) => Rect2D.FromPoints(c.Start, c.End).Union(CableLabel(c));
 
     public static Rect2D SymbolBounds(SymbolObject s, ISymbolCatalog catalog)
     {
@@ -95,6 +106,7 @@ public static class ObjectBounds
         PanelEnclosureObject e => HitRectangleOutline(e.Bounds, p, tolerance),
         PanelDimensionObject d => CoordinateTransform.DistanceToSegment(p, d.Start, d.End) <= tolerance + 1,
         PanelLinkObject k => CoordinateTransform.DistanceToSegment(p, k.Start, k.End) <= tolerance + 0.5,
+        CableObject c => CoordinateTransform.DistanceToSegment(p, c.Start, c.End) <= tolerance + 0.5 || CableLabel(c).Inflate(tolerance).Contains(p),
         JunctionObject j => JunctionBounds(j).Inflate(tolerance).Contains(p),
         _ => Get(obj, catalog).Inflate(tolerance).Contains(p),
     };

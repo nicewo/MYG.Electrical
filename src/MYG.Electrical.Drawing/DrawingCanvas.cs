@@ -552,7 +552,7 @@ public sealed partial class DrawingCanvas : FrameworkElement
             dc.DrawRectangle(crossing ? CrossingFill : RubberFill, crossing ? CrossingPen : RubberPen, ScreenRect(Rect2D.FromPoints(rs, _cursorWorld), 0));
         }
 
-        if ((ActiveTool is EditorTool.Line or EditorTool.Rectangle or EditorTool.Text or EditorTool.PanelRail or EditorTool.PanelDuct or EditorTool.PanelDimension || ActiveTool.IsPlacementTool()) && IsMouseOver)
+        if ((ActiveTool is EditorTool.Line or EditorTool.Cable or EditorTool.Rectangle or EditorTool.Text or EditorTool.PanelRail or EditorTool.PanelDuct or EditorTool.PanelDimension || ActiveTool.IsPlacementTool()) && IsMouseOver)
         {
             var snapped = Session.Snap(_cursorWorld);
             var s = ToScreen(snapped);
@@ -561,7 +561,7 @@ public sealed partial class DrawingCanvas : FrameworkElement
 
             if (_shapeStart is { } start)
             {
-                if (ActiveTool == EditorTool.Line)
+                if (ActiveTool is EditorTool.Line or EditorTool.Cable)
                 {
                     dc.DrawLine(PreviewPen, ToScreen(start), s);
                 }
@@ -766,6 +766,7 @@ public sealed partial class DrawingCanvas : FrameworkElement
                 break;
 
             case EditorTool.Line:
+            case EditorTool.Cable:
             case EditorTool.Rectangle:
             case EditorTool.DeviceBox:
             case EditorTool.PanelRail:
@@ -783,6 +784,10 @@ public sealed partial class DrawingCanvas : FrameworkElement
                         {
                             case EditorTool.PanelRail:
                                 session.AddPanelRail(start, snapped);
+                                break;
+                            case EditorTool.Cable:
+                                session.AddCable(start, snapped);
+                                ActiveTool = EditorTool.Select; // özellikler panelinde tip/kesit/uzunluk girilir
                                 break;
                             case EditorTool.PanelDuct:
                                 session.AddPanelDuct(start, snapped);

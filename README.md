@@ -92,6 +92,8 @@ Program arayüzü (örnek projelerle; `tools/screenshots.ps1` ile yeniden üreti
   listesini Excel'den yapıştırın (sırayla ya da adres sütunuyla); TIA Portal etiket tablosu (.xlsx) ve sembol listesi
   (CSV, ISPSoft/HMI) olarak PLC programcısına aktarın. Sahada basılan **devreye alma G/Ç test listesi** (PDF): her
   kanal için işaret kutusu, test yöntemi, not; yedekler ve imza.
+- **Çok damarlı kablo (W):** tellerin üzerinden çapraz çizgi; kestiği teller damar olur, renkler HD 308 sırasıyla (PE →
+  yeşil-sarı), kablo planı, malzeme listesinde metre, DRC (fazla tel, yeşil-sarısız kabloda PE).
 - **Güvenli çalışma:** son açılan projeler, 3 dakikada bir kurtarma kopyası (elektrik kesintisi/çökmede açılışta sorar),
   PDF'te sayfa yer imleri ve tıklanabilir çapraz referanslar (/5.3'e dokun → o sayfa).
 - Semboller **JSON**: kendi sembolünüzü kütüphane klasöründe `Symbols\*.json` dosyasına ekleyin, kod değişmez

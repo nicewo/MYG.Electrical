@@ -22,6 +22,7 @@ namespace MYG.Electrical.Core.Model;
 [JsonDerivedType(typeof(PanelDeviceObject), "panelDevice")]
 [JsonDerivedType(typeof(PanelDimensionObject), "panelDimension")]
 [JsonDerivedType(typeof(PanelLinkObject), "panelLink")]
+[JsonDerivedType(typeof(CableObject), "cable")]
 public abstract class DrawingObject
 {
     public Guid Id { get; set; } = Guid.NewGuid();

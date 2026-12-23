@@ -34,6 +34,7 @@ yalnızca çizim alanı etkinken çalışır; özellik panelinde yazı yazarken 
 |---|---|
 | S | Seç |
 | L | Çizgi |
+| W | Kablo (çok damarlı) — tellerin üzerinden çapraz çizin |
 | T | Metin |
 | D | Dirsek (90° bağlantı noktası) |
 | J | T bağlantı |

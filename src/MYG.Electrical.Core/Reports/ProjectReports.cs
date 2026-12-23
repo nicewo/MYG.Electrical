@@ -19,6 +19,7 @@ public enum ReportKind
     CableList,
     PlcIoList,
     WireMarkers,
+    CablePlan,
     PanelBom,
     PanelCutList,
     PanelWires,
@@ -37,6 +38,7 @@ public static class ProjectReports
         ReportKind.TerminalPlan => "Klemens plani",
         ReportKind.CableList => "Kablo listesi",
         ReportKind.WireMarkers => "Kablo etiketleri",
+        ReportKind.CablePlan => "Kablo plani",
         ReportKind.PanelBom => "Pano malzeme listesi",
         ReportKind.PanelCutList => "Ray ve kanal kesim listesi",
         ReportKind.PanelWires => "Pano kablo listesi",
@@ -53,6 +55,7 @@ public static class ProjectReports
         ReportKind.TerminalPlan => TerminalPlan(doc, network, catalog),
         ReportKind.CableList => CableList(doc, network),
         ReportKind.WireMarkers => WireMarkers(doc, network),
+        ReportKind.CablePlan => CablePlan(doc, network),
         ReportKind.PanelBom => Cabinet.PanelReports.Bom(doc),
         ReportKind.PanelCutList => Cabinet.PanelReports.CutList(doc),
         ReportKind.PanelWires => Cabinet.PanelReports.Wires(doc, network),
@@ -101,6 +104,19 @@ public static class ProjectReports
                     r.Manufacturer, r.Model, r.OrderNumber, string.Join(", ", g.Select(x => x.Reference).Order(NaturalComparer.Instance)),
                 ];
             }).ToList();
+        // Kablolar: aynı tip ve kesit bir satır, adet = toplam metre (uzunluğu girilmemişse kablo sayısı)
+        foreach (var g in doc.Pages.SelectMany(p => p.Objects.OfType<CableObject>())
+                     .GroupBy(c => (c.CableType.Trim().ToUpperInvariant(), c.Specification.ToUpperInvariant()))
+                     .OrderBy(g => g.Key.Item1, StringComparer.CurrentCultureIgnoreCase).ThenBy(g => g.Key.Item2, StringComparer.Ordinal))
+        {
+            var c = g.First();
+            var meters = g.Select(x => double.TryParse(x.Length.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var m) ? m : (double?)null).ToList();
+            var quantity = meters.All(m => m is not null)
+                ? $"{meters.Sum()!.Value.ToString("0.#", CultureInfo.InvariantCulture)} m"
+                : $"{g.Count()} kablo";
+            rows.Add([(rows.Count + 1).ToString(CultureInfo.InvariantCulture), quantity,
+                $"Kablo {c.Specification}".Trim(), "", c.CableType, "", string.Join(", ", g.Select(x => x.Reference).Order(NaturalComparer.Instance))]);
+        }
         return new("Malzeme listesi", ["Sıra", "Adet", "Açıklama", "Üretici", "Model", "Sipariş no", "Etiketler"], rows);
     }
 
@@ -136,6 +152,7 @@ public static class ProjectReports
     public static ReportTable CableList(ProjectDocument doc, ProjectNetwork network)
     {
         var rows = new List<IReadOnlyList<string>>();
+        var cores = CableCores.ByWire(doc, network);
         foreach (var page in doc.Pages)
         {
             if (!network.Wires.TryGetValue(page, out var wires))
@@ -148,13 +165,38 @@ public static class ProjectReports
                 var potential = network.PotentialOf(w);
                 rows.Add(
                 [
-                    data?.Number ?? "", EndName(doc, w.From), EndName(doc, w.To), potential?.Name ?? "", network.WireColor(page, w),
-                    data?.CrossSection ?? "", data?.CableType ?? "", network.LocationOf(page, Math.Min(w.Start.X, w.End.X)).ToString(),
+                    data?.Number ?? "", EndName(doc, w.From), EndName(doc, w.To), potential?.Name ?? "",
+                    cores.TryGetValue(w, out var core) && (data?.Color ?? "").Length == 0 ? core.Name : network.WireColor(page, w),
+                    data is { CrossSection.Length: > 0 } ? data.CrossSection : core is not null ? core.Cable.CrossSection : "",
+                    core is not null ? $"{core.Cable.Reference} {core.Cable.Specification}" : data?.CableType ?? "", network.LocationOf(page, Math.Min(w.Start.X, w.End.X)).ToString(),
                     data?.Description ?? "",
                 ]);
             }
         }
         return new("Kablo listesi", ["Kablo no", "Kaynak", "Hedef", "Potansiyel", "Renk", "Kesit", "Kablo tipi", "Konum", "Açıklama"], rows);
+    }
+
+    /// <summary>
+    /// Kablo planı (çok damarlı kablolar): her damar bir satır — kablo, tip, damar/kesit, uzunluk, nereden-nereye, damar adı,
+    /// iki ucun bağlandığı cihaz pini, potansiyel ve şemadaki yeri. Kullanılmayan damarlar "yedek" satırı.
+    /// </summary>
+    public static ReportTable CablePlan(ProjectDocument doc, ProjectNetwork network)
+    {
+        var rows = new List<IReadOnlyList<string>>();
+        foreach (var (page, cable, cores) in CableCores.All(doc, network).OrderBy(x => x.Cable.Reference, NaturalComparer.Instance))
+        {
+            foreach (var c in cores)
+            {
+                rows.Add(
+                [
+                    cable.Reference, cable.CableType, cable.Specification, cable.Length, cable.FromText, cable.ToText, c.Name,
+                    c.Wire is null ? "yedek" : EndName(doc, c.Wire.From), c.Wire is null ? "" : EndName(doc, c.Wire.To),
+                    c.Wire is null ? "" : network.PotentialOf(c.Wire)?.Name ?? "",
+                    network.LocationOf(page, c.At?.X ?? cable.X1).ToString(),
+                ]);
+            }
+        }
+        return new("Kablo planı", ["Kablo", "Tip", "Damar x kesit", "Uzunluk (m)", "Nereden", "Nereye", "Damar", "Kaynak", "Hedef", "Potansiyel", "Konum"], rows);
     }
 
     /// <summary>
@@ -256,7 +298,7 @@ public static class ProjectReports
             .Where(n => !string.IsNullOrEmpty(n))
             .Distinct());
 
-    private static string EndName(ProjectDocument doc, PinRef pin)
+    public static string EndName(ProjectDocument doc, PinRef pin)
     {
         var obj = doc.Pages.Select(p => p.Find(pin.OwnerId)).FirstOrDefault(o => o is not null);
         return obj switch

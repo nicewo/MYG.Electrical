@@ -242,6 +242,7 @@
             <MenuItem Header="Çi_zim">
                 <MenuItem Header="Seç" Command="{Binding SetToolCommand}" CommandParameter="Select" InputGestureText="S" />
                 <MenuItem Header="Çizgi" Command="{Binding SetToolCommand}" CommandParameter="Line" InputGestureText="L" />
+                <MenuItem Header="Kablo (çok damarlı, tellerin üzerinden çapraz)" Command="{Binding SetToolCommand}" CommandParameter="Cable" InputGestureText="W" />
                 <MenuItem Header="Dikdörtgen" Command="{Binding SetToolCommand}" CommandParameter="Rectangle" />
             </MenuItem>
             <MenuItem Header="Pa_no">
@@ -330,6 +331,7 @@
                 <MenuItem Header="PLC G/Ç listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PlcIoList" />
                 <MenuItem Header="Devreye alma G/Ç test listesi (PDF / Excel)…" Command="{Binding IoTestCommand}" />
                 <MenuItem Header="Kablo etiketleri — etiket yazıcısı için (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="WireMarkers" />
+                <MenuItem Header="Kablo planı — çok damarlı kablolar (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="CablePlan" />
             </MenuItem>
             <MenuItem Header="_Araçlar">
                 <MenuItem Header="Renk ayarları…" Command="{Binding OpenColorSettingsCommand}" />
@@ -744,6 +746,7 @@
                                         <KeyBinding Key="PageUp" Command="{Binding PreviousPageCommand}" />
                                         <KeyBinding Key="S" Command="{Binding SetToolCommand}" CommandParameter="Select" />
                                         <KeyBinding Key="L" Command="{Binding SetToolCommand}" CommandParameter="Line" />
+                                        <KeyBinding Key="W" Command="{Binding SetToolCommand}" CommandParameter="Cable" />
                                         <KeyBinding Key="T" Command="{Binding SetToolCommand}" CommandParameter="Text" />
                                         <KeyBinding Key="J" Command="{Binding SetToolCommand}" CommandParameter="Tee" />
                                         <KeyBinding Key="D" Command="{Binding SetToolCommand}" CommandParameter="Angle" />

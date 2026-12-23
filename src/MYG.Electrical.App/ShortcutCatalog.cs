@@ -21,6 +21,7 @@ public static class ShortcutCatalog
         ("Düzen", "Shift + ok tuşları", "Seçimi 1 mm kaydır"),
         ("Araçlar", "S", "Seç"),
         ("Araçlar", "L", "Çizgi"),
+        ("Araçlar", "W", "Kablo (çok damarlı) — tellerin üzerinden çapraz çizin"),
         ("Araçlar", "T", "Metin"),
         ("Araçlar", "D", "Dirsek (90° bağlantı noktası)"),
         ("Araçlar", "J", "T bağlantı"),

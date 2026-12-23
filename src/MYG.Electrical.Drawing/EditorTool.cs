@@ -33,6 +33,9 @@ public enum EditorTool
     /// <summary>Cihaz tasarımı: kesikli cihaz/PLC kutusu (iki köşe).</summary>
     DeviceBox,
 
+    /// <summary>Çok damarlı kablo tanımı: tellerin üzerinden çapraz çizgi (iki nokta); kestiği teller damar olur.</summary>
+    Cable,
+
     /// <summary>Pano yerleşimi: DIN ray (iki nokta).</summary>
     PanelRail,
 

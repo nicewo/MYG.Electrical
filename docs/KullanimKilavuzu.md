@@ -300,6 +300,26 @@ verir, kullanıcı cihazları o açılışta gelmez; projeler yine açılır (ku
 **Araçlar → Kütüphane klasörünü aç** klasörü Explorer'da açar. Eski sürümlerin `kullanici.json` dosyaları
 okunmaya devam eder; içlerindeki bir cihaz düzenlenince kendi dosyasına taşınır.
 
+## 5f. Çok damarlı kablolar (motor, sensör, sahaya giden kablolar)
+
+- **Çizim → Kablo** (kısayol **W**): kablonun telleri üzerinden **çapraz** bir çizgi çizin (başlangıç ve bitişe
+  tıklayın). Çizginin kestiği her tel kablonun bir damarı olur. Etiket (-W1, -W2…) sıradaki boş numaradır; damar
+  sayısı kesilen tel sayısı, kesilenler arasında PE varsa **G** tipi (yeşil-sarı damarlı) seçilir.
+- Kablo seçiliyken sağ panelde: tip (ÖLFLEX CLASSIC 110, NYAF, LiYCY…), damar sayısı, yeşil-sarı (G/x), kesit,
+  ekranlı (CY), uzunluk (m), nereden / nereye, damar adları (renkli ya da numaralı). Altında her damarın hangi
+  uçlar arasında olduğu ve yedek damarlar listelenir.
+- **Damar renkleri** HD 308 S2 (IEC 60445) sırasıyla, çizgi boyunca soldan sağa / yukarıdan aşağıya verilir; PE teli
+  her zaman GNYE (yeşil-sarı) damara gider, yeşil-sarı damar hiçbir zaman faz/sinyal teli olmaz:
+  3G: GNYE BN BU · 4G: GNYE BN BK GY · 5G: GNYE BN BK GY BU · 2x: BU BN · 3x: BN BK GY · 4x: BU BN BK GY · 5x: BU BN BK GY BK.
+  5'ten çok damarda (ya da "Numaralı" seçilince) 1, 2, 3… + GNYE.
+- Şemada çizginin ucunda "-W1" ve "tip 4G2,5 12,5 m (+1 yedek)", her kesişmede damar adı yazılır.
+- **Raporlar → Kablo planı (CSV)** (ve "Tüm raporlar" Excel'inde ayrı sayfa): her damar bir satır — kablo, tip,
+  damar x kesit, uzunluk, nereden/nereye, damar, kaynak, hedef, potansiyel, konum; kullanılmayan damar "yedek".
+- **Malzeme listesi**: aynı tip ve kesitteki kablolar tek satır, adet toplam metre (uzunluk girilmemişse kablo sayısı).
+- **Kablo listesi** (tel listesi): kablodan geçen tellerde "Kablo tipi" sütunu "-W1 4G2,5", renk damar rengi.
+- **DRC**: damar sayısından fazla tel (hata), PE teli var ama kablo yeşil-sarısız (uyarı), hiç tel kesmeyen kablo
+  (uyarı), aynı etiketli iki kablo (hata).
+
 ## 5b. Potansiyeller, sayfa bağlantıları, kablo numaraları
 
 - **Ekle → Potansiyel** (L1, L2, L3, N, PE, +24V, 0V, diğer): hattın başına koyun. Ad ve tür bağlı kablolara geçer;

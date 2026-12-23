@@ -51,6 +51,7 @@ public static class DrcEngine
         CheckReferences(doc, network, catalog, findings);
         CheckPotentials(network, findings);
         CheckPageLinks(doc, network, findings);
+        CheckCables(doc, network, findings);
 
         return findings
             .OrderBy(f => f.Severity)
@@ -255,6 +256,40 @@ public static class DrcEngine
                         page, [link.Id], Loc(network, page, link)));
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Kablolar: damar sayısından fazla tel (DRC-CBL-01, hata), PE teli var ama kablo yeşil-sarısız ya da PE damarına
+    /// PE olmayan tel (DRC-CBL-02), hiç tel kesmeyen kablo (DRC-CBL-03), aynı etiketli iki kablo (DRC-CBL-04).
+    /// </summary>
+    private static void CheckCables(ProjectDocument doc, ProjectNetwork network, List<DrcFinding> f)
+    {
+        foreach (var (page, cable, cores) in CableCores.All(doc, network))
+        {
+            var loc = Loc(network, page, cable);
+            var wires = cores.Count(c => !c.IsSpare);
+            if (cores.Any(c => c.Name == "?"))
+            {
+                f.Add(new(DrcSeverity.Error, "DRC-CBL-01",
+                    $"{cable.Reference}: {wires} tel kesiyor ama kablo {cable.Specification} ({cable.Cores} damar); damar sayısını artırın.", page, [cable.Id], loc));
+            }
+            if (!cable.HasPe && cores.Any(c => c.Wire is not null && CableCores.IsPe(doc, network, c.Wire)))
+            {
+                f.Add(new(DrcSeverity.Warning, "DRC-CBL-02",
+                    $"{cable.Reference}: PE teli kablodan geçiyor ama kablo yeşil-sarı damarsız ({cable.Specification}); 'G' tipi seçin.", page, [cable.Id], loc));
+            }
+            if (wires == 0)
+            {
+                f.Add(new(DrcSeverity.Warning, "DRC-CBL-03", $"{cable.Reference}: kablo çizgisi hiçbir teli kesmiyor.", page, [cable.Id], loc));
+            }
+        }
+        foreach (var g in doc.Pages.SelectMany(p => p.Objects.OfType<CableObject>().Select(c => (Page: p, Cable: c)))
+                     .GroupBy(x => x.Cable.Reference.Trim(), StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
+        {
+            var first = g.First();
+            f.Add(new(DrcSeverity.Error, "DRC-CBL-04", $"{g.Key}: aynı etiketli {g.Count()} kablo var.",
+                first.Page, g.Select(x => x.Cable.Id).ToList(), Loc(network, first.Page, first.Cable)));
         }
     }
 }

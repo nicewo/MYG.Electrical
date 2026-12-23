@@ -113,6 +113,9 @@ public sealed partial class SceneComposer(ISymbolCatalog catalog, Func<string, R
             case PanelLinkObject link:
                 ComposePanelLink(link, sink);
                 break;
+            case CableObject cable:
+                ComposeCable(cable, sink);
+                break;
             case PanelDimensionObject dim:
                 DrawPanelDimension(sink, dim.Start, dim.End, 0, FormatMm(dim.ValueMm));
                 break;
@@ -555,4 +558,39 @@ public sealed partial class SceneComposer(ISymbolCatalog catalog, Func<string, R
         new(@"\{(Reference|Description|Pin|CrossReference)(?::([^}]+))?\}", System.Text.RegularExpressions.RegexOptions.Compiled);
 
     private IReadOnlyList<string> CrossReferenceLines(DeviceObject d) => Layout.CrossReferenceLines(d);
+
+    /// <summary>
+    /// Kablo tanımı: tellerin üzerinden geçen ince çizgi, bitiş ucunda "-W1" ve "tip 4G2,5 · 25 m"; her kesişmede damar
+    /// adı (BN, BK, GNYE ya da 1, 2…). Yedek damar sayısı etikette "(+1 yedek)".
+    /// </summary>
+    private void ComposeCable(CableObject cable, ISceneSink sink)
+    {
+        sink.DrawLine(cable.Start, cable.End, new StrokeStyle(Colors.Text, 0.25));
+        var right = cable.End.X >= cable.Start.X;
+        var align = right ? TextAlign.Left : TextAlign.Right;
+        var x = cable.End.X + (right ? 1.2 : -1.2);
+        var y = cable.End.Y;
+        var t = Text;
+        sink.DrawText(cable.Reference, new Point2D(x, y), t.ReferenceHeight, Colors.Reference, align, bold: true);
+        IReadOnlyList<Network.CableCore> cores = [];
+        var page = Document?.Pages.FirstOrDefault(p => p.Objects.Contains(cable));
+        if (Network is not null && Document is not null && page is not null)
+        {
+            cores = Core.Network.CableCores.Of(Document, Network, page, cable);
+        }
+        var spare = cores.Count(c => c.IsSpare);
+        var line = string.Join("  ", new[]
+        {
+            string.Join(' ', new[] { cable.CableType.Trim(), cable.Specification }.Where(s => s.Length > 0)),
+            cable.Length.Trim().Length > 0 ? $"{cable.Length.Trim()} m" : "",
+            spare > 0 ? $"(+{spare} yedek)" : "",
+        }.Where(s => s.Length > 0));
+        sink.DrawText(line, new Point2D(x, y + t.ReferenceHeight + 0.6), t.DescriptionHeight, Colors.Text, align);
+        foreach (var core in cores.Where(c => c.At is not null))
+        {
+            var at = core.At!.Value;
+            var color = core.Name == "?" ? Colors.Error : Colors.PinText;
+            sink.DrawText(core.Name, new Point2D(at.X + 0.7, at.Y - t.PinHeight / 2 - 0.7), t.PinHeight, color);
+        }
+    }
 }

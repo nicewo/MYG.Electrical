@@ -145,6 +145,16 @@ public static class ProjectValidator
                     case TextObject t:
                         t.Text ??= string.Empty;
                         break;
+                    case CableObject c:
+                        c.Reference = string.IsNullOrWhiteSpace(c.Reference) ? "-W" : c.Reference;
+                        c.CableType ??= string.Empty;
+                        c.CrossSection ??= string.Empty;
+                        c.Length ??= string.Empty;
+                        c.FromText ??= string.Empty;
+                        c.ToText ??= string.Empty;
+                        c.Description ??= string.Empty;
+                        c.Cores = Math.Clamp(c.Cores, 1, 99);
+                        break;
                     case ImageObject img:
                         var id = string.IsNullOrEmpty(img.RenderResourceId) ? img.SourceResourceId : img.RenderResourceId;
                         if (doc.FindResource(id) is null)
