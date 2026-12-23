@@ -275,12 +275,24 @@
                 <MenuItem Header="Denetim işaretlerini kaldır" Command="{Binding PanelClearMarksCommand}" />
                 <MenuItem Header="Seçili cihazı şemada göster" Command="{Binding ShowInSchematicCommand}" />
                 <MenuItem Header="Seçili cihazı panoda göster" Command="{Binding ShowInPanelCommand}" />
+                <MenuItem Header="Kağıda sığdır (A4, en büyük çizim)" Command="{Binding PanelFitCommand}" />
                 <MenuItem Header="Ölçek">
                     <MenuItem Header="1:1" Command="{Binding PanelScaleCommand}" CommandParameter="1" />
+                    <MenuItem Header="1:1,5" Command="{Binding PanelScaleCommand}" CommandParameter="1.5" />
                     <MenuItem Header="1:2" Command="{Binding PanelScaleCommand}" CommandParameter="2" />
+                    <MenuItem Header="1:2,5" Command="{Binding PanelScaleCommand}" CommandParameter="2.5" />
+                    <MenuItem Header="1:3" Command="{Binding PanelScaleCommand}" CommandParameter="3" />
+                    <MenuItem Header="1:4" Command="{Binding PanelScaleCommand}" CommandParameter="4" />
                     <MenuItem Header="1:5" Command="{Binding PanelScaleCommand}" CommandParameter="5" />
+                    <MenuItem Header="1:6" Command="{Binding PanelScaleCommand}" CommandParameter="6" />
+                    <MenuItem Header="1:7,5" Command="{Binding PanelScaleCommand}" CommandParameter="7.5" />
+                    <MenuItem Header="1:8" Command="{Binding PanelScaleCommand}" CommandParameter="8" />
                     <MenuItem Header="1:10" Command="{Binding PanelScaleCommand}" CommandParameter="10" />
+                    <MenuItem Header="1:12,5" Command="{Binding PanelScaleCommand}" CommandParameter="12.5" />
+                    <MenuItem Header="1:15" Command="{Binding PanelScaleCommand}" CommandParameter="15" />
                     <MenuItem Header="1:20" Command="{Binding PanelScaleCommand}" CommandParameter="20" />
+                    <MenuItem Header="1:25" Command="{Binding PanelScaleCommand}" CommandParameter="25" />
+                    <MenuItem Header="1:30" Command="{Binding PanelScaleCommand}" CommandParameter="30" />
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="Pano malzeme listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelBom" />

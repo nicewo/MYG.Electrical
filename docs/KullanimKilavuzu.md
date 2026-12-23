@@ -340,7 +340,10 @@ okunmaya devam eder; içlerindeki bir cihaz düzenlenince kendi dosyasına taş�
 ## 5k. Kapak dizilimi, kağıt yönü, plaka delik planı
 
 - **Kağıt yönü:** yeni pano sayfası panonun şekline göre açılır: yüksekliği genişliğinden büyük pano **dikey**, geniş
-  pano **yatay** kağıda; ölçek ve A-boyutu buna göre seçilir.
+  pano **yatay** kağıda. Kağıt **A4**'tür (yazıcıdan doğrudan çıksın) ve ölçek panoyu kağıda sığdıran en büyük
+  çizimdir: 1:1, 1:1,5, 1:2, 1:2,5, 1:3, 1:4, 1:5, 1:6, 1:7,5, 1:8, 1:10, 1:12,5, 1:15, 1:20, 1:25, 1:30. Pano A4'e
+  ancak 1:25'ten küçük sığıyorsa A3'e geçilir. Eski projelerdeki A3 pano sayfaları için **Pano → Kağıda sığdır**
+  kağıdı A4'e ve panonun yönüne çevirir, ölçeği yeniden seçer (cihazların gerçek ölçüleri değişmez, tek Ctrl+Z).
 - **Kapak dizilimi:** boş kapak sayfasında Otomatik yerleşim ve **Pano → Kapağı diz** cihazları satırlara dizer:
   HMI / büyük ekran en üstte, sonra DIN ölçü aletleri, sonra sinyal lambaları, en altta butonlar ve seçiciler (acil stop
   satır sonunda). Her satır yatayda ortalı. Atölye pratiği ölçüler: kenarlardan 50 mm, 22 mm cihazlarda en az 40 mm

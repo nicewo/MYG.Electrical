@@ -44,8 +44,14 @@ public static class PanelGeometry
 
     public const double RailWidthMm = 35;
 
-    /// <summary>Kullanılabilir ölçekler (1:n). Hepsi için <see cref="Origin"/> ızgaranın katıdır.</summary>
-    public static readonly double[] Scales = [1, 2, 5, 10, 20];
+    /// <summary>
+    /// Kullanılabilir ölçekler (1:n): ISO 5455 ana dizisi ve ara değerler, çizim kağıdı mümkün olduğunca
+    /// doldursun diye sık. Hepsi için <see cref="Origin"/> ızgaranın katıdır (6·n tam sayı).
+    /// </summary>
+    public static readonly double[] Scales = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10, 12.5, 15, 20, 25, 30];
+
+    /// <summary>Otomatik seçimde A4'te kalınacak en küçük ölçek (bundan küçük çizim okunmaz, A3'e geçilir).</summary>
+    public const double MaxAutoScaleA4 = 25;
 
     /// <summary>Sık kullanılan kablo kanalı ölçüleri.</summary>
     public static readonly DuctSize[] CommonDucts =
@@ -81,28 +87,44 @@ public static class PanelGeometry
         heightMm > widthMm ? PageOrientation.Portrait : PageOrientation.Landscape;
 
     /// <summary>
-    /// Panonun sığacağı en küçük A-boyutu ve en büyük ölçek (en büyük çizim). Kağıt yönü panonun şekline göre
-    /// (<see cref="OrientationFor"/>). Sığmazsa A1 ve 1:20.
+    /// Kağıt ve ölçek: önce A4 (yazıcıdan çıkar), panonun sığdığı en büyük çizim (en küçük ölçek sayısı).
+    /// 1:25'ten küçülmesi gerekirse A3, A2, A1 denenir. Kağıt yönü panonun şekline göre (<see cref="OrientationFor"/>).
     /// </summary>
     public static (PageFormat Format, double Scale) ChooseLayout(double widthMm, double heightMm, FrameStyle frame)
     {
-        PageFormat[] formats = [PageFormat.A3, PageFormat.A2, PageFormat.A1];
+        PageFormat[] formats = [PageFormat.A4, PageFormat.A3, PageFormat.A2, PageFormat.A1];
         var orientation = OrientationFor(widthMm, heightMm);
         foreach (var format in formats)
         {
             var probe = Page.Create("", PageType.PanelLayout, format, orientation);
-            var area = PageLayout.DrawingArea(probe, frame);
-            var availW = area.Right - Origin.X - 15;
-            var availH = area.Bottom - Origin.Y - 14;
-            foreach (var scale in Scales)
+            var limit = format == PageFormat.A4 ? MaxAutoScaleA4 : Scales[^1];
+            if (BestScale(probe, widthMm, heightMm, frame) is { } scale && scale <= limit)
             {
-                if (widthMm / scale <= availW && heightMm / scale <= availH)
-                {
-                    return (format, scale);
-                }
+                return (format, scale);
             }
         }
         return (PageFormat.A1, Scales[^1]);
+    }
+
+    /// <summary>Bu sayfada panonun sığdığı en büyük çizimin ölçeği; hiçbirinde sığmıyorsa null.</summary>
+    public static double? BestScale(Page page, double widthMm, double heightMm, FrameStyle frame)
+    {
+        var (availW, availH) = Available(page, frame);
+        foreach (var scale in Scales)
+        {
+            if (widthMm / scale <= availW && heightMm / scale <= availH)
+            {
+                return scale;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Pano için kağıtta kalan yer (kağıt mm): sol/üstte ölçü çizgisi payı, sağ/altta ölçü yazısı payı.</summary>
+    private static (double W, double H) Available(Page page, FrameStyle frame)
+    {
+        var area = PageLayout.DrawingArea(page, frame);
+        return (area.Right - Origin.X - 15, area.Bottom - Origin.Y - 14);
     }
 
     /// <summary>Yeni pano yerleşim sayfası: ölçek ve kağıt boyu seçilir, pano nesnesi eklenir (henüz projeye değil).</summary>
@@ -231,7 +253,7 @@ public static class PanelGeometry
         {
             return true;
         }
-        var area = PageLayout.DrawingArea(page, frame);
-        return e.RealWidthMm / scale <= area.Right - Origin.X - 15 && e.RealHeightMm / scale <= area.Bottom - Origin.Y - 14;
+        var (w, h) = Available(page, frame);
+        return e.RealWidthMm / scale <= w && e.RealHeightMm / scale <= h;
     }
 }

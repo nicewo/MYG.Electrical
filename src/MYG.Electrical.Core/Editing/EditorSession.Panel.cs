@@ -52,6 +52,35 @@ public sealed partial class EditorSession
         return true;
     }
 
+    /// <summary>
+    /// Etkin pano sayfasını kağıda sığdırır: kağıt A4 (pano 1:25'ten küçülmeden sığmıyorsa A3…), yönü panonun
+    /// şekline göre, ölçek panonun sığdığı en büyük çizim. Tek geri alma adımı. Değişiklik yoksa false.
+    /// </summary>
+    public bool FitPanelToPaper()
+    {
+        if (!IsPanelPage || PanelGeometry.Enclosure(_activePage) is not { } e)
+        {
+            return false;
+        }
+        var page = _activePage;
+        var (format, scale) = PanelGeometry.ChooseLayout(e.RealWidthMm, e.RealHeightMm, Document.Settings.Frame);
+        var orientation = PanelGeometry.OrientationFor(e.RealWidthMm, e.RealHeightMm);
+        var from = PanelGeometry.Scale(page);
+        if (page.Format == format && page.Orientation == orientation && from == scale)
+        {
+            return false;
+        }
+        using (BeginBatch("Kağıda sığdır"))
+        {
+            SetDocumentProperty("Sayfa formatı", () => (page.Format, page.Orientation), v => page.SetFormat(v.Item1, v.Item2), (format, orientation), page);
+            if (from != scale)
+            {
+                Execute(new PanelRescaleCommand(page, from, scale));
+            }
+        }
+        return true;
+    }
+
     public PanelRailObject? AddPanelRail(Point2D a, Point2D b)
     {
         if (!IsPanelPage || PanelGeometry.CreateRail(_activePage, a, b, PanelRail) is not { } rail)

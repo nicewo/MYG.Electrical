@@ -14,6 +14,7 @@ public sealed partial class MainViewModel
 
     public RelayCommand AddPanelPageCommand { get; private set; } = null!;
     public RelayCommand PanelScaleCommand { get; private set; } = null!;
+    public RelayCommand PanelFitCommand { get; private set; } = null!;
     public RelayCommand PanelDuctCommand { get; private set; } = null!;
     public RelayCommand PanelRailCommand { get; private set; } = null!;
     public RelayCommand PanelPlaceDevicesCommand { get; private set; } = null!;
@@ -65,6 +66,17 @@ public sealed partial class MainViewModel
             StatusMessage = Session.SetPanelScale(scale)
                 ? $"Pano ölçeği {PanelGeometry.ScaleText(PanelGeometry.Scale(Session.ActivePage))} yapıldı."
                 : $"Pano 1:{scale:0.#} ölçekte sayfaya sığmıyor (ya da zaten bu ölçekte).";
+        });
+        PanelFitCommand = new RelayCommand(_ =>
+        {
+            if (!RequirePanel())
+            {
+                return;
+            }
+            var page = Session.ActivePage;
+            StatusMessage = Session.FitPanelToPaper()
+                ? $"Kağıda sığdırıldı — {page.Format} {(page.Orientation == PageOrientation.Portrait ? "dikey" : "yatay")}, ölçek {PanelGeometry.ScaleText(PanelGeometry.Scale(page))}."
+                : "Pano zaten kağıdı en iyi dolduran ölçekte.";
         });
         PanelDuctCommand = new RelayCommand(p =>
         {
