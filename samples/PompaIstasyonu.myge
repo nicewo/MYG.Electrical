@@ -1,5 +1,5 @@
 {
-  "formatVersion": 25,
+  "formatVersion": 26,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -61,6 +61,7 @@
       "userTemplates": []
     },
     "frame": "classic",
+    "outputLanguage": "turkish",
     "plcInputWireColor": "",
     "plcOutputWireColor": "",
     "wireNaming": "sequential"

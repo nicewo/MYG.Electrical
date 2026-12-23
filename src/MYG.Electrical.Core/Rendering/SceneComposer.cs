@@ -583,7 +583,7 @@ public sealed partial class SceneComposer(ISymbolCatalog catalog, Func<string, R
         {
             string.Join(' ', new[] { cable.CableType.Trim(), cable.Specification }.Where(s => s.Length > 0)),
             cable.Length.Trim().Length > 0 ? $"{cable.Length.Trim()} m" : "",
-            spare > 0 ? $"(+{spare} yedek)" : "",
+            spare > 0 ? $"(+{spare} {Pages.OutputText.T(Document, "yedek")})" : "",
         }.Where(s => s.Length > 0));
         sink.DrawText(line, new Point2D(x, y + t.ReferenceHeight + 0.6), t.DescriptionHeight, Colors.Text, align);
         foreach (var core in cores.Where(c => c.At is not null))

@@ -102,7 +102,7 @@ public sealed class PdfExporter(ISymbolCatalog catalog, ILogger logger)
                 rg.ScaleTransform(rs);
                 var reportSink = new PdfSceneSink(rg, logger, document.Settings.Text.FontFamily);
                 PageFrameComposer.Compose(document, page, reportSink, options.Colors);
-                ReportPages.Compose(slice, ReportPages.Area(page, document), reportSink);
+                ReportPages.Compose(slice, ReportPages.Area(page, document), reportSink, lang: OutputText.Of(document));
                 links.Add((reportPdfPage, reportSink.Links));
                 continue;
             }

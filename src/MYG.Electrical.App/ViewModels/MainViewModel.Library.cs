@@ -382,12 +382,12 @@ public sealed partial class MainViewModel
         {
             if (Path.GetExtension(path).Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
             {
-                Infrastructure.Reports.XlsxReportWriter.Write([table], path);
+                Infrastructure.Reports.XlsxReportWriter.Write([Core.Pages.OutputText.Translate(table, doc)], path);
             }
             else
             {
                 using var stream = File.Create(path);
-                Infrastructure.Pdf.ChecklistPdf.Write(table, doc.Project, "Devreye alma G/Ç test listesi", spares, stream);
+                Infrastructure.Pdf.ChecklistPdf.Write(table, doc.Project, "Devreye alma G/Ç test listesi", spares, stream, Core.Pages.OutputText.Of(doc));
             }
             StatusMessage = $"G/Ç test listesi: {table.Rows.Count} kanal, {spares.Sum(s => s.Addresses.Split(',').Length)} yedek → {Path.GetFileName(path)}";
         }

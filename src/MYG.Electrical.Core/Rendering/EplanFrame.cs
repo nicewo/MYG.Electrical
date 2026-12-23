@@ -64,6 +64,7 @@ internal static class EplanFrame
     private static void ComposeTitleBlock(ProjectDocument doc, Page page, int pageNumber, Rect2D tb, ISceneSink sink)
     {
         var info = doc.Project;
+        string L(string turkish) => OutputText.T(doc, turkish);
         string F(string key) => TitleBlockFields.Resolve(info, page, key);
         var k = tb.Width / RefWidth;
         double Xs(int i) => tb.Left + X[i] * k;
@@ -102,9 +103,9 @@ internal static class EplanFrame
             T(revisions[r].Date, Xs(1) + Pad, r, LabelHeight);
             T(revisions[r].Name, Xs(2) + Pad, r, LabelHeight);
         }
-        T("Değişiklik", Xs(0) + Pad, 3, LabelHeight);
-        T("Tarih", Xs(1) + Pad, 3, LabelHeight);
-        T("İsim", Xs(2) + Pad, 3, LabelHeight);
+        T(L("Değişiklik"), Xs(0) + Pad, 3, LabelHeight);
+        T(L("Tarih"), Xs(1) + Pad, 3, LabelHeight);
+        T(L("İsim"), Xs(2) + Pad, 3, LabelHeight);
 
         // Tarih / Düzenleyen / Kontrol eden / Orijin
         V(4);
@@ -115,8 +116,8 @@ internal static class EplanFrame
         }
         (string Label, string Value)[] people =
         [
-            ("Tarih", F(TitleBlockFields.Date)), ("Düzenleyen", F(TitleBlockFields.PreparedBy)),
-            ("Kontrol eden", F(TitleBlockFields.CheckedBy)), ("Orijin", F(TitleBlockFields.Origin)),
+            (L("Tarih"), F(TitleBlockFields.Date)), (L("Düzenleyen"), F(TitleBlockFields.PreparedBy)),
+            (L("Kontrol eden"), F(TitleBlockFields.CheckedBy)), (L("Orijin"), F(TitleBlockFields.Origin)),
         ];
         for (var r = 0; r < people.Length; r++)
         {
@@ -130,8 +131,8 @@ internal static class EplanFrame
         var description = F(TitleBlockFields.Description);
         T(description.Length > 0 ? description : F(TitleBlockFields.Project), Xs(5) + Pad, 2, BigHeight);
         // Sayfanın son değiştiği revizyon (revizyon izleme damgası)
-        T(page.RevisionMark.Length > 0 ? $"Değiştirildi: Rev. {page.RevisionMark}" : "Değiştirildi", Xs(5) + Pad, 3, LabelHeight);
-        T("Şununla değiştirildi", Xs(6) + Pad, 3, LabelHeight);
+        T(page.RevisionMark.Length > 0 ? $"{L("Değiştirildi")}: Rev. {page.RevisionMark}" : L("Değiştirildi"), Xs(5) + Pad, 3, LabelHeight);
+        T(L("Şununla değiştirildi"), Xs(6) + Pad, 3, LabelHeight);
 
         // Firma (iki satıra bölünür), sayfa açıklaması
         V(7);
@@ -160,9 +161,9 @@ internal static class EplanFrame
         T("+", Xs(11) + Pad, 1, LabelHeight);
         T(F(TitleBlockFields.Location), Xs(11) + Pad + 3, 1, LabelHeight);
         var sayfaX = k < 1 ? Xs(11) + Pad : Xs(11) + Pad + (X[12] - X[11]) * k * 0.65;
-        T("Sayfa", sayfaX, 2, LabelHeight);
+        T(L("Sayfa"), sayfaX, 2, LabelHeight);
         T(Num(pageNumber), right, 2, LabelHeight, TextAlign.Right);
-        T("Sayfa", sayfaX, 3, LabelHeight);
+        T(L("Sayfa"), sayfaX, 3, LabelHeight);
         T($"{pageNumber} / {doc.Pages.Count}", right, 3, LabelHeight, TextAlign.Right);
     }
 

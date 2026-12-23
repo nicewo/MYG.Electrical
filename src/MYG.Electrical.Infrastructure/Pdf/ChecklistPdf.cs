@@ -17,8 +17,12 @@ public static class ChecklistPdf
     /// <summary>Sütun genişlikleri (mm), <see cref="Core.Plc.PlcChannels.TestHeaders"/> sırasıyla. Toplam 277.</summary>
     private static readonly double[] Widths = [12, 16, 16, 13, 66, 45, 14, 55, 40];
 
-    public static void Write(ReportTable table, ProjectInfo project, string title, IReadOnlyList<(string Device, string Addresses)> spares, Stream output)
+    public static void Write(ReportTable table, ProjectInfo project, string title, IReadOnlyList<(string Device, string Addresses)> spares, Stream output,
+        OutputLanguage lang = OutputLanguage.Turkish)
     {
+        string L(string turkish) => OutputText.T(lang, turkish);
+        table = OutputText.Translate(table, lang);
+        title = L(title);
         PdfFontResolver.EnsureInstalled();
         using var pdf = new PdfDocument();
         pdf.Info.Title = $"{project.Name} — {title}";
@@ -52,12 +56,12 @@ public static class ChecklistPdf
             gfx.DrawString(title, big, XBrushes.Black, new XPoint(Margin, Margin + 5));
             var info = string.Join("   ·   ", new[]
             {
-                project.Name, project.MachineName, project.Customer.Length > 0 ? $"Müşteri: {project.Customer}" : "",
+                project.Name, project.MachineName, project.Customer.Length > 0 ? $"{L("Müşteri")}: {project.Customer}" : "",
                 project.ProjectNumber.Length > 0 ? $"No: {project.ProjectNumber}" : "", $"Rev. {project.Revision}",
             }.Where(s => s.Length > 0).Distinct());
             gfx.DrawString(info, font, XBrushes.Black, new XPoint(Margin, Margin + 11));
-            gfx.DrawString("Test eden: ______________________     Tarih: ____ / ____ / ________", font, XBrushes.Black, new XPoint(Margin, Margin + 17));
-            gfx.DrawString($"Sayfa {p + 1} / {pageCount}", font, XBrushes.Black, new XPoint(PageW - Margin, Margin + 5), XStringFormats.BaseLineRight);
+            gfx.DrawString($"{L("Test eden")}: ______________________     {L("Tarih")}: ____ / ____ / ________", font, XBrushes.Black, new XPoint(Margin, Margin + 17));
+            gfx.DrawString($"{L("Sayfa")} {p + 1} / {pageCount}", font, XBrushes.Black, new XPoint(PageW - Margin, Margin + 5), XStringFormats.BaseLineRight);
 
             // Sütun başlıkları
             var y = top;
@@ -110,7 +114,7 @@ public static class ChecklistPdf
                 y += 6;
                 if (spares.Count > 0)
                 {
-                    gfx.DrawString("Yedek (boş) kanallar — kablo bağlı olmamalı:", bold, XBrushes.Black, new XPoint(Margin, y));
+                    gfx.DrawString(L("Yedek (boş) kanallar — kablo bağlı olmamalı:"), bold, XBrushes.Black, new XPoint(Margin, y));
                     foreach (var (device, addresses) in spares)
                     {
                         y += 4.5;
@@ -130,11 +134,11 @@ public static class ChecklistPdf
                     gfx.DrawRectangle(pen, sx, y - 3.2, 3.6, 3.6);
                     sx += 5;
                 }
-                Put($"Toplam {table.Rows.Count} kanal.     Sonuç:");
+                Put($"{L("Toplam")} {table.Rows.Count} {L("kanal")}.     {L("Sonuç")}:");
                 Box();
-                Put("Tümü tamam   ");
+                Put(L("Tümü tamam") + "   ");
                 Box();
-                Put("Eksik var (Not sütununa bakın)          İmza: ______________________");
+                Put($"{L("Eksik var (Not sütununa bakın)")}          {L("İmza")}: ______________________");
             }
             gfx.DrawString("MYG Electrical", font, XBrushes.Gray, new XPoint(PageW - Margin, PageH - Margin + 4), XStringFormats.BaseLineRight);
         }

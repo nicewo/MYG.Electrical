@@ -46,7 +46,7 @@ public static class ReportPages
             ProjectReports.TerminalPlan(doc, network, catalog),
             ProjectReports.CablePlan(doc, network),
             ProjectReports.PlcIoList(doc, network, catalog),
-        }.Where(t => t.Rows.Count > 0).ToList();
+        }.Where(t => t.Rows.Count > 0).Select(t => OutputText.Translate(t, doc)).ToList();
 
         var body = new List<(Page, ReportSlice)>();
         foreach (var t in tables)
@@ -68,13 +68,14 @@ public static class ReportPages
         }
         for (var i = 0; i < tocPages; i++)
         {
-            rows.Add([Num(first + i), tocPages == 1 ? "İçindekiler" : $"İçindekiler ({i + 1}/{tocPages})", "Rapor"]);
+            var tocTitle = OutputText.T(doc, "İçindekiler");
+            rows.Add([Num(first + i), tocPages == 1 ? tocTitle : $"{tocTitle} ({i + 1}/{tocPages})", "Rapor"]);
         }
         for (var i = 0; i < body.Count; i++)
         {
             rows.Add([Num(first + tocPages + i), body[i].Item1.Name, "Rapor"]);
         }
-        var toc = new ReportTable("İçindekiler", ["Sayfa", "Sayfa adı", "Tür"], rows);
+        var toc = OutputText.Translate(new ReportTable("İçindekiler", ["Sayfa", "Sayfa adı", "Tür"], rows), doc);
         var tocSlices = Slices(toc, area.Width, perPage).Select(s => (NewPage(Name(toc.Title, s)), s)).ToList();
         return [.. tocSlices, .. body];
     }
@@ -120,13 +121,13 @@ public static class ReportPages
     }
 
     /// <summary>Tablo dilimini alana çizer: başlık, gri sütun başlığı, ince satır çizgileri, dikey ayraçlar.</summary>
-    public static void Compose(ReportSlice slice, Rect2D area, ISceneSink sink, uint textColor = DrawingStyles.Black)
+    public static void Compose(ReportSlice slice, Rect2D area, ISceneSink sink, uint textColor = DrawingStyles.Black, OutputLanguage lang = OutputLanguage.Turkish)
     {
         var x0 = area.Left;
         var y = area.Top + TitleHeight - 2.5;
         var title = slice.Parts == 1 ? slice.Table.Title : $"{slice.Table.Title}  ({slice.Part}/{slice.Parts})";
         sink.DrawText(title, new Point2D(x0, y), 4.2, textColor, TextAlign.Left, bold: true);
-        sink.DrawText($"{slice.Table.Rows.Count} satır", new Point2D(area.Right, y), TextHeight, DrawingStyles.DarkGray, TextAlign.Right);
+        sink.DrawText($"{slice.Table.Rows.Count} {OutputText.T(lang, "satır")}", new Point2D(area.Right, y), TextHeight, DrawingStyles.DarkGray, TextAlign.Right);
 
         var top = area.Top + TitleHeight;
         var total = slice.Widths.Sum();

@@ -767,6 +767,12 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         var settings = s.Document.Settings;
         Out.Add(new ChoiceRow("Çerçeve ve antet", ["EPLAN", "Klasik"], () => settings.Frame == FrameStyle.Eplan ? "EPLAN" : "Klasik",
             v => s.SetDocumentProperty("Çerçeve ve antet", () => settings.Frame, x => settings.Frame = x, v == "EPLAN" ? FrameStyle.Eplan : FrameStyle.Classic)));
+        Out.Add(new ChoiceRow("Çıktı dili (antet, raporlar, PDF)", ["Türkçe", "English"], () => settings.OutputLanguage == OutputLanguage.English ? "English" : "Türkçe",
+            v =>
+            {
+                s.SetDocumentProperty("Çıktı dili", () => settings.OutputLanguage, x => settings.OutputLanguage = x, v == "English" ? OutputLanguage.English : OutputLanguage.Turkish);
+                s.NotifyPageChanged();
+            }));
         BoolRow Flag(string label, Func<bool> get, Action<bool> set) =>
             new(label, get, v => s.SetDocumentProperty(label, get, set, v));
         Out.Add(Flag("Kablo no eğik çentikle", () => display.WireNumberTick, v => display.WireNumberTick = v));

@@ -25,10 +25,10 @@ public static class PageFrameComposer
             EplanFrame.Compose(doc, page, number, sink);
             return;
         }
-        ComposeClassic(doc.Project, page, number, doc.Pages.Count, sink);
+        ComposeClassic(doc.Project, page, number, doc.Pages.Count, sink, OutputText.Of(doc));
     }
 
-    private static void ComposeClassic(ProjectInfo info, Page page, int pageNumber, int pageCount, ISceneSink sink)
+    private static void ComposeClassic(ProjectInfo info, Page page, int pageNumber, int pageCount, ISceneSink sink, OutputLanguage lang)
     {
         var frame = PageLayout.Frame(page, FrameStyle.Classic);
         sink.DrawRectangle(frame, DrawingStyles.Frame);
@@ -38,7 +38,7 @@ public static class PageFrameComposer
         {
             ComposeColumns(frame, sink);
         }
-        ComposeTitleBlock(info, page, pageNumber, pageCount, sink);
+        ComposeTitleBlock(info, page, pageNumber, pageCount, sink, lang);
     }
 
     private static void ComposeColumns(Rect2D frame, ISceneSink sink)
@@ -57,7 +57,7 @@ public static class PageFrameComposer
         }
     }
 
-    private static void ComposeTitleBlock(ProjectInfo info, Page page, int pageNumber, int pageCount, ISceneSink sink)
+    private static void ComposeTitleBlock(ProjectInfo info, Page page, int pageNumber, int pageCount, ISceneSink sink, OutputLanguage lang)
     {
         var tb = PageLayout.TitleBlock(page, FrameStyle.Classic);
         sink.DrawRectangle(tb, DrawingStyles.Frame);
@@ -68,13 +68,13 @@ public static class PageFrameComposer
         // (ağırlık, üst hücre, alt hücre) — alt hücre null ise tek satırlık büyük hücre
         (double Weight, (string Label, string Value) Top, (string Label, string Value)? Bottom)[] columns =
         [
-            (3.0, ("Firma", F(TitleBlockFields.Company)), null),
-            (4.0, ("Proje", F(TitleBlockFields.Project)), ("Makine", F(TitleBlockFields.Machine))),
-            (5.0, ("Sayfa Başlığı", F(TitleBlockFields.PageTitle)), null),
-            (3.0, ("Müşteri", F(TitleBlockFields.Customer)), ("Proje No", F(TitleBlockFields.ProjectNumber))),
-            (3.0, ("Düzenleyen", F(TitleBlockFields.PreparedBy)), ("Kontrol", F(TitleBlockFields.CheckedBy))),
-            (2.2, ("Tarih", F(TitleBlockFields.Date)), ("Rev.", page.RevisionMark.Length > 0 ? page.RevisionMark : F(TitleBlockFields.Revision))),
-            (1.6, ("Sayfa", pageText), null),
+            (3.0, (OutputText.T(lang, "Firma"), F(TitleBlockFields.Company)), null),
+            (4.0, (OutputText.T(lang, "Proje"), F(TitleBlockFields.Project)), (OutputText.T(lang, "Makine"), F(TitleBlockFields.Machine))),
+            (5.0, (OutputText.T(lang, "Sayfa Başlığı"), F(TitleBlockFields.PageTitle)), null),
+            (3.0, (OutputText.T(lang, "Müşteri"), F(TitleBlockFields.Customer)), (OutputText.T(lang, "Proje No"), F(TitleBlockFields.ProjectNumber))),
+            (3.0, (OutputText.T(lang, "Düzenleyen"), F(TitleBlockFields.PreparedBy)), (OutputText.T(lang, "Kontrol"), F(TitleBlockFields.CheckedBy))),
+            (2.2, (OutputText.T(lang, "Tarih"), F(TitleBlockFields.Date)), (OutputText.T(lang, "Rev."), page.RevisionMark.Length > 0 ? page.RevisionMark : F(TitleBlockFields.Revision))),
+            (1.6, (OutputText.T(lang, "Sayfa"), pageText), null),
         ];
 
         var totalWeight = columns.Sum(c => c.Weight);

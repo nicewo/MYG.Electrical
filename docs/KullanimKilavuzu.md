@@ -320,6 +320,16 @@ okunmaya devam eder; içlerindeki bir cihaz düzenlenince kendi dosyasına taş�
 - **DRC**: damar sayısından fazla tel (hata), PE teli var ama kablo yeşil-sarısız (uyarı), hiç tel kesmeyen kablo
   (uyarı), aynı etiketli iki kablo (hata).
 
+## 5i. İngilizce çıktı (ihracat projeleri)
+
+- Proje özelliklerinde (sağ panel, boş alana tıklayınca) **Çıktı dili: Türkçe / English**. English seçilince:
+  antet etiketleri (Date, Drawn, Checked, Modification, Page…), PDF rapor sayfaları (Table of contents, Bill of
+  materials, Terminal diagram, Cable diagram, PLC I/O list), Excel/CSV raporları, kablo etiketindeki "spare" ve
+  devreye alma test listesi (Apply signal → …, force → … runs) İngilizce basılır.
+- **Sizin yazdıklarınız çevrilmez:** cihaz açıklaması, kanal işlevi, sayfa adı, firma/proje adı. İhracat projesinde
+  bunları İngilizce yazın (ör. kanal tablosunda Excel'den İngilizce sinyal listesini yapıştırın).
+- Programın menüleri Türkçe kalır; ayar projeye kaydedilir (aynı projeyi açan herkes aynı dilde basar).
+
 ## 5h. Revizyon izleme
 
 - **Proje → Revizyon yayınla…**: projeyi müşteriye / atölyeye verdiğiniz an. İlk yayında projenin şu anki hâli

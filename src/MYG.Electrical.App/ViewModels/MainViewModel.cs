@@ -528,7 +528,7 @@ public sealed partial class MainViewModel : ObservableObject
     // ---------- Raporlar ----------
 
     private Core.Reports.ReportTable CreateReport(Core.Reports.ReportKind kind) =>
-        Core.Reports.ProjectReports.Create(kind, Session.Document, Session.Network, Session.Catalog);
+        Core.Pages.OutputText.Translate(Core.Reports.ProjectReports.Create(kind, Session.Document, Session.Network, Session.Catalog), Session.Document);
 
     private void ExportReportsXlsx()
     {

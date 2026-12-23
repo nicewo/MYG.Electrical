@@ -24,6 +24,9 @@ public sealed class ProjectSettings
     /// <summary>Sayfa çerçevesi ve antet biçimi. Eski projeler Klasik kalır; yeni projeler EPLAN.</summary>
     public FrameStyle Frame { get; set; } = FrameStyle.Classic;
 
+    /// <summary>Çizim ve rapor çıktılarının dili (antet etiketleri, rapor başlıkları). İhracat makinelerinde English.</summary>
+    public OutputLanguage OutputLanguage { get; set; } = OutputLanguage.Turkish;
+
     /// <summary>
     /// PLC girişine / çıkışından giden kabloların rengi (renk verilmemiş kablolar için; klemenslerden geçen iletken
     /// boyunca). Şemada kablonun yanında, raporlarda ve kablo etiketlerinde görünür. Boşsa kural yok.
