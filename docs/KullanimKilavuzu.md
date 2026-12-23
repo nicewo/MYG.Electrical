@@ -337,6 +337,25 @@ okunmaya devam eder; içlerindeki bir cihaz düzenlenince kendi dosyasına taş�
   KESIM (dikdörtgen), YAZI (etiket, kesimde kullanılmaz) katmanları; DXF'te köken kapağın sol-alt köşesi. Birden fazla
   kapak yan yana çıkar.
 
+## 5k. Kapak dizilimi, kağıt yönü, plaka delik planı
+
+- **Kağıt yönü:** yeni pano sayfası panonun şekline göre açılır: yüksekliği genişliğinden büyük pano **dikey**, geniş
+  pano **yatay** kağıda; ölçek ve A-boyutu buna göre seçilir.
+- **Kapak dizilimi:** boş kapak sayfasında Otomatik yerleşim ve **Pano → Kapağı diz** cihazları satırlara dizer:
+  HMI / büyük ekran en üstte, sonra DIN ölçü aletleri, sonra sinyal lambaları, en altta butonlar ve seçiciler (acil stop
+  satır sonunda). Her satır yatayda ortalı. Atölye pratiği ölçüler: kenarlardan 50 mm, 22 mm cihazlarda en az 40 mm
+  merkez aralığı, satırlar arası 25 mm (etiket plakası). Elle düzenlenmiş kapağa sonradan eklenen cihaz boş yere
+  konur; yeniden dizmek için "Kapağı diz" (tek Ctrl+Z ile geri alınır).
+- **Plaka delik planı** (montaj plakası sayfası): ray ve kanal vida delikleri ile plakaya vidalı cihazların bağlantı
+  delikleri sayfada küçük daire + artıyla çizilir.
+  - Ray / kanal: uçlardan içeride başlayıp en çok belirli aralıkla, eşit bölünmüş. Varsayılanlar (proje
+    özelliklerinde "Plaka delik planı" bölümünden değiştirilir): ray 20 mm uç, en çok 150 mm; kanal 30 mm uç, en çok
+    300 mm; delik Ø4,2 (M5 diş açma matkabı).
+  - Cihaz: kütüphanede "Cihazı düzenle" → **Plaka delikleri**: katalogdaki yatay/dikey delik aralığı (merkezden
+    merkeze) ve çap. Girilmemişse pano denetimi uyarır.
+  - **Pano → Plaka delik planı — tablo (CSV)**: her delik için tür, ait olduğu, çap, merkez (plakanın sol-üst
+    köşesinden mm). **— CNC (DXF)**: gerçek ölçüde PLAKA / DELIK / YAZI katmanları, köken plakanın sol-alt köşesi.
+
 ## 5i. İngilizce çıktı (ihracat projeleri)
 
 - Proje özelliklerinde (sağ panel, boş alana tıklayınca) **Çıktı dili: Türkçe / English**. English seçilince:

@@ -34,6 +34,9 @@ public sealed class EditDeviceViewModel : ObservableObject
             CutShape = fp.Cutout;
             CutWidth = fp.CutoutWidth > 0 ? Num(fp.CutoutWidth) : string.Empty;
             CutHeight = fp.CutoutHeight > 0 ? Num(fp.CutoutHeight) : string.Empty;
+            HolePitchX = fp.HolePitchX > 0 ? Num(fp.HolePitchX) : string.Empty;
+            HolePitchY = fp.HolePitchY > 0 ? Num(fp.HolePitchY) : string.Empty;
+            HoleDiameter = fp.HoleDiameter > 0 ? Num(fp.HoleDiameter) : string.Empty;
         }
         UpdateProject = usedInProject > 0;
         Title = IsCopy ? $"Cihazı düzenle: {template.Name} (yerleşik → kullanıcı kopyası)" : $"Cihazı düzenle: {template.Name}";
@@ -77,6 +80,11 @@ public sealed class EditDeviceViewModel : ObservableObject
     public CutoutShape CutShape { get; set; }
     public string CutWidth { get; set; } = string.Empty;
     public string CutHeight { get; set; } = string.Empty;
+
+    /// <summary>Plaka bağlantı delikleri (katalog "mounting holes").</summary>
+    public string HolePitchX { get; set; } = string.Empty;
+    public string HolePitchY { get; set; } = string.Empty;
+    public string HoleDiameter { get; set; } = string.Empty;
 
     public IReadOnlyList<KeyValuePair<CutoutShape, string>> CutoutOptions { get; } =
     [
@@ -137,12 +145,16 @@ public sealed class EditDeviceViewModel : ObservableObject
             return null;
         }
         TryNum(FootDepth, out var d);
+        TryNum(HolePitchX, out var hx);
+        TryNum(HolePitchY, out var hy);
+        TryNum(HoleDiameter, out var hd);
         TryNum(CutWidth, out var cw);
         TryNum(CutHeight, out var ch);
         return new Footprint
         {
             Width = w, Height = h, Depth = d, Mount = FootMount, Verify = FootVerify,
             Cutout = cw > 0 ? CutShape : CutoutShape.None, CutoutWidth = cw > 0 ? cw : 0, CutoutHeight = CutShape == CutoutShape.Rect ? ch : 0,
+            HolePitchX = Math.Max(0, hx), HolePitchY = Math.Max(0, hy), HoleDiameter = Math.Max(0, hd),
         };
     }
 

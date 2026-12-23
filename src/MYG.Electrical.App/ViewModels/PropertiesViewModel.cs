@@ -767,6 +767,15 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         var settings = s.Document.Settings;
         Out.Add(new ChoiceRow("Çerçeve ve antet", ["EPLAN", "Klasik"], () => settings.Frame == FrameStyle.Eplan ? "EPLAN" : "Klasik",
             v => s.SetDocumentProperty("Çerçeve ve antet", () => settings.Frame, x => settings.Frame = x, v == "EPLAN" ? FrameStyle.Eplan : FrameStyle.Classic)));
+        var drill = settings.PlateDrill;
+        NumberRow Drill(string label, Func<double> get, Action<double> set) =>
+            new(label, get, v => s.SetDocumentProperty(label, get, set, Math.Max(0.5, v)));
+        Out.Add(new SectionRow("Plaka delik planı (ray / kanal vidaları)"));
+        Out.Add(Drill("Ray vida aralığı en çok (mm)", () => drill.RailPitchMm, v => drill.RailPitchMm = v));
+        Out.Add(Drill("Ray ucundan ilk vida (mm)", () => drill.RailEndMm, v => drill.RailEndMm = v));
+        Out.Add(Drill("Kanal vida aralığı en çok (mm)", () => drill.DuctPitchMm, v => drill.DuctPitchMm = v));
+        Out.Add(Drill("Kanal ucundan ilk vida (mm)", () => drill.DuctEndMm, v => drill.DuctEndMm = v));
+        Out.Add(Drill("Vida deliği Ø (mm)", () => drill.HoleMm, v => drill.HoleMm = v));
         Out.Add(new ChoiceRow("Çıktı dili (antet, raporlar, PDF)", ["Türkçe", "English"], () => settings.OutputLanguage == OutputLanguage.English ? "English" : "Türkçe",
             v =>
             {

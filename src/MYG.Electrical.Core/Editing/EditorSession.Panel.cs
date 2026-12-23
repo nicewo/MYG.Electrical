@@ -128,12 +128,48 @@ public sealed partial class EditorSession
         {
             return new AutoPlaceResult([], 0, []);
         }
+        // Boş kapağa ilk yerleşimde düzenli dizilim; elle düzenlenmiş kapakta yeni cihazlar boş yere konur
+        var freshDoor = _activePage.PanelFront && !_activePage.Objects.OfType<PanelDeviceObject>().Any();
         var result = PanelPlacement.AutoPlace(_activePage, Document);
         if (result.Objects.Count > 0)
         {
-            Execute(new AddObjectsCommand(_activePage, result.Objects), result.Objects.Select(o => o.Id).ToList());
+            using (BeginBatch("Otomatik yerleşim"))
+            {
+                Execute(new AddObjectsCommand(_activePage, result.Objects), result.Objects.Select(o => o.Id).ToList());
+                if (freshDoor)
+                {
+                    ArrangeDoor();
+                }
+            }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Kapak sayfasındaki cihazları düzenli satırlara dizer (HMI üstte, lambalar, butonlar; her satır ortalı) — tek geri
+    /// alma adımı. Taşınan cihaz sayısı; kapak sayfası değilse 0.
+    /// </summary>
+    public int ArrangeDoor()
+    {
+        if (!IsPanelPage || !_activePage.PanelFront)
+        {
+            return 0;
+        }
+        var moves = Cabinet.DoorLayout.Arrange(Document, _activePage)
+            .Where(m => Math.Abs(m.Device.X - m.X) > 1e-6 || Math.Abs(m.Device.Y - m.Y) > 1e-6)
+            .ToList();
+        if (moves.Count == 0)
+        {
+            return 0;
+        }
+        using (BeginBatch("Kapağı diz"))
+        {
+            foreach (var (device, x, y) in moves)
+            {
+                Execute(new MoveObjectsCommand([device], x - device.X, y - device.Y, _activePage), [device.Id]);
+            }
+        }
+        return moves.Count;
     }
 
     /// <summary>Etkin sayfadaki cihaz ölçülerini ve açıklamalarını cihaz kayıtlarından yeniler (tek adım). Değişen cihaz sayısı.</summary>

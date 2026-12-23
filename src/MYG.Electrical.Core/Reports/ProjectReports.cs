@@ -27,6 +27,7 @@ public enum ReportKind
     PanelDeviceLabels,
     PanelTerminalLabels,
     PanelCutouts,
+    PanelPlateHoles,
 }
 
 /// <summary>Proje raporları: cihaz listesi, malzeme listesi (BOM), klemens planı, kablo listesi, PLC G/Ç listesi.</summary>
@@ -47,6 +48,7 @@ public static class ProjectReports
         ReportKind.PanelDeviceLabels => "Cihaz etiketleri",
         ReportKind.PanelTerminalLabels => "Klemens etiketleri",
         ReportKind.PanelCutouts => "Kapak delik plani",
+        ReportKind.PanelPlateHoles => "Plaka delik plani",
         _ => "PLC GC listesi",
     };
 
@@ -65,6 +67,7 @@ public static class ProjectReports
         ReportKind.PanelDeviceLabels => Cabinet.PanelReports.DeviceLabels(doc),
         ReportKind.PanelTerminalLabels => Cabinet.PanelReports.TerminalLabels(doc),
         ReportKind.PanelCutouts => Cabinet.PanelReports.Cutouts(doc),
+        ReportKind.PanelPlateHoles => Cabinet.PanelReports.PlateHoles(doc),
         _ => PlcIoList(doc, network, catalog),
     };
 

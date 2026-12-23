@@ -157,6 +157,7 @@ UTF-8 JSON, camelCase alan adları, enum değerleri metin. Uzantı: `.myge`.
 | 25 | Revizyon izleme: `page.revisionMark` (sayfanın son değiştiği revizyon) ve `baseline` (son yayın: `revision`, `date`, `pageHashes`, `pageNames`, `devices`). v24 dosyalar değişiklik gerektirmeden açılır. |
 | 26 | `settings.outputLanguage`: çizim/rapor çıktı dili (`turkish` / `english`). v25 dosyalar değişiklik gerektirmeden açılır. |
 | 27 | Kapak kesimi: `footprint.cutout` (`none` / `round` / `rect`), `cutoutWidth` (yuvarlakta çap), `cutoutHeight` (mm). v26 dosyalar değişiklik gerektirmeden açılır. |
+| 28 | Plaka delikleri: `footprint.holePitchX`, `holePitchY`, `holeDiameter` (mm); `settings.plateDrill` (`railPitchMm`, `railEndMm`, `ductPitchMm`, `ductEndMm`, `holeMm`). v27 dosyalar değişiklik gerektirmeden açılır. |
 
 > **Bilinen hata (37afe6e):** Bu commit'teki derleme, sürüm sabiti 2'de kaldığı için resim içeren dosyaları
 > `"formatVersion": 2` olarak yazdı. Bu dosyalar güncel sürümde sorunsuz açılır ve bir sonraki kayıtta 3 olur.

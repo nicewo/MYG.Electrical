@@ -24,6 +24,9 @@ public sealed class ProjectSettings
     /// <summary>Sayfa çerçevesi ve antet biçimi. Eski projeler Klasik kalır; yeni projeler EPLAN.</summary>
     public FrameStyle Frame { get; set; } = FrameStyle.Classic;
 
+    /// <summary>Montaj plakası delik planı ölçüleri (ray/kanal vidaları).</summary>
+    public PlateDrillSettings PlateDrill { get; set; } = new();
+
     /// <summary>Çizim ve rapor çıktılarının dili (antet etiketleri, rapor başlıkları). İhracat makinelerinde English.</summary>
     public OutputLanguage OutputLanguage { get; set; } = OutputLanguage.Turkish;
 
@@ -157,4 +160,18 @@ public enum WireNamingMode
 
     /// <summary>Potansiyel adı, PLC adresi (X10), sayfa bağlantısı adı, akış yönündeki cihaz ucu (M1-U1); yoksa sıra no.</summary>
     Signal,
+}
+
+/// <summary>
+/// Montaj plakası delikleri (atölye varsayılanları, projeye göre değiştirilebilir): ray vidaları uçlardan
+/// <see cref="RailEndMm"/> içeride ve en çok <see cref="RailPitchMm"/> arayla; kanal vidaları uçlardan
+/// <see cref="DuctEndMm"/> ve en çok <see cref="DuctPitchMm"/> arayla; delik çapı M5 diş açma matkabı 4,2 mm.
+/// </summary>
+public sealed class PlateDrillSettings
+{
+    public double RailPitchMm { get; set; } = 150;
+    public double RailEndMm { get; set; } = 20;
+    public double DuctPitchMm { get; set; } = 300;
+    public double DuctEndMm { get; set; } = 30;
+    public double HoleMm { get; set; } = 4.2;
 }

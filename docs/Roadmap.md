@@ -49,6 +49,7 @@
 - [x] Devreye alma G/Ç test listesi (PDF / Excel)
 - [x] Çok damarlı kablo (damar renkleri HD 308, kablo planı, BOM, DRC)
 - [x] PDF'e rapor sayfaları (içindekiler, malzeme, klemens, kablo, PLC G/Ç)
+- [x] Kapak dizilimi, pano şekline göre kağıt yönü, plaka delik planı (tablo + DXF)
 - [x] Kapak delik/kesim planı: kesim çizimi, denetim, tablo, DXF (lazer/CNC)
 - [x] İngilizce çıktı (antet, raporlar, PDF rapor sayfaları, test listesi) — proje ayarı
 - [x] Revizyon izleme: yayından sonra değişen sayfalar, revizyon damgası, revizyon tablosu

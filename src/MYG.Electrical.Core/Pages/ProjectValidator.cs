@@ -22,6 +22,7 @@ public static class ProjectValidator
         doc.Settings.WireNumberFormat = string.IsNullOrWhiteSpace(doc.Settings.WireNumberFormat)
             ? ProjectSettings.DefaultWireNumberFormat : doc.Settings.WireNumberFormat;
         doc.Settings.Display ??= new DisplaySettings();
+        doc.Settings.PlateDrill ??= new PlateDrillSettings();
         if (doc.Baseline is { } baseline)
         {
             baseline.Revision ??= string.Empty;

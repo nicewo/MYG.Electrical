@@ -122,6 +122,10 @@ public static class PanelChecks
         {
             issues.AddRange(DoorCutouts.Check(doc, page));
         }
+        else
+        {
+            issues.AddRange(PlateDrilling.Check(doc, page));
+        }
 
         return issues;
     }

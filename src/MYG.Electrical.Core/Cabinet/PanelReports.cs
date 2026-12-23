@@ -204,4 +204,14 @@ public static class PanelReports
         rows.AddRange(missing.Select(m => (IReadOnlyList<string>)[m.Page.Name, m.Device.Reference, m.Device.Caption, "", "", "", "", "kesim ölçüsü girilmemiş"]));
         return new("Kapak delik planı", ["Sayfa", "Etiket", "Cihaz", "Şekil", "Ölçü (mm)", "X (mm, soldan)", "Y (mm, üstten)", "Not"], rows);
     }
+
+    /// <summary>Montaj plakası delik tablosu: tür (ray/kanal/cihaz), neye ait, çap, merkez (plakanın sol-üst köşesinden mm).</summary>
+    public static ReportTable PlateHoles(ProjectDocument doc)
+    {
+        var holes = PlateDrilling.All(doc, out var missing);
+        var rows = holes.Select(h => (IReadOnlyList<string>)
+            [h.Page.Name, h.Kind, h.Label, $"Ø{PlateDrilling.Mm(h.Diameter)}", PlateDrilling.Mm(h.X), PlateDrilling.Mm(h.Y), ""]).ToList();
+        rows.AddRange(missing.Select(m => (IReadOnlyList<string>)[m.Page.Name, "Cihaz", m.Device.Reference, "", "", "", "bağlantı delikleri girilmemiş"]));
+        return new("Plaka delik planı", ["Sayfa", "Tür", "Ait olduğu", "Çap (mm)", "X (mm, soldan)", "Y (mm, üstten)", "Not"], rows);
+    }
 }

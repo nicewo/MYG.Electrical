@@ -103,13 +103,16 @@ public sealed partial class SceneComposer(ISymbolCatalog catalog, Func<string, R
                 break;
             case PanelRailObject pr:
                 ComposePanelRail(pr, sink);
+                ComposePlateHoles(pr, sink);
                 break;
             case PanelDuctObject pd:
                 ComposePanelDuct(pd, sink);
+                ComposePlateHoles(pd, sink);
                 break;
             case PanelDeviceObject pv:
                 ComposePanelDevice(pv, sink);
                 ComposeDoorCutout(pv, sink);
+                ComposePlateHoles(pv, sink);
                 break;
             case PanelLinkObject link:
                 ComposePanelLink(link, sink);

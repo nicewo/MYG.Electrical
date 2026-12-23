@@ -157,6 +157,36 @@ public sealed partial class SceneComposer
         sink.DrawText(cutout.SizeText, new Point2D(center.X, d.Bounds.Bottom + h * 0.8), h, color, TextAlign.Center);
     }
 
+    /// <summary>Montaj plakası sayfasında nesnenin vida/bağlantı delikleri: gerçek çapta küçük daire ve merkez artısı.</summary>
+    private void ComposePlateHoles(DrawingObject owner, ISceneSink sink)
+    {
+        if (Document is null)
+        {
+            return;
+        }
+        var page = Document.Pages.FirstOrDefault(p => p.Objects.Contains(owner));
+        if (page is null || page.PanelFront || !Cabinet.PanelGeometry.IsPanelPage(page))
+        {
+            return;
+        }
+        var holes = Cabinet.PlateDrilling.OnPage(Document, page, out _).Where(h => h.Owner == owner).ToList();
+        if (holes.Count == 0)
+        {
+            return;
+        }
+        var k = holes[0].Enclosure.PaperPerMm;
+        var plate = holes[0].Enclosure.PlateBounds;
+        var stroke = new StrokeStyle(PanelInk, 0.15);
+        foreach (var h in holes)
+        {
+            var c = new Point2D(plate.X + h.X * k, plate.Y + h.Y * k);
+            var r = Math.Max(h.Diameter / 2 * k, 0.35);
+            sink.DrawEllipse(c, r, r, stroke);
+            sink.DrawLine(new(c.X - r * 1.6, c.Y), new(c.X + r * 1.6, c.Y), stroke);
+            sink.DrawLine(new(c.X, c.Y - r * 1.6), new(c.X, c.Y + r * 1.6), stroke);
+        }
+    }
+
     /// <summary>Metin genişliğe sığmıyorsa sondan kırpar ve '…' ekler.</summary>
     private static string Fit(string text, double height, double width)
     {

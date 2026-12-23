@@ -18,7 +18,7 @@
                 <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <TextBlock Text="Ad" VerticalAlignment="Center" />
             <TextBox x:Name="NameBox" Grid.Column="1" Text="{Binding Name}" Margin="0,3" FontWeight="SemiBold" />
@@ -66,6 +66,16 @@
                 <TextBox Text="{Binding CutWidth}" Width="48" />
                 <TextBlock Text="Y" VerticalAlignment="Center" Margin="8,0,3,0" />
                 <TextBox Text="{Binding CutHeight}" Width="48" />
+            </StackPanel>
+            <TextBlock Grid.Row="12" Text="Plaka delikleri (mm)" VerticalAlignment="Center" />
+            <StackPanel Grid.Row="12" Grid.Column="1" Orientation="Horizontal" Margin="0,3"
+                        ToolTip="Plakaya vidalı cihazın katalogdaki bağlantı delikleri: yatay ve dikey delik aralığı (merkezden merkeze) ve çap. Biri boşsa iki delik.">
+                <TextBlock Text="Yatay" VerticalAlignment="Center" Margin="0,0,3,0" />
+                <TextBox Text="{Binding HolePitchX}" Width="48" />
+                <TextBlock Text="Dikey" VerticalAlignment="Center" Margin="8,0,3,0" />
+                <TextBox Text="{Binding HolePitchY}" Width="48" />
+                <TextBlock Text="Ø" VerticalAlignment="Center" Margin="8,0,3,0" />
+                <TextBox Text="{Binding HoleDiameter}" Width="40" />
             </StackPanel>
         </Grid>
         <CheckBox Content="{Binding UpdateProjectText}" IsChecked="{Binding UpdateProject}" Margin="0,10,0,0"

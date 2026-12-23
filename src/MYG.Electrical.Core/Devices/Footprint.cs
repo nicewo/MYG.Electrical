@@ -49,12 +49,23 @@ public sealed class Footprint
     /// <summary>Kesim yüksekliği (yuvarlakta kullanılmaz), mm.</summary>
     public double CutoutHeight { get; set; }
 
+    /// <summary>Plakaya vidalı cihazın bağlantı delikleri: yatay ve dikey delik aralığı (mm, merkezden merkeze). Biri 0 ise iki delik.</summary>
+    public double HolePitchX { get; set; }
+
+    public double HolePitchY { get; set; }
+
+    /// <summary>Bağlantı deliği çapı (mm); 0 ise proje ayarındaki vida deliği.</summary>
+    public double HoleDiameter { get; set; }
+
+    public bool HasHoles => HolePitchX > 0 || HolePitchY > 0;
+
     public bool IsValid => Width > 0 && Height > 0;
 
     public Footprint Clone() => new()
     {
         Width = Width, Height = Height, Depth = Depth, Mount = Mount, Verify = Verify,
         Cutout = Cutout, CutoutWidth = CutoutWidth, CutoutHeight = CutoutHeight,
+        HolePitchX = HolePitchX, HolePitchY = HolePitchY, HoleDiameter = HoleDiameter,
     };
 
     /// <summary>İki ölçü kaydı aynı mı (ikisi de yoksa aynı sayılır).</summary>
@@ -62,7 +73,8 @@ public sealed class Footprint
         a is null || b is null
             ? a is null && b is null
             : a.Width == b.Width && a.Height == b.Height && a.Depth == b.Depth && a.Mount == b.Mount && a.Verify == b.Verify
-              && a.Cutout == b.Cutout && a.CutoutWidth == b.CutoutWidth && a.CutoutHeight == b.CutoutHeight;
+              && a.Cutout == b.Cutout && a.CutoutWidth == b.CutoutWidth && a.CutoutHeight == b.CutoutHeight
+              && a.HolePitchX == b.HolePitchX && a.HolePitchY == b.HolePitchY && a.HoleDiameter == b.HoleDiameter;
 
     public static string MountText(MountType m) => m switch
     {

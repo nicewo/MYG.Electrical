@@ -480,4 +480,53 @@ public sealed partial class MainViewModel
             _dialogs.ShowError($"Dosya yazılamadı:\n{ex.Message}");
         }
     }
+
+    private RelayCommand? _plateDxfCommand;
+    private RelayCommand? _arrangeDoorCommand;
+
+    /// <summary>Pano → Plaka delik planı (DXF): ray/kanal vida delikleri ve plaka cihazı bağlantı delikleri.</summary>
+    public RelayCommand PlateDxfCommand => _plateDxfCommand ??= new RelayCommand(ExportPlateDxf);
+
+    /// <summary>Pano → Kapağı diz: kapak sayfasındaki cihazları düzenli satırlara dizer (tek geri alma).</summary>
+    public RelayCommand ArrangeDoorCommand => _arrangeDoorCommand ??= new RelayCommand(() =>
+    {
+        if (!Session.IsPanelPage || !Session.ActivePage.PanelFront)
+        {
+            _dialogs.ShowInfo("Önce kapak (ön yüz) sayfasını açın.");
+            return;
+        }
+        var n = Session.ArrangeDoor();
+        StatusMessage = n == 0 ? "Kapak zaten düzenli." : $"Kapak dizildi: {n} cihaz taşındı (geri almak için Ctrl+Z).";
+    });
+
+    private void ExportPlateDxf()
+    {
+        var doc = Session.Document;
+        var holes = Core.Cabinet.PlateDrilling.All(doc, out var missing);
+        if (holes.Count == 0)
+        {
+            _dialogs.ShowInfo("Montaj plakası sayfasında ray, kanal ya da delik aralığı girilmiş plaka cihazı yok.");
+            return;
+        }
+        if (missing.Count > 0 && !_dialogs.Confirm(
+                $"{missing.Count} plaka cihazının bağlantı delikleri girilmemiş ve DXF'e girmeyecek: {string.Join(", ", missing.Take(15).Select(m => m.Device.Reference))}\n\nYine de devam edilsin mi?"))
+        {
+            return;
+        }
+        var path = _dialogs.SaveFile($"{doc.Project.Name} plaka delik plani.dxf", "DXF (*.dxf)|*.dxf", "Plaka delik planı (DXF)");
+        if (path is null)
+        {
+            return;
+        }
+        try
+        {
+            var n = Infrastructure.Reports.PlateDxfWriter.Write(doc, path);
+            StatusMessage = $"Plaka delik planı: {n} delik → {Path.GetFileName(path)}";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Error(ex, "DXF yazılamadı: {Path}", path);
+            _dialogs.ShowError($"Dosya yazılamadı:\n{ex.Message}");
+        }
+    }
 }

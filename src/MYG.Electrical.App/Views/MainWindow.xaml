@@ -292,6 +292,10 @@
                 <Separator />
                 <MenuItem Header="Kapak delik planı — tablo (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelCutouts" />
                 <MenuItem Header="Kapak delik planı — lazer/CNC (DXF)…" Command="{Binding DoorDxfCommand}" />
+                <MenuItem Header="Plaka delik planı — tablo (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelPlateHoles" />
+                <MenuItem Header="Plaka delik planı — CNC (DXF)…" Command="{Binding PlateDxfCommand}" />
+                <Separator />
+                <MenuItem Header="Kapağı diz (HMI üstte, lambalar, butonlar)" Command="{Binding ArrangeDoorCommand}" />
             </MenuItem>
             <MenuItem Header="_Sayfa">
                 <MenuItem Header="Yeni şema sayfası" Command="{Binding AddSchematicPageCommand}" />

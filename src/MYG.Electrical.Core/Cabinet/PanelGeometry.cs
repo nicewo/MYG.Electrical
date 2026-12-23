@@ -76,15 +76,21 @@ public static class PanelGeometry
 
     public static string ScaleText(double scale) => $"1:{scale.ToString("0.#", CultureInfo.InvariantCulture)}";
 
+    /// <summary>Pano dikey uzunsa (yükseklik &gt; genişlik) kağıt dikey, değilse yatay.</summary>
+    public static PageOrientation OrientationFor(double widthMm, double heightMm) =>
+        heightMm > widthMm ? PageOrientation.Portrait : PageOrientation.Landscape;
+
     /// <summary>
-    /// Panonun sığacağı en küçük A-boyutu ve en büyük ölçek (en büyük çizim). Sığmazsa A1 ve 1:20.
+    /// Panonun sığacağı en küçük A-boyutu ve en büyük ölçek (en büyük çizim). Kağıt yönü panonun şekline göre
+    /// (<see cref="OrientationFor"/>). Sığmazsa A1 ve 1:20.
     /// </summary>
     public static (PageFormat Format, double Scale) ChooseLayout(double widthMm, double heightMm, FrameStyle frame)
     {
         PageFormat[] formats = [PageFormat.A3, PageFormat.A2, PageFormat.A1];
+        var orientation = OrientationFor(widthMm, heightMm);
         foreach (var format in formats)
         {
-            var probe = Page.Create("", PageType.PanelLayout, format, PageOrientation.Landscape);
+            var probe = Page.Create("", PageType.PanelLayout, format, orientation);
             var area = PageLayout.DrawingArea(probe, frame);
             var availW = area.Right - Origin.X - 15;
             var availH = area.Bottom - Origin.Y - 14;
@@ -103,7 +109,7 @@ public static class PanelGeometry
     public static Page CreatePage(string name, double widthMm, double heightMm, double depthMm, FrameStyle frame)
     {
         var (format, scale) = ChooseLayout(widthMm, heightMm, frame);
-        var page = Page.Create(name, PageType.PanelLayout, format, PageOrientation.Landscape);
+        var page = Page.Create(name, PageType.PanelLayout, format, OrientationFor(widthMm, heightMm));
         page.PanelScale = scale;
         page.Objects.Add(CreateEnclosure(scale, widthMm, heightMm, depthMm));
         return page;
