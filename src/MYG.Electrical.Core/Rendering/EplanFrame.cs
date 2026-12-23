@@ -71,8 +71,18 @@ internal static class EplanFrame
         double Y(int r) => tb.Top + r * row;
         void H(int from, int to, int r) => sink.DrawLine(new(Xs(from), Y(r)), new(Xs(to), Y(r)), Line);
         void V(int i, int r0 = 0, int r1 = 4) => sink.DrawLine(new(Xs(i), Y(r0)), new(Xs(i), Y(r1)), Line);
-        void T(string text, double x, int r, double height = ValueHeight, TextAlign align = TextAlign.Left) =>
-            sink.DrawText(Fit(text, height, align == TextAlign.Right ? 60 : 200), new(x, Y(r) + row / 2), height, DrawingStyles.Black, align);
+        // Dar sayfada (A4 dikey rapor sayfası) yazılar biraz küçülür ve her yazı kendi hücresine sığdırılır
+        var ts = Math.Clamp(k, 0.8, 1.0);
+        var edges = X.Select(v => tb.Left + v * k).Append(tb.Right).Distinct().Order().ToList();
+        void T(string text, double x, int r, double height = ValueHeight, TextAlign align = TextAlign.Left)
+        {
+            var h = height * ts;
+            var cell = align == TextAlign.Right
+                ? x - edges.Where(e => e < x - 0.1).DefaultIfEmpty(tb.Left).Max()
+                : edges.Where(e => e > x + 0.1).DefaultIfEmpty(tb.Right).Min() - x;
+            var max = k >= 1 ? (align == TextAlign.Right ? 60 : 200) : Math.Max(2, cell - Pad + 1.5);
+            sink.DrawText(Fit(text, h, max), new(x, Y(r) + row / 2), h, DrawingStyles.Black, align);
+        }
 
         sink.DrawRectangle(tb, Line);
 
@@ -125,7 +135,7 @@ internal static class EplanFrame
         // Firma (iki satıra bölünür), sayfa açıklaması
         V(7);
         V(8);
-        var company = SplitTwo(F(TitleBlockFields.Company), (X[8] - X[7]) * k - 2 * Pad, BigHeight);
+        var company = SplitTwo(F(TitleBlockFields.Company), (X[8] - X[7]) * k - 2 * Pad, BigHeight * ts);
         T(company.First, Xs(7) + Pad, 0, BigHeight);
         T(company.Second, Xs(7) + Pad, 1, BigHeight);
         T(page.Name, Xs(8) + Pad, 0, BigHeight);
@@ -148,9 +158,10 @@ internal static class EplanFrame
         T(F(TitleBlockFields.Plant), Xs(11) + Pad + 3, 0, LabelHeight);
         T("+", Xs(11) + Pad, 1, LabelHeight);
         T(F(TitleBlockFields.Location), Xs(11) + Pad + 3, 1, LabelHeight);
-        T("Sayfa", Xs(11) + Pad + (X[12] - X[11]) * k * 0.65, 2, LabelHeight);
+        var sayfaX = k < 1 ? Xs(11) + Pad : Xs(11) + Pad + (X[12] - X[11]) * k * 0.65;
+        T("Sayfa", sayfaX, 2, LabelHeight);
         T(Num(pageNumber), right, 2, LabelHeight, TextAlign.Right);
-        T("Sayfa", Xs(11) + Pad + (X[12] - X[11]) * k * 0.65, 3, LabelHeight);
+        T("Sayfa", sayfaX, 3, LabelHeight);
         T($"{pageNumber} / {doc.Pages.Count}", right, 3, LabelHeight, TextAlign.Right);
     }
 

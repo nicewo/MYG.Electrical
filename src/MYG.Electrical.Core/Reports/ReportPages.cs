@@ -17,24 +17,24 @@ public sealed record ReportSlice(ReportTable Table, int Start, int Count, IReadO
 /// </summary>
 public static class ReportPages
 {
-    public const double RowHeight = 5.2;
+    public const double RowHeight = 4.8;
     public const double HeaderHeight = 6.5;
     public const double TitleHeight = 9;
-    public const double TextHeight = 2.4;
+    public const double TextHeight = 2.2;
     private const double CharWidth = 0.56; // Arial ortalama karakter genişliği / yazı yüksekliği
 
     /// <summary>Sayfa başına satır.</summary>
     public static int RowsPerPage(Rect2D area) => Math.Max(5, (int)((area.Height - TitleHeight - HeaderHeight - 4) / RowHeight));
 
     /// <summary>
-    /// Rapor sayfaları (içindekiler başta). Sayfalar şablonun formatında, ad "Klemens planı (2/3)" gibi; döndürülen sayfalar
+    /// Rapor sayfaları (içindekiler başta). Sayfalar A4 dikey, ad "Klemens planı (2/3)" gibi; döndürülen sayfalar
     /// projeye eklenmez — PDF aktarımı geçici olarak sona ekler.
     /// </summary>
     public static IReadOnlyList<(Page Page, ReportSlice Slice)> Build(ProjectDocument doc, ProjectNetwork network, ISymbolCatalog catalog)
     {
-        var template = doc.Pages.FirstOrDefault(p => p.Type == PageType.Schematic) ?? doc.Pages.FirstOrDefault();
-        var format = template?.Format ?? PageFormat.A3;
-        var orientation = template?.Orientation ?? PageOrientation.Landscape;
+        // Listeler EPLAN değerlendirme sayfaları gibi A4 dikey: okunması ve klasöre takılması kolay
+        const PageFormat format = PageFormat.A4;
+        const PageOrientation orientation = PageOrientation.Portrait;
         var (w, h) = PageSizes.Get(format, orientation);
         Page NewPage(string name) => new() { Name = name, Type = PageType.Schematic, Format = format, Orientation = orientation, Width = w, Height = h };
         var area = Area(NewPage(""), doc);

@@ -233,7 +233,7 @@ public class ChannelTableTests
         Assert.Equal(before + built.Count, toc.Rows.Count); // her sayfa (raporlar dahil) içindekilerde
         Assert.Equal(built[^1].Page.Name, toc.Rows[^1][1]);
         Assert.Equal((before + built.Count).ToString(System.Globalization.CultureInfo.InvariantCulture), toc.Rows[^1][0]);
-        Assert.All(built, x => Assert.Equal(p.Doc.Pages[1].Format, x.Page.Format));
+        Assert.All(built, x => Assert.True(x.Page.Format == PageFormat.A4 && x.Page.Height > x.Page.Width)); // A4 dikey
 
         using var ms = new MemoryStream();
         new PdfExporter(p.Catalog, Serilog.Core.Logger.None).Export(p.Doc, ms,
