@@ -88,6 +88,49 @@ public static class ProjectReports
     private static int Quantity(ProjectDocument doc, DeviceRecord r) =>
         TerminalStrips.Terminals(doc, r.Reference).Count() is > 0 and var n ? n : 1;
 
+    /// <summary>
+    /// Sipariş listesi (MyG Sipariş Form'a aktarım): malzeme listesiyle aynı gruplama, yapılandırılmış alanlarla. Kablolar
+    /// metre (uzunlukları girilmişse) ya da adet. Üretici/model/sipariş no/açıklaması olmayan cihazlar "Bilgisi eksik"
+    /// kategorisinde etiketleriyle gelir (atlanmaz, siparişte unutulmasın).
+    /// </summary>
+    public static IReadOnlyList<OrderItem> OrderItems(ProjectDocument doc)
+    {
+        var items = new List<OrderItem>();
+        static bool NoInfo(DeviceRecord r) => r.Manufacturer.Trim().Length == 0 && r.Model.Trim().Length == 0 && r.OrderNumber.Trim().Length == 0;
+        // Bilgisi eksik cihazlar tek satırda toplanmasın: kategori + açıklama + etiket harfi (-B, -S, -X…) ile ayrılır
+        static string Prefix(string reference) => new(reference.TakeWhile(c => !char.IsDigit(c)).ToArray());
+        foreach (var g in PlacedDevices(doc)
+                     .GroupBy(r => NoInfo(r)
+                         ? ("", r.Category.Trim().ToUpperInvariant() + "|" + Prefix(r.Reference), r.Description.Trim().ToUpperInvariant())
+                         : (r.Manufacturer.Trim().ToUpperInvariant(), (r.OrderNumber.Length > 0 ? r.OrderNumber : r.Model).Trim().ToUpperInvariant(), r.Description.Trim().ToUpperInvariant()))
+                     .OrderBy(g => g.First().Category, StringComparer.CurrentCultureIgnoreCase)
+                     .ThenBy(g => g.First().Manufacturer, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var r = g.First();
+            var refs = g.Select(x => x.Reference).Order(NaturalComparer.Instance).ToList();
+            var missing = NoInfo(r);
+            var description = missing
+                ? string.Join(" ", new[] { r.Category.Trim(), g.Select(x => x.Description.Trim()).Distinct().Count() == 1 ? r.Description.Trim() : "" }.Where(x => x.Length > 0))
+                : r.Description.Trim();
+            if (missing && description.Length == 0)
+            {
+                description = $"{Prefix(r.Reference)} etiketli cihaz";
+            }
+            items.Add(new OrderItem(missing ? OrderItem.MissingCategory : r.Category.Trim(), r.Manufacturer.Trim(), r.Model.Trim(), r.OrderNumber.Trim(),
+                description, g.Sum(x => Quantity(doc, x)), "Adet", refs));
+        }
+        foreach (var g in doc.Pages.SelectMany(p => p.Objects.OfType<CableObject>())
+                     .GroupBy(c => (c.CableType.Trim().ToUpperInvariant(), c.Specification.ToUpperInvariant())))
+        {
+            var c = g.First();
+            var meters = g.Select(x => double.TryParse(x.Length.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var m) ? m : (double?)null).ToList();
+            var known = meters.All(m => m is not null);
+            items.Add(new OrderItem("Kablo", "", c.CableType.Trim(), "", $"Kablo {c.Specification}",
+                known ? meters.Sum()!.Value : g.Count(), known ? "Metre" : "Adet", g.Select(x => x.Reference).Order(NaturalComparer.Instance).ToList()));
+        }
+        return items;
+    }
+
     /// <summary>Malzeme listesi: aynı üretici + sipariş no/model + açıklama satırları adetle birleşir.</summary>
     public static ReportTable BillOfMaterials(ProjectDocument doc)
     {
@@ -353,4 +396,13 @@ public sealed class NaturalComparer : IComparer<string>
         }
         return (x.Length - i).CompareTo(y.Length - j);
     }
+}
+
+/// <summary>Sipariş listesi kalemi (myg-siparis/1).</summary>
+public sealed record OrderItem(string Category, string Brand, string Model, string OrderNumber, string Description, double Quantity, string Unit, IReadOnlyList<string> References)
+{
+    public const string MissingCategory = "Bilgisi eksik";
+
+    /// <summary>Siparişte kullanılacak ürün kodu: sipariş no, yoksa model.</summary>
+    public string Code => OrderNumber.Length > 0 ? OrderNumber : Model;
 }

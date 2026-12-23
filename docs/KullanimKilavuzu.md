@@ -320,6 +320,19 @@ okunmaya devam eder; içlerindeki bir cihaz düzenlenince kendi dosyasına taş�
 - **DRC**: damar sayısından fazla tel (hata), PE teli var ama kablo yeşil-sarısız (uyarı), hiç tel kesmeyen kablo
   (uyarı), aynı etiketli iki kablo (hata).
 
+## 5g. Sipariş listesi → MyG Sipariş Form
+
+- **Raporlar → Sipariş listesi → MyG Sipariş Form (.mygsip)**: malzeme listesi (cihazlar + kablolar) sipariş formunun
+  okuyacağı dosyaya yazılır. Kablolar uzunlukları girilmişse **metre** olarak toplanır.
+- Üretici / model / sipariş numarası girilmemiş cihazlar varsa önce sorar; devam edilirse "Bilgisi eksik" kategorisinde
+  cihaz türüne göre (klemens, lamba, motor…) etiketleriyle listelenir — siparişte unutulmaz.
+- **MyG Sipariş Form → "Projeden malzeme listesi"** (ana sayfa hızlı işlemler ya da liste ekranı): dosyayı seçin.
+  Ürün kodu katalogdaysa katalog kaydı kullanılır; olmayanlar listeye eklenir ve "kataloğa eklensin mi?" diye sorulur
+  (sonraki projede kendiliğinden eşleşir). Liste açık değilse proje adıyla yeni liste açılır; açık listeye eklerken aynı
+  ürünlerin miktarı toplanır.
+- Dosya düz JSON'dur (`myg-siparis/1`): format, project, machine, projectNumber, customer, createdAt ve items
+  (category, brand, model, orderNumber, description, quantity, unit, references).
+
 ## 5b. Potansiyeller, sayfa bağlantıları, kablo numaraları
 
 - **Ekle → Potansiyel** (L1, L2, L3, N, PE, +24V, 0V, diğer): hattın başına koyun. Ad ve tür bağlı kablolara geçer;

@@ -324,6 +324,7 @@
             </MenuItem>
             <MenuItem Header="_Raporlar">
                 <MenuItem Header="Tüm raporlar (Excel .xlsx)…" Command="{Binding ExportReportsCommand}" />
+                <MenuItem Header="Sipariş listesi → MyG Sipariş Form (.mygsip)…" Command="{Binding OrderListCommand}" />
                 <Separator />
                 <MenuItem Header="Cihaz listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="DeviceList" />
                 <MenuItem Header="Malzeme listesi / BOM (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="BillOfMaterials" />

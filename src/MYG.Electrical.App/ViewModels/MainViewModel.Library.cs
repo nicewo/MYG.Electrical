@@ -397,4 +397,48 @@ public sealed partial class MainViewModel
             _dialogs.ShowError($"Dosya yazılamadı:\n{ex.Message}\n\nDosya açıksa kapatıp tekrar deneyin.");
         }
     }
+
+    private RelayCommand? _orderListCommand;
+
+    /// <summary>Raporlar → Sipariş listesi (MyG Sipariş Form için .mygsip).</summary>
+    public RelayCommand OrderListCommand => _orderListCommand ??= new RelayCommand(ExportOrderList);
+
+    /// <summary>
+    /// Malzeme listesini MyG Sipariş Form'un okuyacağı dosyaya yazar. Üretici/model bilgisi eksik cihazlar varsa önce
+    /// sorar (siparişte "Bilgisi eksik" kategorisinde etiketleriyle görünürler).
+    /// </summary>
+    private void ExportOrderList()
+    {
+        var doc = Session.Document;
+        var items = Core.Reports.ProjectReports.OrderItems(doc);
+        if (items.Count == 0)
+        {
+            _dialogs.ShowInfo("Projede sipariş listesine girecek cihaz ya da kablo yok.");
+            return;
+        }
+        var missing = items.Where(i => i.Category == Core.Reports.OrderItem.MissingCategory).SelectMany(i => i.References).ToList();
+        if (missing.Count > 0 && !_dialogs.Confirm(
+                $"{missing.Count} cihazın üretici / model / sipariş numarası girilmemiş:\n{string.Join(", ", missing.Take(30))}{(missing.Count > 30 ? " …" : "")}\n\n" +
+                "Listede \"Bilgisi eksik\" kategorisinde etiketleriyle yer alacaklar. Yine de devam edilsin mi?\n" +
+                "(Bilgileri girmek için: cihaza çift tıklayın ya da kütüphaneden ürün seçin.)"))
+        {
+            return;
+        }
+        var path = _dialogs.SaveFile($"{doc.Project.Name} siparis{Infrastructure.Reports.OrderListWriter.Extension}",
+            $"MyG Sipariş Form listesi (*{Infrastructure.Reports.OrderListWriter.Extension})|*{Infrastructure.Reports.OrderListWriter.Extension}", "Sipariş listesi");
+        if (path is null)
+        {
+            return;
+        }
+        try
+        {
+            Infrastructure.Reports.OrderListWriter.Write(doc, items, path);
+            StatusMessage = $"Sipariş listesi: {items.Count} kalem → {Path.GetFileName(path)} (Sipariş Form → Projeden malzeme listesi)";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Error(ex, "Sipariş listesi yazılamadı: {Path}", path);
+            _dialogs.ShowError($"Dosya yazılamadı:\n{ex.Message}");
+        }
+    }
 }

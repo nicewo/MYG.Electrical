@@ -118,4 +118,34 @@ public class CableTests
         Assert.Equal(("-W1", "ÖLFLEX CLASSIC 110", 4, true, "2,5", "12,5", "Motor -M1"),
             (back.Reference, back.CableType, back.Cores, back.HasPe, back.CrossSection, back.Length, back.ToText));
     }
+
+    [Fact]
+    public void Order_list_for_siparis_form_has_devices_and_cable_meters()
+    {
+        var (p, cable) = MotorCable();
+        cable.CableType = "ÖLFLEX CLASSIC 110";
+        cable.CrossSection = "2,5";
+        cable.Length = "12,5";
+        var items = ProjectReports.OrderItems(p.Doc);
+        var kablo = Assert.Single(items, i => i.Category == "Kablo");
+        Assert.Equal(("ÖLFLEX CLASSIC 110", "Kablo 4G2,5", 12.5, "Metre"), (kablo.Model, kablo.Description, kablo.Quantity, kablo.Unit));
+        Assert.Equal(p.Doc.Devices.Count(r => Core.Devices.DeviceRegistry.Placements(p.Doc, r.Reference).Any()),
+            items.Where(i => i.Category != "Kablo").Sum(i => i.References.Count));
+        Assert.All(items, i => Assert.True(i.Quantity > 0));
+
+        var json = Infrastructure.Reports.OrderListWriter.Serialize(p.Doc, items);
+        if (Environment.GetEnvironmentVariable("MYG_ORDER_OUT") is { Length: > 0 } outPath)
+        {
+            File.WriteAllText(outPath, json);
+        }
+        using var parsed = System.Text.Json.JsonDocument.Parse(json);
+        var root = parsed.RootElement;
+        Assert.Equal("myg-siparis/1", root.GetProperty("format").GetString());
+        var first = root.GetProperty("items")[0];
+        foreach (var name in new[] { "category", "brand", "model", "orderNumber", "description", "quantity", "unit", "references" })
+        {
+            Assert.True(first.TryGetProperty(name, out _), name);
+        }
+        Assert.Contains("ÖLFLEX", json); // Türkçe karakter kaçırılmaz
+    }
 }
