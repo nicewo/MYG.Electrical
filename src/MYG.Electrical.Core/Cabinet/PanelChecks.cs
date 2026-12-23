@@ -118,6 +118,11 @@ public static class PanelChecks
                 issues.Add(new PanelIssue(PanelIssueSeverity.Warning, $"Ray ({rail.ProfileText}, {PanelGeometry.RealLength(page, rail):0} mm) kablo kanalıyla ({duct.SizeText}) çakışıyor.", name, rail.Id));
             }
         }
+        if (page.PanelFront)
+        {
+            issues.AddRange(DoorCutouts.Check(doc, page));
+        }
+
         return issues;
     }
 

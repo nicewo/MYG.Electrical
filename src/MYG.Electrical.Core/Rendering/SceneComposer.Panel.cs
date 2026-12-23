@@ -117,6 +117,46 @@ public sealed partial class SceneComposer
         }
     }
 
+    /// <summary>
+    /// Kapak sayfasında cihazın deliği/kesimi: kesikli çizgi (gerçek ölçüde), merkez artısı, altında ölçü ("Ø22,3").
+    /// Standart tahmin olan kesim gri, katalogdan girilen siyah.
+    /// </summary>
+    private void ComposeDoorCutout(PanelDeviceObject d, ISceneSink sink)
+    {
+        if (d.Mount != Devices.MountType.Door || Document is null)
+        {
+            return;
+        }
+        var page = Document.Pages.FirstOrDefault(p => p.Objects.Contains(d));
+        if (page is null || !page.PanelFront)
+        {
+            return;
+        }
+        var cutout = Cabinet.DoorCutouts.OnPage(Document, page, out _).FirstOrDefault(c => c.Device == d);
+        if (cutout is null)
+        {
+            return;
+        }
+        var k = cutout.Door.PaperPerMm;
+        var center = d.Bounds.Center;
+        var color = cutout.Standard ? DrawingStyles.MidGray : PanelInk;
+        var stroke = new StrokeStyle(color, 0.18, Dashed: true);
+        if (cutout.Shape == Devices.CutoutShape.Round)
+        {
+            sink.DrawEllipse(center, cutout.Width / 2 * k, cutout.Width / 2 * k, stroke);
+        }
+        else
+        {
+            sink.DrawRectangle(new Rect2D(center.X - cutout.Width / 2 * k, center.Y - cutout.Height / 2 * k, cutout.Width * k, cutout.Height * k), stroke);
+        }
+        var arm = Math.Min(d.Bounds.Width, d.Bounds.Height) * 0.12;
+        var thin = new StrokeStyle(color, 0.13);
+        sink.DrawLine(new(center.X - arm, center.Y), new(center.X + arm, center.Y), thin);
+        sink.DrawLine(new(center.X, center.Y - arm), new(center.X, center.Y + arm), thin);
+        var h = Math.Clamp(Math.Min(d.Bounds.Width, d.Bounds.Height) * 0.16, 1.1, 2.2);
+        sink.DrawText(cutout.SizeText, new Point2D(center.X, d.Bounds.Bottom + h * 0.8), h, color, TextAlign.Center);
+    }
+
     /// <summary>Metin genişliğe sığmıyorsa sondan kırpar ve '…' ekler.</summary>
     private static string Fit(string text, double height, double width)
     {

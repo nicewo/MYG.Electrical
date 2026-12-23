@@ -1,6 +1,19 @@
 namespace MYG.Electrical.Core.Devices;
 
 /// <summary>Cihazın pano içindeki montaj şekli.</summary>
+/// <summary>Kapak kesim şekli.</summary>
+public enum CutoutShape
+{
+    /// <summary>Girilmemiş: standart tahmin (22 mm buton ailesi, DIN ölçü aletleri) ya da uyarı.</summary>
+    None,
+
+    /// <summary>Yuvarlak delik (ör. 22 mm buton/lamba için Ø22,3).</summary>
+    Round,
+
+    /// <summary>Dikdörtgen kesim (ölçü aleti, HMI, sıcaklık kontrol cihazı).</summary>
+    Rect,
+}
+
 public enum MountType
 {
     /// <summary>TS35 DIN rayına geçmeli (kontaktör, sigorta, klemens, PLC...).</summary>
@@ -27,15 +40,29 @@ public sealed class Footprint
     /// <summary>Ölçü katalogdan doğrulanmadı (yerleşik kütüphanede el ile girilen yaklaşık değer).</summary>
     public bool Verify { get; set; }
 
+    /// <summary>Kapak montajında kesim şekli (katalogdaki "panel cut-out"). Yoksa standart tahmin kullanılır.</summary>
+    public CutoutShape Cutout { get; set; }
+
+    /// <summary>Kesim genişliği (yuvarlakta çap), mm.</summary>
+    public double CutoutWidth { get; set; }
+
+    /// <summary>Kesim yüksekliği (yuvarlakta kullanılmaz), mm.</summary>
+    public double CutoutHeight { get; set; }
+
     public bool IsValid => Width > 0 && Height > 0;
 
-    public Footprint Clone() => new() { Width = Width, Height = Height, Depth = Depth, Mount = Mount, Verify = Verify };
+    public Footprint Clone() => new()
+    {
+        Width = Width, Height = Height, Depth = Depth, Mount = Mount, Verify = Verify,
+        Cutout = Cutout, CutoutWidth = CutoutWidth, CutoutHeight = CutoutHeight,
+    };
 
     /// <summary>İki ölçü kaydı aynı mı (ikisi de yoksa aynı sayılır).</summary>
     public static bool Same(Footprint? a, Footprint? b) =>
         a is null || b is null
             ? a is null && b is null
-            : a.Width == b.Width && a.Height == b.Height && a.Depth == b.Depth && a.Mount == b.Mount && a.Verify == b.Verify;
+            : a.Width == b.Width && a.Height == b.Height && a.Depth == b.Depth && a.Mount == b.Mount && a.Verify == b.Verify
+              && a.Cutout == b.Cutout && a.CutoutWidth == b.CutoutWidth && a.CutoutHeight == b.CutoutHeight;
 
     public static string MountText(MountType m) => m switch
     {

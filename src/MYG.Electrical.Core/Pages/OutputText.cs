@@ -32,7 +32,10 @@ public static class OutputText
         ["Devreye alma G/Ç test listesi"] = "Commissioning I/O test list", ["Sembol listesi"] = "Symbol list",
         ["Pano malzeme listesi"] = "Panel bill of materials", ["Ray ve kanal kesim listesi"] = "Rail and duct cut list",
         ["Cihaz etiketleri"] = "Device labels", ["Klemens etiketleri"] = "Terminal labels",
-        ["Pano kablo listesi (tahmini)"] = "Panel wire list (estimated)", ["Kanal doluluğu (tahmini)"] = "Duct fill (estimated)",
+        ["Pano kablo listesi (tahmini)"] = "Panel wire list (estimated)", ["Kapak delik planı"] = "Door drilling plan",
+        ["Şekil"] = "Shape", ["Ölçü (mm)"] = "Size (mm)", ["X (mm, soldan)"] = "X (mm, from left)", ["Y (mm, üstten)"] = "Y (mm, from top)",
+        ["Yuvarlak"] = "Round", ["Dikdörtgen"] = "Rectangular", ["standart ölçü (katalogdan doğrulayın)"] = "standard size (verify in catalogue)",
+        ["kesim ölçüsü girilmemiş"] = "cut-out size missing", ["Kanal doluluğu (tahmini)"] = "Duct fill (estimated)",
 
         // Sütunlar
         ["Etiket"] = "Tag", ["Açıklama"] = "Description", ["Kategori"] = "Category", ["Üretici"] = "Manufacturer",

@@ -187,4 +187,21 @@ public static class PanelReports
         ]).ToList();
         return new("Kanal doluluğu (tahmini)", ["Sayfa", "Kanal", "Kablo", "Kullanılan (mm²)", "Kapasite (mm²)", "Doluluk", "Durum"], rows);
     }
+
+    /// <summary>
+    /// Kapak delik/kesim tablosu: her kesim için merkez koordinatı kapağın sol-üst köşesinden (mm), şekil ve ölçü. Atölyede
+    /// markalama / delme için; kesimi bilinmeyen kapak cihazları "ölçü girilmemiş" satırıyla gelir.
+    /// </summary>
+    public static ReportTable Cutouts(ProjectDocument doc)
+    {
+        var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+        var cutouts = DoorCutouts.All(doc, out var missing);
+        var rows = cutouts.Select(c => (IReadOnlyList<string>)
+        [
+            c.Page.Name, c.Device.Reference, c.Device.Caption, c.Shape == Devices.CutoutShape.Round ? "Yuvarlak" : "Dikdörtgen", c.SizeText,
+            c.X.ToString("0.#", tr), c.Y.ToString("0.#", tr), c.Standard ? "standart ölçü (katalogdan doğrulayın)" : "",
+        ]).ToList();
+        rows.AddRange(missing.Select(m => (IReadOnlyList<string>)[m.Page.Name, m.Device.Reference, m.Device.Caption, "", "", "", "", "kesim ölçüsü girilmemiş"]));
+        return new("Kapak delik planı", ["Sayfa", "Etiket", "Cihaz", "Şekil", "Ölçü (mm)", "X (mm, soldan)", "Y (mm, üstten)", "Not"], rows);
+    }
 }

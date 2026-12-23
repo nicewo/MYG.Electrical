@@ -12,7 +12,7 @@ public static class FootprintEstimator
     private static readonly string[] FieldPrefixes =
         ["iec.motor", "iec.heater", "iec.thermocouple", "iec.sensor", "iec.limitswitch", "iec.valve", "iec.horn", "iec.light", "iec.fan", "iec.socket"];
 
-    private static string Key(ProjectDocument doc, DeviceRecord r)
+    internal static string Key(ProjectDocument doc, DeviceRecord r)
     {
         var symbol = DeviceRegistry.Placements(doc, r.Reference).Select(p => p.Placement.SymbolId).FirstOrDefault() ?? string.Empty;
         return (symbol + " " + r.Category + " " + r.Description + " " + r.Model).ToLowerInvariant();

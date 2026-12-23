@@ -31,6 +31,9 @@ public sealed class EditDeviceViewModel : ObservableObject
             FootDepth = Num(fp.Depth);
             FootMount = fp.Mount;
             FootVerify = fp.Verify;
+            CutShape = fp.Cutout;
+            CutWidth = fp.CutoutWidth > 0 ? Num(fp.CutoutWidth) : string.Empty;
+            CutHeight = fp.CutoutHeight > 0 ? Num(fp.CutoutHeight) : string.Empty;
         }
         UpdateProject = usedInProject > 0;
         Title = IsCopy ? $"Cihazı düzenle: {template.Name} (yerleşik → kullanıcı kopyası)" : $"Cihazı düzenle: {template.Name}";
@@ -70,6 +73,16 @@ public sealed class EditDeviceViewModel : ObservableObject
     public MountType FootMount { get; set; } = MountType.DinRail;
     public bool FootVerify { get; set; }
 
+    /// <summary>Kapak kesimi (katalog "panel cut-out").</summary>
+    public CutoutShape CutShape { get; set; }
+    public string CutWidth { get; set; } = string.Empty;
+    public string CutHeight { get; set; } = string.Empty;
+
+    public IReadOnlyList<KeyValuePair<CutoutShape, string>> CutoutOptions { get; } =
+    [
+        new(CutoutShape.None, "Standart / yok"), new(CutoutShape.Round, "Yuvarlak (Ø)"), new(CutoutShape.Rect, "Dikdörtgen"),
+    ];
+
     public IReadOnlyList<KeyValuePair<MountType, string>> MountOptions { get; } =
         Enum.GetValues<MountType>().Select(m => new KeyValuePair<MountType, string>(m, Footprint.MountText(m))).ToList();
 
@@ -104,6 +117,11 @@ public sealed class EditDeviceViewModel : ObservableObject
             {
                 return "Derinlik mm olarak sayı olmalı (boş bırakılabilir).";
             }
+            if (CutShape != CutoutShape.None && (!TryNum(CutWidth, out var cw) || cw <= 0
+                    || CutShape == CutoutShape.Rect && (!TryNum(CutHeight, out var ch) || ch <= 0)))
+            {
+                return CutShape == CutoutShape.Round ? "Yuvarlak kesim için çapı yazın (ör. 22,3)." : "Dikdörtgen kesim için genişlik ve yüksekliği yazın (ör. 92 ve 92).";
+            }
         }
         var bad = PropertyLines().FirstOrDefault(l => !l.Contains('='));
         return bad is not null ? $"Özellik satırı 'anahtar = değer' olmalı: {bad}" : null;
@@ -119,7 +137,13 @@ public sealed class EditDeviceViewModel : ObservableObject
             return null;
         }
         TryNum(FootDepth, out var d);
-        return new Footprint { Width = w, Height = h, Depth = d, Mount = FootMount, Verify = FootVerify };
+        TryNum(CutWidth, out var cw);
+        TryNum(CutHeight, out var ch);
+        return new Footprint
+        {
+            Width = w, Height = h, Depth = d, Mount = FootMount, Verify = FootVerify,
+            Cutout = cw > 0 ? CutShape : CutoutShape.None, CutoutWidth = cw > 0 ? cw : 0, CutoutHeight = CutShape == CutoutShape.Rect ? ch : 0,
+        };
     }
 
     public DeviceInfo ToInfo()

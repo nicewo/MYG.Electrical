@@ -441,4 +441,43 @@ public sealed partial class MainViewModel
             _dialogs.ShowError($"Dosya yazılamadı:\n{ex.Message}");
         }
     }
+
+    private RelayCommand? _doorDxfCommand;
+
+    /// <summary>Pano → Kapak delik planı (DXF): kapak sayfalarındaki delik/kesimler gerçek mm ölçüde.</summary>
+    public RelayCommand DoorDxfCommand => _doorDxfCommand ??= new RelayCommand(ExportDoorDxf);
+
+    private void ExportDoorDxf()
+    {
+        var doc = Session.Document;
+        var cutouts = Core.Cabinet.DoorCutouts.All(doc, out var missing);
+        if (cutouts.Count == 0)
+        {
+            _dialogs.ShowInfo(missing.Count > 0
+                ? $"Kapaktaki {missing.Count} cihazın kesim ölçüsü bilinmiyor ({string.Join(", ", missing.Take(10).Select(m => m.Device.Reference))}).\nCihaz ölçüsünde kesim şekli ve ölçüsünü girin."
+                : "Kapak (ön yüz) sayfasında kapağa monte cihaz yok. Pano → Yeni pano yerleşimi sayfası ile kapak sayfası ekleyin.");
+            return;
+        }
+        if (missing.Count > 0 && !_dialogs.Confirm(
+                $"{missing.Count} kapak cihazının kesim ölçüsü bilinmiyor ve DXF'e girmeyecek: {string.Join(", ", missing.Take(15).Select(m => m.Device.Reference))}\n\nYine de devam edilsin mi?"))
+        {
+            return;
+        }
+        var path = _dialogs.SaveFile($"{doc.Project.Name} kapak delik plani.dxf", "DXF (*.dxf)|*.dxf", "Kapak delik planı (DXF)");
+        if (path is null)
+        {
+            return;
+        }
+        try
+        {
+            var n = Infrastructure.Reports.DoorDxfWriter.Write(doc, path);
+            var standard = cutouts.Count(c => c.Standard);
+            StatusMessage = $"Kapak delik planı: {n} kesim → {Path.GetFileName(path)}" + (standard > 0 ? $" ({standard} standart ölçü, katalogdan doğrulayın)" : "");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Error(ex, "DXF yazılamadı: {Path}", path);
+            _dialogs.ShowError($"Dosya yazılamadı:\n{ex.Message}");
+        }
+    }
 }

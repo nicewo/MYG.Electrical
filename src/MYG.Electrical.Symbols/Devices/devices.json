@@ -1053,7 +1053,10 @@
         "height": 161,
         "depth": 35.5,
         "mount": "door",
-        "verify": false
+        "verify": false,
+        "cutout": "rect",
+        "cutoutWidth": 196.9,
+        "cutoutHeight": 142.9
       }
     },
     {

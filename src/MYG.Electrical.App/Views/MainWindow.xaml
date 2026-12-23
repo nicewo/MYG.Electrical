@@ -289,6 +289,9 @@
                 <MenuItem Header="Kanal doluluk raporu (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelDuctFill" />
                 <MenuItem Header="Cihaz etiketleri (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelDeviceLabels" />
                 <MenuItem Header="Klemens etiketleri (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelTerminalLabels" />
+                <Separator />
+                <MenuItem Header="Kapak delik planı — tablo (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelCutouts" />
+                <MenuItem Header="Kapak delik planı — lazer/CNC (DXF)…" Command="{Binding DoorDxfCommand}" />
             </MenuItem>
             <MenuItem Header="_Sayfa">
                 <MenuItem Header="Yeni şema sayfası" Command="{Binding AddSchematicPageCommand}" />

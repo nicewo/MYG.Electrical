@@ -96,6 +96,8 @@ Program arayüzü (örnek projelerle; `tools/screenshots.ps1` ile yeniden üreti
   yeşil-sarı), kablo planı, malzeme listesinde metre, DRC (fazla tel, yeşil-sarısız kabloda PE).
 - **Sipariş listesi:** malzeme listesi tek dosyada (.mygsip) **MyG Sipariş Form**'a gider; katalogla eşleşir, eksik
   bilgili cihazlar ayrıca işaretlenir.
+- **Kapak delik planı:** kapaktaki buton/lamba/HMI kesimleri ölçülü çizilir, çakışma ve kenar payı denetlenir;
+  koordinat tablosu ve lazer/CNC için DXF.
 - **İngilizce çıktı:** proje ayarıyla antet, raporlar ve PDF rapor sayfaları English (ihracat makineleri).
 - **Revizyon izleme:** Proje → Revizyon yayınla; sonra değişen sayfalar işaretlenir, bir sonraki yayında revizyon
   harfiyle antete damgalanır, revizyon tablosu kendiliğinden dolar.

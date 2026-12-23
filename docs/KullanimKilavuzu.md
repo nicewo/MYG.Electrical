@@ -320,6 +320,23 @@ okunmaya devam eder; içlerindeki bir cihaz düzenlenince kendi dosyasına taş�
 - **DRC**: damar sayısından fazla tel (hata), PE teli var ama kablo yeşil-sarısız (uyarı), hiç tel kesmeyen kablo
   (uyarı), aynı etiketli iki kablo (hata).
 
+## 5j. Kapak delik / kesim planı
+
+- Kapak (ön yüz) sayfasındaki her cihazın deliği/kesimi **gerçek ölçüsünde kesikli çizgiyle**, merkez artısı ve altında
+  ölçüsüyle ("Ø22,3", "196,9 x 142,9") çizilir. Katalogdan girilen kesim siyah, standart tahmin gri görünür.
+- Kesim ölçüsü cihazın **Pano ölçüsü** satırının altındaki **Kapak kesimi** alanından girilir (kütüphanede
+  "Cihazı düzenle"): Yuvarlak (çap) ya da Dikdörtgen (genişlik × yükseklik), katalogdaki "panel cut-out" değeri.
+- Girilmemişse yalnız standart ölçüler kullanılır: **22 mm buton / lamba / seçici / acil stop ailesi Ø22,3 mm**;
+  **DIN kare ölçü aletleri ve kontrol cihazları 48 → 45, 72 → 68, 96 → 92, 144 → 138 mm**. HMI gibi ürüne özel
+  kesimler tahmin edilmez; kütüphanedeki Delta 7" HMI için katalog kesimi 196,9 × 142,9 mm girilidir.
+- **Pano denetimi** kapak sayfasında ayrıca: üst üste binen kesimler (hata), iki kesim arasında 5 mm'den az sac
+  (uyarı), kapak kenarına 15 mm'den yakın kesim (uyarı — büküm/conta payı), kesim ölçüsü bilinmeyen cihaz (uyarı).
+- **Pano → Kapak delik planı — tablo (CSV)**: her kesim için sayfa, etiket, cihaz, şekil, ölçü ve merkez koordinatı
+  (kapağın **sol** kenarından X, **üst** kenarından Y, mm) — atölyede markalama için.
+- **Pano → Kapak delik planı — lazer/CNC (DXF)**: gerçek mm ölçüde DXF (R12): KAPAK (dış çerçeve), DELIK (yuvarlak),
+  KESIM (dikdörtgen), YAZI (etiket, kesimde kullanılmaz) katmanları; DXF'te köken kapağın sol-alt köşesi. Birden fazla
+  kapak yan yana çıkar.
+
 ## 5i. İngilizce çıktı (ihracat projeleri)
 
 - Proje özelliklerinde (sağ panel, boş alana tıklayınca) **Çıktı dili: Türkçe / English**. English seçilince:
