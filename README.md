@@ -95,7 +95,8 @@ Program arayüzü (örnek projelerle; `tools/screenshots.ps1` ile yeniden üreti
 - **Çok damarlı kablo (W):** tellerin üzerinden çapraz çizgi; kestiği teller damar olur, renkler HD 308 sırasıyla (PE →
   yeşil-sarı), kablo planı, malzeme listesinde metre, DRC (fazla tel, yeşil-sarısız kabloda PE).
 - **Güvenli çalışma:** son açılan projeler, 3 dakikada bir kurtarma kopyası (elektrik kesintisi/çökmede açılışta sorar),
-  PDF'te sayfa yer imleri ve tıklanabilir çapraz referanslar (/5.3'e dokun → o sayfa).
+  PDF'te sayfa yer imleri ve tıklanabilir çapraz referanslar (/5.3'e dokun → o sayfa). PDF'in sonunda EPLAN gibi
+  rapor sayfaları: içindekiler, malzeme listesi, klemens planı, kablo planı, PLC G/Ç listesi.
 - Semboller **JSON**: kendi sembolünüzü kütüphane klasöründe `Symbols\*.json` dosyasına ekleyin, kod değişmez
   ([biçim](docs/SymbolLibrary.md)). Pinlerin işlevi (güç, bobin, NO/NC, giriş/çıkış, besleme, PE...) ve iç
   bağlantıları tanımlıdır.

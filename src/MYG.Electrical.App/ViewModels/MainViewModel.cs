@@ -485,6 +485,21 @@ public sealed partial class MainViewModel : ObservableObject
         private set => SetField(ref _colorScheme, value);
     }
 
+    /// <summary>Tüm proje PDF'ine rapor sayfaları ekle.</summary>
+    public bool PdfReports
+    {
+        get => Settings.Settings.PdfReports;
+        set
+        {
+            if (Settings.Settings.PdfReports != value)
+            {
+                Settings.Settings.PdfReports = value;
+                Settings.Save();
+                OnPropertyChanged();
+            }
+        }
+    }
+
     /// <summary>PDF'i siyah-beyaz aktar (renkli şema yerine).</summary>
     public bool PdfMonochrome
     {
@@ -1028,6 +1043,7 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 Colors = PdfMonochrome ? Core.Rendering.ColorScheme.Monochrome : ColorScheme,
                 PageIndices = activePageOnly ? [doc.Pages.IndexOf(Session.ActivePage)] : null,
+                IncludeReports = PdfReports,
             };
             var warnings = _pdf.Export(doc, path, options);
             StatusMessage = $"PDF oluşturuldu: {Path.GetFileName(path)}";

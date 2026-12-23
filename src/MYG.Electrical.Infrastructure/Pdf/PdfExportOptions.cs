@@ -16,4 +16,10 @@ public sealed class PdfExportOptions
 
     /// <summary>Renk şeması (kullanıcı ayarı). Siyah-beyaz baskı için <see cref="ColorScheme.Monochrome"/>.</summary>
     public ColorScheme Colors { get; init; } = ColorScheme.Default;
+
+    /// <summary>
+    /// Tüm proje aktarılırken sona rapor sayfaları eklensin mi (içindekiler, malzeme listesi, klemens planı, kablo planı,
+    /// PLC G/Ç). Yalnız <see cref="PageIndices"/> boşken uygulanır.
+    /// </summary>
+    public bool IncludeReports { get; init; }
 }

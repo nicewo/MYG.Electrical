@@ -3,6 +3,7 @@ using MYG.Electrical.Core.Editing;
 using MYG.Electrical.Core.Geometry;
 using MYG.Electrical.Core.Pages;
 using MYG.Electrical.Core.Rendering;
+using MYG.Electrical.Core.Reports;
 using MYG.Electrical.Core.Symbols;
 using PdfSharp.Drawing;
 using PdfSharp.Pdf;
@@ -53,10 +54,58 @@ public sealed class PdfExporter(ISymbolCatalog catalog, ILogger logger)
         pdf.Info.Subject = document.Project.MachineName;
         pdf.Info.Creator = "MYG Electrical";
 
+        // Rapor sayfaları: aktarım süresince projenin sonuna geçici eklenir (sayfa numarası, antet, toplam sayfa doğru çıksın)
+        var reports = new Dictionary<Page, ReportSlice>();
+        if (options.IncludeReports && options.PageIndices is null)
+        {
+            foreach (var (reportPage, slice) in ReportPages.Build(document, network, catalog))
+            {
+                reports[reportPage] = slice;
+                document.Pages.Add(reportPage);
+                indices = [.. indices, document.Pages.Count - 1];
+            }
+        }
+        try
+        {
+            ExportPages(document, options, indices, network, composer, reports, pdf, warnings);
+        }
+        finally
+        {
+            document.Pages.RemoveAll(reports.ContainsKey);
+        }
+        if (indices.Count > 1)
+        {
+            pdf.PageMode = PdfPageMode.UseOutlines;
+        }
+        pdf.Save(output);
+        return warnings;
+    }
+
+    private void ExportPages(ProjectDocument document, PdfExportOptions options, IReadOnlyList<int> indices, Core.Network.ProjectNetwork network,
+        SceneComposer composer, Dictionary<Page, ReportSlice> reports, PdfDocument pdf, List<string> warnings)
+    {
         var links = new List<(PdfPage Page, List<(XRect Rect, int TargetPage)> Links)>();
         foreach (var index in indices)
         {
             var page = document.Pages[index];
+            if (reports.TryGetValue(page, out var slice))
+            {
+                var (rw, rh) = options.TargetFormat is { } rf ? PageSizes.Get(rf, page.Orientation) : (page.Width, page.Height);
+                var rs = Math.Min(rw / page.Width, rh / page.Height);
+                var reportPdfPage = pdf.AddPage();
+                reportPdfPage.Width = XUnit.FromMillimeter(rw);
+                reportPdfPage.Height = XUnit.FromMillimeter(rh);
+                pdf.Outlines.Add(BookmarkTitle(index, page), reportPdfPage, opened: false);
+                using var rg = XGraphics.FromPdfPage(reportPdfPage);
+                rg.ScaleTransform(GeometryConstants.PointPerMm);
+                rg.TranslateTransform((rw - page.Width * rs) / 2, (rh - page.Height * rs) / 2);
+                rg.ScaleTransform(rs);
+                var reportSink = new PdfSceneSink(rg, logger, document.Settings.Text.FontFamily);
+                PageFrameComposer.Compose(document, page, reportSink, options.Colors);
+                ReportPages.Compose(slice, ReportPages.Area(page, document), reportSink);
+                links.Add((reportPdfPage, reportSink.Links));
+                continue;
+            }
             var outside = page.Objects.Count(o => !page.Bounds.Contains(ObjectBounds.Get(o, catalog)));
             if (outside > 0)
             {
@@ -101,12 +150,6 @@ public sealed class PdfExporter(ISymbolCatalog catalog, ILogger logger)
             }
         }
 
-        if (indices.Count > 1)
-        {
-            pdf.PageMode = PdfPageMode.UseOutlines;
-        }
-        pdf.Save(output);
-        return warnings;
     }
 
     /// <summary>Yer imi başlığı: "3 — Motorlar" (sayfa numarası proje sırası).</summary>

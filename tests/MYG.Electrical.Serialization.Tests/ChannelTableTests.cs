@@ -217,4 +217,41 @@ public class ChannelTableTests
         Assert.InRange(pdf.PageCount, 3, 5);
         Assert.True(pdf.Pages[0].Width.Millimeter > pdf.Pages[0].Height.Millimeter);
     }
+
+    [Fact]
+    public void Pdf_report_pages_are_appended_with_table_of_contents_and_project_is_unchanged()
+    {
+        var p = new DuzHatSirlama();
+        var before = p.Doc.Pages.Count;
+        var built = Core.Reports.ReportPages.Build(p.Doc, p.Session.Network, p.Catalog);
+        Assert.StartsWith("İçindekiler", built[0].Page.Name);
+        Assert.Contains(built, x => x.Page.Name.StartsWith("Malzeme listesi", StringComparison.Ordinal));
+        Assert.Contains(built, x => x.Page.Name.StartsWith("Klemens planı", StringComparison.Ordinal));
+        Assert.Contains(built, x => x.Page.Name.StartsWith("PLC G/Ç listesi", StringComparison.Ordinal));
+        Assert.DoesNotContain(built, x => x.Page.Name.StartsWith("Kablo planı", StringComparison.Ordinal)); // kablo yok → sayfa yok
+        var toc = built[0].Slice.Table;
+        Assert.Equal(before + built.Count, toc.Rows.Count); // her sayfa (raporlar dahil) içindekilerde
+        Assert.Equal(built[^1].Page.Name, toc.Rows[^1][1]);
+        Assert.Equal((before + built.Count).ToString(System.Globalization.CultureInfo.InvariantCulture), toc.Rows[^1][0]);
+        Assert.All(built, x => Assert.Equal(p.Doc.Pages[1].Format, x.Page.Format));
+
+        using var ms = new MemoryStream();
+        new PdfExporter(p.Catalog, Serilog.Core.Logger.None).Export(p.Doc, ms,
+            new PdfExportOptions { Colors = Core.Rendering.ColorScheme.Monochrome, IncludeReports = true });
+        if (Environment.GetEnvironmentVariable("MYG_REPORTS_OUT") is { Length: > 0 } outPath)
+        {
+            File.WriteAllBytes(outPath, ms.ToArray());
+        }
+        Assert.Equal(before, p.Doc.Pages.Count); // geçici sayfalar kaldırıldı
+        ms.Position = 0;
+        using var pdf = PdfReader.Open(ms, PdfDocumentOpenMode.Import);
+        Assert.Equal(before + built.Count, pdf.PageCount);
+
+        // Tek sayfa aktarımında rapor eklenmez
+        using var one = new MemoryStream();
+        new PdfExporter(p.Catalog, Serilog.Core.Logger.None).Export(p.Doc, one, new PdfExportOptions { PageIndices = [1], IncludeReports = true });
+        one.Position = 0;
+        using var single = PdfReader.Open(one, PdfDocumentOpenMode.Import);
+        Assert.Equal(1, single.PageCount);
+    }
 }

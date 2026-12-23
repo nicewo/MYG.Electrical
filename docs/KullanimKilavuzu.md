@@ -514,6 +514,12 @@ Sonradan değiştirmek için resmi seçip sağ paneldeki **Resim ayarları…** 
 - Çıktı vektöreldir, sayfalar gerçek ölçüsünde (A4–A1) ve kapak/antetle birlikte basılır.
 - Varsayılan olarak siyah-beyazdır (EPLAN çıktısı gibi); renkli için Dosya → PDF'i siyah-beyaz aktar işaretini kaldırın.
 - Sayfa sınırının dışına taşan nesneler için uyarı verilir.
+- **Rapor sayfaları** (Dosya → "PDF'in sonuna rapor sayfaları ekle", varsayılan açık): tüm proje aktarılırken sona
+  EPLAN'daki değerlendirme sayfaları gibi eklenir: **İçindekiler** (bütün sayfalar, raporlar dahil), **Malzeme listesi**,
+  **Klemens planı**, **Kablo planı** (kablo varsa), **PLC G/Ç listesi**. Proje çerçevesi ve anteniyle, şema sayfalarıyla
+  aynı formatta basılır; uzun tablolar sayfalara bölünür ("Klemens planı (1/2)"), sütun başlıkları her sayfada
+  tekrarlanır, boş rapor sayfa üretmez. Tablolardaki /9.1 gibi konumlara dokununca o şema sayfası açılır. Projeye sayfa
+  eklenmez; yalnız PDF'te vardır. Aktif sayfa aktarımında eklenmez.
 - **Yer imleri:** PDF okuyucunun kenar çubuğunda sayfa listesi ("3 — Motorlar") açılır; tablette sayfalar arasında hızlı gezinme.
 - **Tıklanabilir çapraz referanslar:** kontak aynası, bobin konumu ve sayfa bağlantılarındaki /5.3 gibi yazılara
   dokununca o sayfa açılır (arıza ararken kontaktörden bobinine, sayfa bağlantısından karşı sayfaya). Yalnız aktif

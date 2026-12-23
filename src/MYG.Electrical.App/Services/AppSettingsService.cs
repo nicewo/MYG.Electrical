@@ -33,6 +33,9 @@ public sealed class AppSettings
     /// <summary>PDF siyah-beyaz (EPLAN çıktısı gibi). Varsayılan açık.</summary>
     public bool PdfMonochrome { get; set; } = true;
 
+    /// <summary>Tüm proje PDF'inin sonuna rapor sayfaları (içindekiler, malzeme, klemens, kablo, PLC G/Ç).</summary>
+    public bool PdfReports { get; set; } = true;
+
     /// <summary>Son açılan / kaydedilen projeler (tam yol, en yenisi önce).</summary>
     public List<string> RecentProjects { get; set; } = [];
 

@@ -118,6 +118,7 @@
                 <MenuItem Header="Tüm projeyi _PDF'e aktar…" Command="{Binding ExportPdfCommand}" InputGestureText="Ctrl+P" />
                 <MenuItem Header="Aktif sayfayı PDF'e aktar…" Command="{Binding ExportPagePdfCommand}" />
                 <MenuItem Header="PDF'i siyah-beyaz aktar" IsCheckable="True" IsChecked="{Binding PdfMonochrome}" />
+                <MenuItem Header="PDF'in sonuna rapor sayfaları ekle (içindekiler, malzeme, klemens, kablo, PLC G/Ç)" IsCheckable="True" IsChecked="{Binding PdfReports}" />
                 <Separator />
                 <MenuItem Header="Çı_kış" Click="OnExitClick" InputGestureText="Alt+F4" />
             </MenuItem>
