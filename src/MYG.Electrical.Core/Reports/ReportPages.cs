@@ -46,6 +46,8 @@ public static class ReportPages
             ProjectReports.TerminalPlan(doc, network, catalog),
             ProjectReports.CablePlan(doc, network),
             ProjectReports.PlcIoList(doc, network, catalog),
+            // Pano yerleşimi olan projede teknisyenin bağlantı listesi
+            doc.Pages.Any(Cabinet.PanelGeometry.IsPanelPage) ? Cabinet.WiringList.Table(doc, network) : new ReportTable("", [], []),
         }.Where(t => t.Rows.Count > 0).Select(t => OutputText.Translate(t, doc)).ToList();
 
         var body = new List<(Page, ReportSlice)>();

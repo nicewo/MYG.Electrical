@@ -550,6 +550,26 @@ numaraları ve çapraz referanslar yeni çerçeveye göre yeniden hesaplanır).
 - Alt paneldeki **Mesajlar**, **Çapraz referanslar** ve **Proje bilgisi** sekmeleri; panel **Görünüm → Alt
   panel** ile gizlenir.
 
+## 5l. Kablolama listesi (teknisyen için)
+
+**Pano → Kablolama listesi — teknisyen için (CSV)** ve PDF'te rapor sayfası olarak (pano yerleşimi olan projelerde,
+"Raporları ekle" açıkken). Şemadaki her cihazdan cihaza kablo bir satırdır; cihaz etiketine göre sıralıdır, böylece
+bir cihazın bütün kabloları art arda gelir.
+
+| Sütun | Anlamı |
+|---|---|
+| Nereden / Nereye | `-Q1:2` gibi cihaz:klemens. **(2×)** aynı klemense iki kablo girer → ikiz yüksük. **(3×)** ve üstü: klemens kataloğundan izin verilip verilmediğine bakın. |
+| Kesit | Şemadaki kesit; girilmemişse `1,5*` (varsayılan). |
+| Renk | Şemadaki renk ya da proje ayarındaki PLC giriş/çıkış rengi. Yoksa **`*` ile öneri** (IEC 60204-1 13.2.4): PE GNYE, N BU, AC güç (≥1,5 mm²) BK, AC kumanda RD, DC kumanda BU. Potansiyeli bilinmeyen kabloya renk önerilmez. |
+| Boy (mm) | Kesim boyu: cihaz → en yakın kanal → **kanal ağında en kısa yol** → cihaz, uçlara 100'er mm pay, 10 mm'ye yuvarlı. Birbirine değen (20 mm'ye kadar yakın) kanallar birleşik sayılır. **`~`**: giriş ve çıkış kanalları birbirine bağlı değil, aradaki boşluk tahmin. |
+| Yüksük | Kesit ve DIN 46228-4 renk kodu (ör. `1,5 BK`). Yüksük üreticisinin renk tablosuyla doğrulayın. |
+| Demet | Plaka, Kapak, **Kapak–plaka** (menteşe demeti), Yerleşmemiş (uçlardan biri pano yerleşiminde yok, boy boş), Ayrı panolar. |
+
+Kapak–plaka kablolarında boy: plakada kanal ağıyla menteşe tarafına (sol kenar, orta yükseklik), **300 mm menteşe
+döngüsü**, kapakta cihaza kadar. Menteşe solda kabul edilir; döngü payı atölye pratiğidir, kendi ölçünüzle kontrol edin.
+Kablo ucu etiketleri için **Raporlar → Kablo etiketleri** (her uç ayrı satır) etiket yazıcısı programına CSV olarak alınır.
+Kanal doluluğu ve "Pano kablo listesi (tahmini)" de artık aynı kanal ağı yolunu kullanır.
+
 ## 6. Otomatik kablolama
 
 Kablolar elle çizilmez. İki pin **aynı yatay veya dikey hatta** ve **birbirine bakıyorsa** otomatik bağlanır;

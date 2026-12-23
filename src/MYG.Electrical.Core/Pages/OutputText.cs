@@ -65,6 +65,10 @@ public static class OutputText
         ["Tümü tamam"] = "All OK", ["Eksik var (Not sütununa bakın)"] = "Open points (see Note column)",
         ["Yedek (boş) kanallar — kablo bağlı olmamalı:"] = "Spare channels — must not be wired:",
         ["kanal"] = "channels", ["Toplam"] = "Total",
+
+        // Kablolama listesi
+        ["Kablolama listesi"] = "Wiring list", ["Boy (mm)"] = "Length (mm)", ["Yüksük"] = "Ferrule", ["Demet"] = "Bundle",
+        ["Plaka"] = "Plate", ["Kapak–plaka"] = "Door–plate", ["Ayrı panolar"] = "Separate panels", ["Yerleşmemiş"] = "Not placed",
     };
 
     public static OutputLanguage Of(ProjectDocument? doc) => doc?.Settings?.OutputLanguage ?? OutputLanguage.Turkish;

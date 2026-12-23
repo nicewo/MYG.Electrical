@@ -297,6 +297,7 @@
                 <Separator />
                 <MenuItem Header="Pano malzeme listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelBom" />
                 <MenuItem Header="Ray ve kanal kesim listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelCutList" />
+                <MenuItem Header="Kablolama listesi — teknisyen için (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelWiringList" />
                 <MenuItem Header="Pano kablo listesi, tahmini boylar (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelWires" />
                 <MenuItem Header="Kanal doluluk raporu (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelDuctFill" />
                 <MenuItem Header="Cihaz etiketleri (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelDeviceLabels" />

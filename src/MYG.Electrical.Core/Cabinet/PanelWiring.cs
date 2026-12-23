@@ -22,8 +22,8 @@ public sealed record PanelDuctFill(Page Page, PanelDuctObject Duct, int Wires, d
 
 /// <summary>
 /// Pano kablolama tahmini. Şemadaki kablolar cihaz çiftlerine indirgenir; yerleştirilmiş iki cihaz arasındaki kablo
-/// "cihaz → en yakın kanal → kanal boyunca → en yakın kanal → cihaz" yoluyla boylanır ve geçtiği kanalların
-/// dolulukları hesaplanır. Sonuç tahmindir (kanal ağı topolojisi izlenmez, uçlara 100 mm pay eklenir).
+/// "cihaz → en yakın kanal → kanal ağında en kısa yol → cihaz" yoluyla boylanır (<see cref="Route"/>) ve geçtiği
+/// bütün kanalların doluluğu hesaplanır. Sonuç tahmindir (uçlara 100 mm pay eklenir).
 /// </summary>
 public static class PanelWiring
 {
@@ -92,6 +92,107 @@ public static class PanelWiring
             .OrderBy(l => l.A, NaturalComparer.Instance).ThenBy(l => l.B, NaturalComparer.Instance)
             .ToList();
 
+    /// <summary>İki kanal bu kadar yakınsa (gerçek mm) birleşik sayılır: kablo birinden ötekine geçer.</summary>
+    public const double JoinToleranceMm = 20;
+
+    /// <summary>Kanal ağı üzerinden yol: uzunluk (kağıt mm), geçilen kanallar, kanallar birbirine bağlı mı.</summary>
+    public sealed record DuctRoute(double Paper, IReadOnlyList<PanelDuctObject> Ducts, bool Connected);
+
+    /// <summary>
+    /// a noktasından b noktasına kablo yolu: en yakın kanala gir, kanal ağında (değen / <paramref name="tolerance"/>
+    /// kadar yakın kanallar birleşik) en kısa yolu izle, en yakın kanaldan çık. Kanal yoksa dik açılı doğrudan yol;
+    /// giriş ve çıkış kanalları birbirine bağlı değilse aradaki boşluk dik açılı geçilir (<c>Connected=false</c>).
+    /// </summary>
+    public static DuctRoute Route(IReadOnlyList<PanelDuctObject> ducts, Point2D a, Point2D b, double tolerance)
+    {
+        var box = (Point2D p) => new Rect2D(p.X, p.Y, 0, 0);
+        if (NearestDuct(ducts, box(a)) is not { } da || NearestDuct(ducts, box(b)) is not { } db)
+        {
+            return new(Manhattan(a, b), [], true);
+        }
+        var pa = Nearest(da.Bounds, a);
+        var pb = Nearest(db.Bounds, b);
+        var ends = Manhattan(a, pa) + Manhattan(pb, b);
+        if (ReferenceEquals(da, db))
+        {
+            return new(ends + Manhattan(pa, pb), [da], true);
+        }
+        // Düğümler: giriş, çıkış ve kanal kesişimleri; her düğüm üzerinde bulunduğu kanalları bilir
+        var nodes = new List<(Point2D P, int[] Ducts)> { (pa, [IndexOf(ducts, da)]), (pb, [IndexOf(ducts, db)]) };
+        for (var i = 0; i < ducts.Count; i++)
+        {
+            for (var j = i + 1; j < ducts.Count; j++)
+            {
+                var ri = ducts[i].Bounds.Inflate(tolerance);
+                var rj = ducts[j].Bounds.Inflate(tolerance);
+                if (!ri.IntersectsWith(rj))
+                {
+                    continue;
+                }
+                var x1 = Math.Max(ri.Left, rj.Left);
+                var x2 = Math.Min(ri.Right, rj.Right);
+                var y1 = Math.Max(ri.Top, rj.Top);
+                var y2 = Math.Min(ri.Bottom, rj.Bottom);
+                nodes.Add((new Point2D((x1 + x2) / 2, (y1 + y2) / 2), [i, j]));
+            }
+        }
+        var dist = Enumerable.Repeat(double.MaxValue, nodes.Count).ToArray();
+        var prev = Enumerable.Repeat(-1, nodes.Count).ToArray();
+        var via = new int[nodes.Count];
+        var done = new bool[nodes.Count];
+        dist[0] = 0;
+        while (true)
+        {
+            var u = -1;
+            for (var k = 0; k < nodes.Count; k++)
+            {
+                if (!done[k] && dist[k] < double.MaxValue && (u < 0 || dist[k] < dist[u]))
+                {
+                    u = k;
+                }
+            }
+            if (u < 0 || u == 1)
+            {
+                break;
+            }
+            done[u] = true;
+            for (var v = 0; v < nodes.Count; v++)
+            {
+                if (done[v] || nodes[u].Ducts.Intersect(nodes[v].Ducts).FirstOrDefault(-1) is var shared && shared < 0)
+                {
+                    continue;
+                }
+                var d = dist[u] + Manhattan(nodes[u].P, nodes[v].P);
+                if (d < dist[v])
+                {
+                    (dist[v], prev[v], via[v]) = (d, u, shared);
+                }
+            }
+        }
+        if (prev[1] < 0)
+        {
+            return new(ends + Manhattan(pa, pb), [da, db], false);
+        }
+        var path = new List<PanelDuctObject>();
+        for (var k = 1; prev[k] >= 0; k = prev[k])
+        {
+            path.Insert(0, ducts[via[k]]);
+        }
+        return new(ends + dist[1], path.Distinct().ToList(), true);
+    }
+
+    private static int IndexOf(IReadOnlyList<PanelDuctObject> ducts, PanelDuctObject d)
+    {
+        for (var i = 0; i < ducts.Count; i++)
+        {
+            if (ReferenceEquals(ducts[i], d))
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     private static Point2D Nearest(Rect2D r, Point2D p) => new(Math.Clamp(p.X, r.Left, r.Right), Math.Clamp(p.Y, r.Top, r.Bottom));
 
     private static double Manhattan(Point2D a, Point2D b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
@@ -129,28 +230,14 @@ public static class PanelWiring
                 }
                 var area = ParseCrossSection(w.CrossSection);
                 var diameter = DiameterFor(area);
-                var ductA = NearestDuct(ducts, da.Bounds);
-                var ductB = NearestDuct(ducts, db.Bounds);
-                double paper;
-                if (ductA is null || ductB is null)
+                var route = Route(ducts, da.Bounds.Center, db.Bounds.Center, PanelGeometry.ToPaper(page, JoinToleranceMm));
+                var paper = route.Paper;
+                var ductA = route.Ducts.FirstOrDefault();
+                var ductB = route.Ducts.LastOrDefault();
+                foreach (var duct in route.Ducts)
                 {
-                    paper = Manhattan(da.Bounds.Center, db.Bounds.Center);
-                }
-                else
-                {
-                    var pa = Nearest(ductA.Bounds, da.Bounds.Center);
-                    var pb = Nearest(ductB.Bounds, db.Bounds.Center);
-                    var toDuctA = Manhattan(da.Bounds.Center, pa);
-                    var toDuctB = Manhattan(db.Bounds.Center, pb);
-                    var along = ReferenceEquals(ductA, ductB)
-                        ? (ductA.IsHorizontal ? Math.Abs(pa.X - pb.X) : Math.Abs(pa.Y - pb.Y))
-                        : Manhattan(Nearest(ductA.Bounds, db.Bounds.Center), Nearest(ductB.Bounds, da.Bounds.Center));
-                    paper = toDuctA + along + toDuctB;
-                    foreach (var duct in new[] { ductA, ductB }.Distinct())
-                    {
-                        var cur = counts.TryGetValue(duct, out var c) ? c : (page, 0, 0.0);
-                        counts[duct] = (page, cur.Item2 + 1, cur.Item3 + Math.PI / 4 * diameter * diameter);
-                    }
+                    var cur = counts.TryGetValue(duct, out var c) ? c : (page, 0, 0.0);
+                    counts[duct] = (page, cur.Item2 + 1, cur.Item3 + Math.PI / 4 * diameter * diameter);
                 }
                 var length = Math.Round((paper * scale + 2 * EndSlackMm) / 10) * 10;
                 wires.Add(new PanelWire(w.Number, w.A, w.B, w.CrossSection, diameter, length, ductA?.SizeText ?? "", ductB?.SizeText ?? ""));
