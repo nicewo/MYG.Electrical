@@ -215,6 +215,11 @@ haberleşme uçları, sağda ortak uçlar (S/S, C0, COM, UP/ZP, 3L+/3M), içinde
     I/Q adresli kanallar girer.
   - **Sembol listesi (CSV):** Ad; Adres; Tip; Açıklama; Cihaz; Tür — Delta ISPSoft, VEICHI ve HMI programlarına
     kopyala-yapıştır için (Excel'de açılır).
+- **Devreye alma G/Ç test listesi** (Kanal tablosu → Test listesi, ya da Raporlar menüsü): sahada basılıp elle
+  doldurulan A4 yatay PDF (ya da tablette işaretlemek için Excel). Her kanal bir satır: ☐ işaret kutusu · Cihaz ·
+  Adres · Tür · İşlev · Bağlı saha cihazı · Konum · **Test yöntemi** (giriş: "Sinyali ver → X0.0 LED / izleme = 1";
+  çıkış: "Y0.0 zorla → -K1 çalıştı") · Not. Şemada kablosu bağlı ama işlevi yazılmamış kanal "(işlev yazılmamış)"
+  diye listelenir, atlanmaz. Sonda yedek kanallar (kablo bağlı olmamalı), "Tümü tamam / Eksik var" ve imza alanı.
 - **PLC G/Ç listesi** raporunda (Raporlar menüsü) İşlev sütunu bu yazılardır; EPLAN tipi PLC ve sürücü kutuları da listelenir.
 - Genişleme modüllerinde pin adı modül üzerindeki addır (X0…X7); gerçek PLC adresi modülün sırasına göre değişir,
   pin işlevine yazabilirsiniz.

@@ -76,6 +76,12 @@ public partial class ChannelTableWindow : Window
         _vm.ExportTia();
     }
 
+    private void OnExportTest(object sender, RoutedEventArgs e)
+    {
+        Grid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true);
+        _vm.ExportTestList();
+    }
+
     private void OnExportCsv(object sender, RoutedEventArgs e)
     {
         Grid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true);

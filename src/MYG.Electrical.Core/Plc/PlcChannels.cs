@@ -242,4 +242,48 @@ public static partial class PlcChannels
     /// <summary>Kanalın bağlı olduğu saha cihazları ("-S1:14, -X2:5"), bağlı değilse boş.</summary>
     public static string ConnectedTo(ProjectDocument doc, ProjectNetwork network, PlcChannel c) =>
         ProjectReports.ConnectedTo(doc, network, new PinRef(c.Device.Id, c.PinId));
+
+    /// <summary>Devreye alma test listesi sütunları (Excel ve PDF aynı).</summary>
+    public static readonly IReadOnlyList<string> TestHeaders = ["Tamam", "Cihaz", "Adres", "Tür", "İşlev", "Bağlı", "Konum", "Test", "Not"];
+
+    /// <summary>
+    /// Devreye alma G/Ç test listesi: işlevi yazılı her kanal için bir satır, nasıl test edileceği yazılı. Giriş: sahadan
+    /// sinyal ver, PLC LED'i / programda adres 1 olmalı. Çıkış: programdan zorla (force), bağlı cihaz çalışmalı.
+    /// Yazısız ama şemada bağlı kanal da satır olur ("(işlev yazılmamış)"); ne yazısı ne bağlantısı olanlar cihaz başına
+    /// <paramref name="spares"/> içinde yedek listesi olarak döner.
+    /// </summary>
+    public static ReportTable CommissioningList(ProjectDocument doc, ProjectNetwork network, out IReadOnlyList<(string Device, string Addresses)> spares, IEnumerable<PlcChannel>? channels = null)
+    {
+        var all = (channels ?? All(doc)).ToList();
+        var rows = new List<IReadOnlyList<string>>();
+        var spareList = new List<PlcChannel>();
+        foreach (var c in all)
+        {
+            var connected = ConnectedTo(doc, network, c);
+            if (c.Text.Trim().Length == 0 && connected.Length == 0)
+            {
+                spareList.Add(c);
+                continue;
+            }
+            var addr = NormalizeAddress(c.Address);
+            var test = c.IsInput
+                ? $"Sinyali ver → {addr} LED / izleme = 1"
+                : $"{addr} zorla → {(connected.Length > 0 ? connected.Split(',')[0].Trim() : "cihaz")} çalıştı";
+            var text = c.Text.Trim().Length > 0 ? OneLine(c.Text) : "(işlev yazılmamış)";
+            rows.Add(["", c.Device.Reference, addr, c.IsInput ? "Giriş" : "Çıkış", text, connected,
+                LocationOf(network, c), test, ""]);
+        }
+        spares = spareList
+            .GroupBy(c => c.Device.Reference)
+            .Select(g => (g.Key, string.Join(", ", g.Select(c => NormalizeAddress(c.Address)))))
+            .ToList();
+        return new ReportTable("GÇ test listesi", TestHeaders, rows);
+    }
+
+    /// <summary>Kanal pininin sayfa/kolon konumu ("/5.3").</summary>
+    public static string LocationOf(ProjectNetwork network, PlcChannel c)
+    {
+        var pin = c.Device.GetGlobalPins().FirstOrDefault(p => p.PinId == c.PinId);
+        return network.LocationOf(c.Page, pin.PinId is null ? c.Device.X : pin.Position.X).ToString();
+    }
 }

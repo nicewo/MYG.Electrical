@@ -47,6 +47,7 @@
 - [ ] Doğrudan yazdırma
 - [x] Son açılan dosyalar, otomatik kurtarma kopyası
 - [x] Kanal tablosu: Excel'den yapıştırma, TIA Portal etiket tablosu, sembol listesi CSV
+- [x] Devreye alma G/Ç test listesi (PDF / Excel)
 - [ ] `.myge` dosya ilişkilendirmesi ve kurulum paketi (MSIX)
 
 ## Çok dilli arayüz planı

@@ -328,6 +328,7 @@
                 <MenuItem Header="Klemens planı (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="TerminalPlan" />
                 <MenuItem Header="Kablo listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="CableList" />
                 <MenuItem Header="PLC G/Ç listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PlcIoList" />
+                <MenuItem Header="Devreye alma G/Ç test listesi (PDF / Excel)…" Command="{Binding IoTestCommand}" />
                 <MenuItem Header="Kablo etiketleri — etiket yazıcısı için (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="WireMarkers" />
             </MenuItem>
             <MenuItem Header="_Araçlar">

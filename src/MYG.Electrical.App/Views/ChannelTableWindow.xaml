@@ -27,6 +27,8 @@
                 <TextBlock Text="PLC yazılımına:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource MutedTextBrush}" />
                 <Button Content="TIA Portal etiketleri (.xlsx)" Padding="10,2" Margin="0,0,6,0" Click="OnExportTia"
                         ToolTip="S7-1200/1500: PLC etiketleri → etiket tablosu → İçe aktar. Yalnız I/Q adresli, yazısı olan kanallar." />
+                <Button Content="Test listesi (PDF)" Padding="10,2" Margin="0,0,6,0" Click="OnExportTest"
+                        ToolTip="Devreye alma: her kanal için işaret kutusu, test yöntemi, not; sahada basıp doldurun" />
                 <Button Content="Sembol listesi (CSV)" Padding="10,2" Click="OnExportCsv"
                         ToolTip="Ad; Adres; Tip; Açıklama — ISPSoft, VEICHI, HMI programlarına kopyala/yapıştır veya içe aktarma için" />
                 <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{StaticResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />

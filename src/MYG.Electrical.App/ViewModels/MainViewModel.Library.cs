@@ -344,16 +344,57 @@ public sealed partial class MainViewModel
         var network = Session.Network;
         var rows = channels.Select(c =>
         {
-            var pin = c.Device.GetGlobalPins().FirstOrDefault(p => p.PinId == c.PinId);
-            var x = pin.PinId is null ? c.Device.X : pin.Position.X;
-            return new ChannelRowViewModel(c, Core.Plc.PlcChannels.ConnectedTo(Session.Document, network, c), network.LocationOf(c.Page, x).ToString());
+            return new ChannelRowViewModel(c, Core.Plc.PlcChannels.ConnectedTo(Session.Document, network, c), Core.Plc.PlcChannels.LocationOf(network, c));
         });
-        var vm = new ChannelTableViewModel(rows, device?.Reference, _dialogs, Session.Document.Project.Name);
+        var vm = new ChannelTableViewModel(rows, device?.Reference, _dialogs, Session.Document.Project.Name) { ExportTest = ExportIoTest };
         if (!_dialogs.ShowChannelTable(vm))
         {
             return;
         }
         var count = Session.SetPinTexts(vm.Changes());
         StatusMessage = count == 0 ? "Kanal tablosu: değişiklik yok." : $"Kanal tablosu: {count} kanal güncellendi (geri almak için Ctrl+Z).";
+    }
+
+    private RelayCommand? _ioTestCommand;
+
+    /// <summary>Raporlar → Devreye alma G/Ç test listesi (PDF / Excel).</summary>
+    public RelayCommand IoTestCommand => _ioTestCommand ??= new RelayCommand(() => ExportIoTest(null));
+
+    /// <summary>
+    /// Devreye alma test listesi: işlevi yazılı her kanal bir satır (işaret kutusu, test yöntemi, not alanı), sonda
+    /// yedekler ve imza. PDF sahada basılıp elle doldurulur; Excel tablette işaretlenir.
+    /// </summary>
+    public void ExportIoTest(IReadOnlyList<Core.Plc.PlcChannel>? channels)
+    {
+        var doc = Session.Document;
+        var table = Core.Plc.PlcChannels.CommissioningList(doc, Session.Network, out var spares, channels);
+        if (table.Rows.Count == 0)
+        {
+            _dialogs.ShowInfo("Test listesine girecek kanal yok: önce kanal işlevlerini yazın (Proje → Kanal tablosu, Ctrl+Shift+K).");
+            return;
+        }
+        var path = _dialogs.SaveFile($"{doc.Project.Name} GÇ test listesi", "PDF — basılıp elle doldurulur (*.pdf)|*.pdf|Excel (*.xlsx)|*.xlsx", "Devreye alma G/Ç test listesi");
+        if (path is null)
+        {
+            return;
+        }
+        try
+        {
+            if (Path.GetExtension(path).Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+            {
+                Infrastructure.Reports.XlsxReportWriter.Write([table], path);
+            }
+            else
+            {
+                using var stream = File.Create(path);
+                Infrastructure.Pdf.ChecklistPdf.Write(table, doc.Project, "Devreye alma G/Ç test listesi", spares, stream);
+            }
+            StatusMessage = $"G/Ç test listesi: {table.Rows.Count} kanal, {spares.Sum(s => s.Addresses.Split(',').Length)} yedek → {Path.GetFileName(path)}";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Error(ex, "Test listesi yazılamadı: {Path}", path);
+            _dialogs.ShowError($"Dosya yazılamadı:\n{ex.Message}\n\nDosya açıksa kapatıp tekrar deneyin.");
+        }
     }
 }

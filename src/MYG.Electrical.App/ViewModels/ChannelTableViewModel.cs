@@ -203,6 +203,11 @@ public sealed class ChannelTableViewModel : ObservableObject
         }
     }
 
+    /// <summary>Test listesi aktarımı (ana pencere verir): tablodaki güncel yazılarla.</summary>
+    public Action<IReadOnlyList<PlcChannel>>? ExportTest { get; init; }
+
+    public void ExportTestList() => ExportTest?.Invoke(Current());
+
     /// <summary>Genel sembol listesi CSV (ISPSoft, VEICHI, HMI programları; Excel'de açılır).</summary>
     public void ExportCsv()
     {

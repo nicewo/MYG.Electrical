@@ -183,4 +183,38 @@ public class ChannelTableTests
         }
         Assert.True(links > 10, $"çapraz referans bağlantısı: {links}");
     }
+
+    [Fact]
+    public void Commissioning_checklist_lists_named_channels_with_test_method_and_spares()
+    {
+        var m = Machine();
+        m.Session.SetPinTexts([(m.Siemens, "I0.0", "Acil stop"), (m.Siemens, "Q0.0", "Motor | ileri"), (m.Delta, "X0.3", "Kapı kapalı")]);
+        var table = PlcChannels.CommissioningList(m.Session.Document, m.Session.Network, out var spares);
+        Assert.Equal(PlcChannels.TestHeaders, table.Headers);
+        // A1 çıkışları ile A2 girişleri karşılıklı olduğu için otomatik kablolandı: yazısız ama bağlı kanallar da listede
+        Assert.Equal(3, table.Rows.Count(r => r[4] != "(işlev yazılmamış)"));
+        Assert.All(table.Rows.Where(r => r[4] == "(işlev yazılmamış)"), r => Assert.NotEmpty(r[5]));
+        var acil = table.Rows[0];
+        Assert.Equal(["", "A1", "I0.0", "Giriş", "Acil stop"], acil.Take(5));
+        Assert.StartsWith("Sinyali ver → I0.0", acil[7]);
+        Assert.StartsWith("/2.", acil[6]);
+        Assert.Contains(table.Rows, r => r[2] == "Q0.0" && r[4] == "Motor ileri" && r[7].StartsWith("Q0.0 zorla", StringComparison.Ordinal));
+        Assert.Contains(spares, s => s.Device == "A1" && s.Addresses.StartsWith("I0.1, I0.2", StringComparison.Ordinal));
+        Assert.DoesNotContain(spares.SelectMany(s => s.Addresses.Split(", ").Select(a => (s.Device, a))), x => table.Rows.Any(r => r[1] == x.Device && r[2] == x.a));
+        Assert.Contains(spares, s => s.Device == "A2" && !s.Addresses.Contains("X0.3", StringComparison.Ordinal));
+
+        // Çok satırlı liste birden fazla sayfaya bölünür, her sayfa A4 yatay
+        var many = new Core.Reports.ReportTable(table.Title, table.Headers,
+            Enumerable.Range(0, 70).Select(i => (IReadOnlyList<string>)["", "A1", $"I{i / 8}.{i % 8}", "Giriş", $"Sinyal {i} çok uzun bir açıklama yazısı kesilmeli mi bakalım", "-S1:13", "/2.1", "Sinyali ver", ""]).ToList());
+        using var ms = new MemoryStream();
+        ChecklistPdf.Write(many, m.Session.Document.Project, "Devreye alma G/Ç test listesi", spares, ms);
+        if (Environment.GetEnvironmentVariable("MYG_CHECKLIST_OUT") is { Length: > 0 } outPath)
+        {
+            File.WriteAllBytes(outPath, ms.ToArray());
+        }
+        ms.Position = 0;
+        using var pdf = PdfReader.Open(ms, PdfDocumentOpenMode.Import);
+        Assert.InRange(pdf.PageCount, 3, 5);
+        Assert.True(pdf.Pages[0].Width.Millimeter > pdf.Pages[0].Height.Millimeter);
+    }
 }
