@@ -124,6 +124,7 @@ public sealed partial class MainViewModel : ObservableObject
         _userLibrary = new Infrastructure.Library.UserLibraryStore(settings.LibraryRoot);
         ExportReportsCommand = new RelayCommand(ExportReportsXlsx);
         ExportReportCsvCommand = new RelayCommand(p => ExportReportCsv(p is Core.Reports.ReportKind k ? k : Enum.Parse<Core.Reports.ReportKind>(p?.ToString() ?? "DeviceList")));
+        ExportWiringChecklistHtmlCommand = new RelayCommand(ExportWiringChecklistHtml);
         OpenColorSettingsCommand = new RelayCommand(OpenColorSettings);
         RunDrcCommand = new RelayCommand(() => BottomPanel.RunDrc());
         CoverTemplatesCommand = new RelayCommand(OpenCoverTemplates);
@@ -468,6 +469,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
     public RelayCommand ExportReportsCommand { get; }
     public RelayCommand ExportReportCsvCommand { get; }
+    public RelayCommand ExportWiringChecklistHtmlCommand { get; }
     public RelayCommand OpenColorSettingsCommand { get; }
     public RelayCommand RunDrcCommand { get; }
 
@@ -567,6 +569,29 @@ public sealed partial class MainViewModel : ObservableObject
         {
             _log.Error(ex, "Rapor yazılamadı: {Path}", path);
             _dialogs.ShowError($"Rapor yazılamadı:\n{ex.Message}");
+        }
+    }
+
+    private void ExportWiringChecklistHtml()
+    {
+        var info = Session.Document.Project;
+        var path = _dialogs.SaveFile($"{info.Name} {Core.Reports.ProjectReports.FileName(Core.Reports.ReportKind.PanelWiringList)} telefon", "HTML (*.html)|*.html", "Kablolama listesini telefon için kaydet");
+        if (path is null)
+        {
+            return;
+        }
+        try
+        {
+            var table = CreateReport(Core.Reports.ReportKind.PanelWiringList);
+            var id = info.ProjectNumber.Trim().Length > 0 ? info.ProjectNumber.Trim() : info.Name;
+            var html = Core.Reports.WiringChecklistHtml.Build(table, info.Name, info.Revision, id, Core.Pages.OutputText.Of(Session.Document));
+            File.WriteAllText(path, html, new System.Text.UTF8Encoding(false));
+            StatusMessage = $"{table.Title}: {table.Rows.Count} satır → {Path.GetFileName(path)} (telefona aktarıp tarayıcıda açın)";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Error(ex, "Kontrol listesi yazılamadı: {Path}", path);
+            _dialogs.ShowError($"Dosya yazılamadı:\n{ex.Message}");
         }
     }
 

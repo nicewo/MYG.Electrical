@@ -575,6 +575,14 @@ Sütun başlıkları Türkçe karakter içermez. Sütun eşleme Smart Script sü
 kontrol edin.
 Kanal doluluğu ve "Pano kablo listesi (tahmini)" de artık aynı kanal ağı yolunu kullanır.
 
+**Telefon için (HTML):** **Pano → Kablolama listesi — telefon için (HTML)…** tek dosyalık, internetsiz çalışan bir sayfa
+yazar. Dosyayı telefona aktarıp tarayıcıda açın. Üstte proje adı, revizyon ve ilerleme çubuğu (ör. "34 / 120 kablo")
+görünür; satıra dokunmak kabloyu **yapıldı** işaretler, tekrar dokunmak geri alır. **⚠ Sorun var** kısa not ile
+işaretler. Arama kutusu, **Yalnız kalanlar** ve **Cihaza göre grupla** vardır; **Özeti kopyala** kalan ve sorunlu
+kabloları metin olarak verir. İşaretler tarayıcıda proje no (yoksa proje adı) + revizyonla saklanır: revizyon
+değişince liste temiz başlar. Tarayıcı depolamayı kapatmışsa (özel gezinti) sayfa uyarır ve işaretler sayfa
+kapanınca kaybolur. İşaretler yalnız o telefonda kalır, projeye geri aktarılmaz.
+
 ## 6. Otomatik kablolama
 
 Kablolar elle çizilmez. İki pin **aynı yatay veya dikey hatta** ve **birbirine bakıyorsa** otomatik bağlanır;

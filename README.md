@@ -174,6 +174,8 @@ Ayrıntı: [docs/AutoWiring.md](docs/AutoWiring.md)
   komutu etiket, pin ve kablo numaralarını çakışmayacak yere alır; kablo numarası kablo boyunca sürüklenir
 - Kablo etiketi formatı: hazır şablonlar ve parçalarla (değişken + ayraç) tasarım, canlı önizleme; şemada numara ya
   da tam etiket; etiket yazıcısı için iki uçlu kablo etiketi listesi (CSV / Excel)
+- Kablolama listesi telefon için (HTML): tek dosya, internetsiz; teknisyen çektiği kabloyu işaretler, ilerleme çubuğu,
+  arama, "sorun var" notu, özeti kopyalama (işaretler telefonda, proje no + revizyonla saklanır)
 - Klemens blokları: aynı satıra eklenen klemens bloğa katılır, numara artar (-X1:1, 2, 3…); aynı potansiyeldeki
   komşular kendiliğinden köprülenir, köprü klemensler ayrılsa da kalır
 - EPLAN görünümü: kablo no çentiği, eğik T düğümü, dolu sayfa bağlantısı oku, resimli kontak aynası, EPLAN renkleri

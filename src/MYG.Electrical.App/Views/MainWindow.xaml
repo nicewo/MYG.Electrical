@@ -298,6 +298,7 @@
                 <MenuItem Header="Pano malzeme listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelBom" />
                 <MenuItem Header="Ray ve kanal kesim listesi (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelCutList" />
                 <MenuItem Header="Kablolama listesi — teknisyen için (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelWiringList" />
+                <MenuItem Header="Kablolama listesi — telefon için (HTML)…" Command="{Binding ExportWiringChecklistHtmlCommand}" />
                 <MenuItem Header="Kablo etiketleri — WAGO Smart Script (Excel)…" Command="{Binding SmartScriptCommand}" />
                 <MenuItem Header="Pano kablo listesi, tahmini boylar (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelWires" />
                 <MenuItem Header="Kanal doluluk raporu (CSV)…" Command="{Binding ExportReportCsvCommand}" CommandParameter="PanelDuctFill" />
