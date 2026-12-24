@@ -567,7 +567,12 @@ bir cihazın bütün kabloları art arda gelir.
 
 Kapak–plaka kablolarında boy: plakada kanal ağıyla menteşe tarafına (sol kenar, orta yükseklik), **300 mm menteşe
 döngüsü**, kapakta cihaza kadar. Menteşe solda kabul edilir; döngü payı atölye pratiğidir, kendi ölçünüzle kontrol edin.
-Kablo ucu etiketleri için **Raporlar → Kablo etiketleri** (her uç ayrı satır) etiket yazıcısı programına CSV olarak alınır.
+**WAGO Smart Script:** **Pano → Kablo etiketleri — WAGO Smart Script (Excel)** her kablo ucunu bir satır olarak,
+etiketin takılacağı cihaz ve klemense göre sıralı yazar. Smart Script'te veri içe aktarmayı başlatın, kablo etiketi
+şablonunu seçin, bu Excel dosyasını gösterip **Etiket** sütununu seçin (tek satırlık etiket: kablo numarası, numara
+yoksa karşı uç adresi). İki satırlı etiket için **Satir 1** (kablo no) ve **Satir 2** (karşı uç) sütunlarını seçin.
+Sütun başlıkları Türkçe karakter içermez. Sütun eşleme Smart Script sürümüne göre değişebilir; ilk seferde önizlemeyi
+kontrol edin.
 Kanal doluluğu ve "Pano kablo listesi (tahmini)" de artık aynı kanal ağı yolunu kullanır.
 
 ## 6. Otomatik kablolama

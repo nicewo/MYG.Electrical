@@ -245,4 +245,31 @@ public static class WiringList
         ]).ToList();
         return new("Kablolama listesi", ["Kablo no", "Nereden", "Nereye", "Kesit", "Renk", "Boy (mm)", "Yüksük", "Demet"], rows);
     }
+
+    /// <summary>
+    /// WAGO Smart Script veri içe aktarması için kablo ucu etiketleri: her kablonun iki ucu ayrı satır, etiketin
+    /// takılacağı cihaz ve klemense göre sıralı (teknisyen bir cihazdaki bütün etiketleri art arda alır).
+    /// "Etiket" tek satırlık metindir: kablo numarası, numara yoksa karşı uç adresi (hedef adresleme).
+    /// "Satır 1" / "Satır 2" iki satırlı etiket içindir: kablo no (yoksa bu uç) ve karşı uç.
+    /// </summary>
+    public static ReportTable SmartScriptMarkers(ProjectDocument doc, ProjectNetwork network)
+    {
+        var ends = new List<(string Device, string Pin, string Number, string Here, string There, WiringRow Row)>();
+        foreach (var r in Build(doc, network))
+        {
+            ends.Add((r.FromDevice, r.FromPin, r.Number, r.From, r.To, r));
+            ends.Add((r.ToDevice, r.ToPin, r.Number, r.To, r.From, r));
+        }
+        var rows = ends
+            .OrderBy(e => e.Device, NaturalComparer.Instance).ThenBy(e => e.Pin, NaturalComparer.Instance)
+            .ThenBy(e => e.There, NaturalComparer.Instance)
+            .Select(e => (IReadOnlyList<string>)
+            [
+                e.Number.Length > 0 ? e.Number : e.There,
+                e.Number.Length > 0 ? e.Number : e.Here,
+                e.There,
+                e.Number, e.Here, e.There, e.Row.CrossSection, e.Row.Color,
+            ]).ToList();
+        return new("Smart Script", ["Etiket", "Satir 1", "Satir 2", "Kablo no", "Bu uc", "Karsi uc", "Kesit", "Renk"], rows);
+    }
 }

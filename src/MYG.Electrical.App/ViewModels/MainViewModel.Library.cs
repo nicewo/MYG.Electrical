@@ -442,6 +442,37 @@ public sealed partial class MainViewModel
         }
     }
 
+    private RelayCommand? _smartScriptCommand;
+
+    /// <summary>Pano → Kablo etiketleri — WAGO Smart Script (Excel): her kablo ucu bir satır.</summary>
+    public RelayCommand SmartScriptCommand => _smartScriptCommand ??= new RelayCommand(ExportSmartScript);
+
+    private void ExportSmartScript()
+    {
+        var doc = Session.Document;
+        var table = Core.Cabinet.WiringList.SmartScriptMarkers(doc, Session.Network);
+        if (table.Rows.Count == 0)
+        {
+            _dialogs.ShowInfo("Etiketlenecek kablo yok: şemada cihazdan cihaza kablo çizilmemiş.");
+            return;
+        }
+        var path = _dialogs.SaveFile($"{doc.Project.Name} kablo etiketleri", "Excel (*.xlsx)|*.xlsx", "WAGO Smart Script kablo etiketleri");
+        if (path is null)
+        {
+            return;
+        }
+        try
+        {
+            Infrastructure.Reports.XlsxReportWriter.Write([table], path);
+            StatusMessage = $"Smart Script: {table.Rows.Count} kablo ucu etiketi → {Path.GetFileName(path)} (Smart Script'te Veri içe aktar → bu dosya → \"Etiket\" sütunu)";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Error(ex, "Smart Script dosyası yazılamadı: {Path}", path);
+            _dialogs.ShowError($"Dosya yazılamadı:\n{ex.Message}\n\nDosya açıksa kapatıp tekrar deneyin.");
+        }
+    }
+
     private RelayCommand? _doorDxfCommand;
 
     /// <summary>Pano → Kapak delik planı (DXF): kapak sayfalarındaki delik/kesimler gerçek mm ölçüde.</summary>

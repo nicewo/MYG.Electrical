@@ -58,6 +58,18 @@ public class WiringListTests
         var table = WiringList.Table(p.Doc, s.Network);
         Assert.Equal(rows.Count, table.Rows.Count);
         Assert.Equal("Kablolama listesi", table.Title);
+        // Smart Script: her kablo iki uç, numaralı kabloda etiket = numara, cihaza göre sıralı
+        var markers = WiringList.SmartScriptMarkers(p.Doc, s.Network);
+        Assert.Equal(2 * rows.Count, markers.Rows.Count);
+        Assert.Equal("Etiket", markers.Headers[0]);
+        var numbered = rows.First(r => r.Number.Length > 0);
+        Assert.Equal(2, markers.Rows.Count(m => m[0] == numbered.Number && m[3] == numbered.Number && (m[4] == numbered.From || m[4] == numbered.To)) );
+        var devicesInOrder = markers.Rows.Select(m => m[4].Split(':')[0]).ToList();
+        Assert.Equal(devicesInOrder.OrderBy(d => d, NaturalComparer.Instance), devicesInOrder);
+        if (Environment.GetEnvironmentVariable("MYG_WIRING_OUT") is { Length: > 0 } mo)
+        {
+            Infrastructure.Reports.XlsxReportWriter.Write([markers], mo + "-smartscript.xlsx");
+        }
         // PDF rapor sayfaları pano projesinde kablolama listesini içerir
         Assert.Contains(ReportPages.Build(p.Doc, s.Network, p.Catalog), x => x.Page.Name.StartsWith("Kablolama listesi", StringComparison.Ordinal));
         if (Environment.GetEnvironmentVariable("MYG_WIRING_OUT") is { Length: > 0 } outPath)
