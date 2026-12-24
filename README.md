@@ -294,10 +294,11 @@ Güncel liste: [docs/Roadmap.md](docs/Roadmap.md).
 
 ## Lisans
 
-MYG Electrical **ücretsiz** indirilip kullanılabilir ve kaynak kodu herkese açıktır. Ancak **henüz bir açık
-kaynak lisansı seçilmemiştir**: depoda `LICENSE` dosyası yayımlanana kadar kodun kopyalanması,
-değiştirilmesi ve yeniden dağıtılması için geliştiricinin izni gerekir.
+MYG Electrical **GNU GPL-3.0-or-later** lisansı altında dağıtılır. Lisans metni: [LICENSE](LICENSE).
+
+AvalonDock (Ms-PL) ile bağlama ve birlikte dağıtma için GPLv3 madde 7 kapsamında ek izin:
+[LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md).
 
 Kullanılan üçüncü taraf bileşenler ve lisansları: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-© MYG Tech — Muhammed Yusuf Gültekin
+© 2026 Muhammed Yusuf Gültekin (MYG TECH)

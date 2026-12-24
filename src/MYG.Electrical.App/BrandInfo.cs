@@ -22,9 +22,8 @@ public static class BrandInfo
     public const string ThirdPartyNoticesUrl = RepositoryUrl + "/blob/main/THIRD-PARTY-NOTICES.md";
 
     public const string LicenseNotice =
-        "Ücretsiz dağıtılır; kaynak kodu GitHub'da herkese açıktır. Açık kaynak lisansı henüz belirlenmemiştir: " +
-        "bir lisans dosyası yayımlanana kadar kodun kopyalanması, değiştirilmesi ve yeniden dağıtılması için " +
-        "geliştiricinin izni gerekir.";
+        "© 2026 Muhammed Yusuf Gültekin (MYG TECH) — GNU GPL-3.0-or-later lisansı altında dağıtılır " +
+        "(LICENSE ve LICENSE-EXCEPTION.md dosyaları kurulum klasöründedir).";
 
     /// <summary>Kurulum paketinde dağıtılan üçüncü taraf bileşenler (THIRD-PARTY-NOTICES.md ile aynı).</summary>
     public static readonly IReadOnlyList<(string Name, string License, string Url)> ThirdPartyComponents =

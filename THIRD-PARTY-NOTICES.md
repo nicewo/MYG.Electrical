@@ -1,8 +1,8 @@
 # Üçüncü Taraf Bileşenler
 
 MYG Electrical kurulum paketi (Setup.exe / Portable.zip) aşağıdaki üçüncü taraf bileşenleri içerir.
-Her bileşen kendi lisansına tabidir; bu liste MYG Electrical'ın kendi lisansını belirlemez
-(bkz. README → Lisans).
+Her bileşen kendi lisansına tabidir. MYG Electrical'ın kendisi GPL-3.0-or-later lisanslıdır
+(bkz. `LICENSE`, AvalonDock için ek izin: `LICENSE-EXCEPTION.md`).
 
 | Bileşen | Sürüm | Lisans | Kaynak |
 |---|---|---|---|
