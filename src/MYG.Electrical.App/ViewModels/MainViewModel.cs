@@ -69,6 +69,7 @@ public sealed partial class MainViewModel : ObservableObject
         SaveAsCommand = new RelayCommand(() => Save(saveAs: true));
         ExportPdfCommand = new RelayCommand(() => ExportPdf(activePageOnly: false));
         ExportPagePdfCommand = new RelayCommand(() => ExportPdf(activePageOnly: true));
+        PrintCommand = new RelayCommand(PrintProject);
         UndoCommand = new RelayCommand(() => Session.Undo(), () => Session.History.CanUndo);
         RedoCommand = new RelayCommand(() => Session.Redo(), () => Session.History.CanRedo);
         DeleteCommand = new RelayCommand(() => Session.DeleteSelection(), HasSelection);
@@ -863,6 +864,7 @@ public sealed partial class MainViewModel : ObservableObject
     public RelayCommand SaveAsCommand { get; }
     public RelayCommand ExportPdfCommand { get; }
     public RelayCommand ExportPagePdfCommand { get; }
+    public RelayCommand PrintCommand { get; }
     public RelayCommand UndoCommand { get; }
     public RelayCommand RedoCommand { get; }
     public RelayCommand DeleteCommand { get; }
@@ -1082,6 +1084,29 @@ public sealed partial class MainViewModel : ObservableObject
         {
             _log.Error(ex, "PDF oluşturulamadı: {Path}", path);
             _dialogs.ShowError($"PDF oluşturulamadı:\n{ex.Message}");
+        }
+    }
+
+    /// <summary>Dosya → Yazdır…: PDF ile aynı sahne yolu ve renk ayarı (siyah-beyaz seçeneği dahil), vektörel.</summary>
+    private void PrintProject()
+    {
+        var doc = Session.Document;
+        try
+        {
+            var colors = PdfMonochrome ? Core.Rendering.ColorScheme.Monochrome : ColorScheme;
+            var summary = Services.DirectPrinter.Print(doc, _catalog, Session.Network, doc.Pages.IndexOf(Session.ActivePage),
+                colors, System.Windows.Application.Current?.MainWindow);
+            if (summary is not null)
+            {
+                StatusMessage = "Yazdırma gönderildi";
+                _dialogs.ShowInfo(summary);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Printing.PrintQueueException
+            or System.Printing.PrintSystemException or System.ComponentModel.Win32Exception)
+        {
+            _log.Error(ex, "Yazdırılamadı");
+            _dialogs.ShowError($"Yazdırılamadı:\n{ex.Message}");
         }
     }
 

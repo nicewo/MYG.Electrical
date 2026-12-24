@@ -43,7 +43,7 @@
 - [ ] Sayfa şablonları, özelleştirilebilir antet düzeni
 - [ ] Ayna (flip) ve serbest açılı döndürme
 - [x] PDF yer imleri ve tıklanabilir çapraz referanslar
-- [ ] Doğrudan yazdırma
+- [x] Doğrudan yazdırma (Ctrl+P; vektörel, sayfa yönüne göre kağıt, sığmazsa orantılı küçültme — gerçek yazıcıda donanımda doğrulanmadı)
 - [x] Son açılan dosyalar, otomatik kurtarma kopyası
 - [x] Kanal tablosu: Excel'den yapıştırma, TIA Portal etiket tablosu, sembol listesi CSV
 - [x] Devreye alma G/Ç test listesi (PDF / Excel)
@@ -54,7 +54,8 @@
 - [x] İngilizce çıktı (antet, raporlar, PDF rapor sayfaları, test listesi) — proje ayarı
 - [x] Revizyon izleme: yayından sonra değişen sayfalar, revizyon damgası, revizyon tablosu
 - [x] Kesit denetimi: sigorta / motor koruma / motor akımı / klemens kesiti (EN 60204-1 Tablo 6, B2)
-- [ ] `.myge` dosya ilişkilendirmesi ve kurulum paketi (MSIX)
+- [x] `.myge` dosya ilişkilendirmesi
+- [ ] Kurulum paketi (MSIX)
 
 ## Çok dilli arayüz planı
 

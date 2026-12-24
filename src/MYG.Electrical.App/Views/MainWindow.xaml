@@ -82,7 +82,8 @@
         <KeyBinding Key="O" Modifiers="Control" Command="{Binding OpenCommand}" />
         <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveCommand}" />
         <KeyBinding Key="S" Modifiers="Control+Shift" Command="{Binding SaveAsCommand}" />
-        <KeyBinding Key="P" Modifiers="Control" Command="{Binding ExportPdfCommand}" />
+        <KeyBinding Key="P" Modifiers="Control" Command="{Binding PrintCommand}" />
+        <KeyBinding Key="P" Modifiers="Control+Shift" Command="{Binding ExportPdfCommand}" />
         <KeyBinding Key="Z" Modifiers="Control" Command="{Binding UndoCommand}" />
         <KeyBinding Key="Y" Modifiers="Control" Command="{Binding RedoCommand}" />
         <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyCommand}" />
@@ -115,7 +116,8 @@
                 <MenuItem Header="_Kaydet" Command="{Binding SaveCommand}" InputGestureText="Ctrl+S" />
                 <MenuItem Header="_Farklı kaydet…" Command="{Binding SaveAsCommand}" InputGestureText="Ctrl+Shift+S" />
                 <Separator />
-                <MenuItem Header="Tüm projeyi _PDF'e aktar…" Command="{Binding ExportPdfCommand}" InputGestureText="Ctrl+P" />
+                <MenuItem Header="_Yazdır…" Command="{Binding PrintCommand}" InputGestureText="Ctrl+P" />
+                <MenuItem Header="Tüm projeyi _PDF'e aktar…" Command="{Binding ExportPdfCommand}" InputGestureText="Ctrl+Shift+P" />
                 <MenuItem Header="Aktif sayfayı PDF'e aktar…" Command="{Binding ExportPagePdfCommand}" />
                 <MenuItem Header="PDF'i siyah-beyaz aktar" IsCheckable="True" IsChecked="{Binding PdfMonochrome}" />
                 <MenuItem Header="PDF'in sonuna rapor sayfaları ekle (içindekiler, malzeme, klemens, kablo, PLC G/Ç)" IsCheckable="True" IsChecked="{Binding PdfReports}" />
@@ -391,7 +393,7 @@
             <ToolBar Style="{StaticResource DarkToolBar}" Tag="file" Header="Dosya" Band="0" BandIndex="0">
                 <Button Style="{StaticResource TbButton}" ToolTip="Aç (Ctrl+O)" Command="{Binding OpenCommand}"><Path Style="{StaticResource TbIcon}" Data="M1,4 H6 L7.5,5.5 H14 V13 H1 Z M1,7 H14" /></Button>
                 <Button Style="{StaticResource TbButton}" ToolTip="Kaydet (Ctrl+S)" Command="{Binding SaveCommand}"><Path Style="{StaticResource TbIcon}" Data="M2,2 H12 L14,4 V14 H2 Z M5,2 V6 H11 V2 M5,14 V9 H11 V14" /></Button>
-                <Button Style="{StaticResource TbButton}" ToolTip="Tüm projeyi PDF&#x27;e aktar (Ctrl+P)" Command="{Binding ExportPdfCommand}"><TextBlock Style="{StaticResource TbText}" Text="PDF" /></Button>
+                <Button Style="{StaticResource TbButton}" ToolTip="Tüm projeyi PDF&#x27;e aktar (Ctrl+Shift+P)" Command="{Binding ExportPdfCommand}"><TextBlock Style="{StaticResource TbText}" Text="PDF" /></Button>
             </ToolBar>
             <ToolBar Style="{StaticResource DarkToolBar}" Tag="edit" Header="Düzen" Band="0" BandIndex="1">
                 <Button Style="{StaticResource TbButton}" ToolTip="Geri al (Ctrl+Z)" Command="{Binding UndoCommand}"><Path Style="{StaticResource TbIcon}" Data="M4,2 L1,5 L4,8 M1,5 H9 A4,4 0 0 1 9,13 H5" /></Button>

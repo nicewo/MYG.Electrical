@@ -11,7 +11,8 @@ yalnızca çizim alanı etkinken çalışır; özellik panelinde yazı yazarken 
 | Ctrl+O | Proje aç |
 | Ctrl+S | Kaydet |
 | Ctrl+Shift+S | Farklı kaydet |
-| Ctrl+P | Tüm projeyi PDF'e aktar |
+| Ctrl+P | Yazdır (tüm sayfalar / geçerli sayfa / aralık) |
+| Ctrl+Shift+P | Tüm projeyi PDF'e aktar |
 | F1 | Kullanım kılavuzu |
 
 ## Düzen

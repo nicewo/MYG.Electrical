@@ -631,7 +631,7 @@ Sonradan değiştirmek için resmi seçip sağ paneldeki **Resim ayarları…** 
 
 ## 9. PDF çıktısı
 
-- **Dosya → Tüm projeyi PDF'e aktar** (Ctrl+P) veya **Aktif sayfayı PDF'e aktar**.
+- **Dosya → Tüm projeyi PDF'e aktar** (Ctrl+Shift+P) veya **Aktif sayfayı PDF'e aktar**.
 - Çıktı vektöreldir, sayfalar gerçek ölçüsünde (A4–A1) ve kapak/antetle birlikte basılır.
 - Varsayılan olarak siyah-beyazdır (EPLAN çıktısı gibi); renkli için Dosya → PDF'i siyah-beyaz aktar işaretini kaldırın.
 - Sayfa sınırının dışına taşan nesneler için uyarı verilir.
