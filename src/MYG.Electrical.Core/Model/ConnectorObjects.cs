@@ -115,6 +115,16 @@ public sealed class PotentialObject : SinglePinObject
     }
 }
 
+/// <summary>Sayfa bağlantısı yazısının oka göre tarafı. Auto: kablonun karşı tarafı.</summary>
+public enum PageLinkTextSide
+{
+    Auto,
+    Right,
+    Left,
+    Above,
+    Below,
+}
+
 /// <summary>
 /// Sayfalar arası bağlantı (kesme noktası). Projede aynı adı taşıyan bağlantılar aynı iletkendir; yanında
 /// karşı tarafın sayfa.kolon referansı gösterilir. Dönüş 0'da kablo soldan gelir (ok sağa, sonraki sayfaya bakar).
@@ -123,11 +133,15 @@ public sealed class PageLinkObject : SinglePinObject
 {
     public string Description { get; set; } = string.Empty;
 
+    /// <summary>Ad ve referans yazısının tarafı. Auto dosyaya yazılmaz.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public PageLinkTextSide TextSide { get; set; } = PageLinkTextSide.Auto;
+
     protected override PinDirection BaseDirection => PinDirection.Left;
 
     public override DrawingObject CloneWithNewId() => new PageLinkObject
     {
-        X = X, Y = Y, Rotation = Rotation, Name = Name, Description = Description,
+        X = X, Y = Y, Rotation = Rotation, Name = Name, Description = Description, TextSide = TextSide,
     };
 }
 

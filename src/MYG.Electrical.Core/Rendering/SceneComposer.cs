@@ -371,19 +371,9 @@ public sealed partial class SceneComposer(ISymbolCatalog catalog, Func<string, R
         var stroke = new StrokeStyle(color, DrawingStyles.SymbolLine);
         const double len = ConnectorGeometry.LinkArrowLength, half = ConnectorGeometry.LinkArrowHalf;
         var targets = Network?.LinkDisplayTargets(link) ?? [];
-        var textPos = link.LocalToGlobal(new(len + 1.5, 0));
-        var align = link.Direction switch
-        {
-            PinDirection.Right => TextAlign.Right, // dönmüş: ok sola bakar
-            PinDirection.Up or PinDirection.Down => TextAlign.Left,
-            _ => TextAlign.Left,
-        };
-        if (link.Direction is PinDirection.Up or PinDirection.Down)
-        {
-            textPos += new Point2D(1.5, 0);
-        }
-        var h = Text.LinkHeight;
-        if (Document?.Settings?.Display is { EplanPageLinks: true })
+        var eplan = Document?.Settings?.Display is { EplanPageLinks: true };
+        var texts = PageLinkLayout.Texts(link, [.. targets.Select(t => t.ToString())], Text, eplan);
+        if (eplan)
         {
             // EPLAN: dolu üçgen, akış yönüne (sağa / aşağı) bakar; metin "5.9 / AD"
             var outward = link.LocalToGlobal(new(1, 0)) - link.Anchor;
@@ -392,16 +382,11 @@ public sealed partial class SceneComposer(ISymbolCatalog catalog, Func<string, R
                 ? (link.LocalToGlobal(new(len, 0)), link.LocalToGlobal(new(0, -half * 0.75)), link.LocalToGlobal(new(0, half * 0.75)))
                 : (link.Anchor, link.LocalToGlobal(new(len, -half * 0.75)), link.LocalToGlobal(new(len, half * 0.75)));
             sink.DrawPolygon([tip, b1, b2], closed: true, stroke, color);
-            // EPLAN çıktısındaki gibi her iki yanda "AD / 5.9": ad büyük, konum küçük. Gelen bağlantıda (sol kenar)
-            // yazı okun sağında, iletkenin üzerinde durur (EPLAN'da iletken yazının içinden geçer).
-            var refs = string.Join(" ", targets.Select(t => "/ " + t.ToString().TrimStart('/')));
-            var rh = Text.CrossReferenceHeight;
-            double W(string t, double height) => t.Length * height * GeometryConstants.AverageCharWidthRatio;
-            var start = align == TextAlign.Right ? link.Anchor + new Point2D(0.6, 0) : textPos;
-            sink.DrawText(link.Name, start, h, Colors.Reference, TextAlign.Left);
-            if (refs.Length > 0)
+            // EPLAN çıktısındaki gibi her iki yanda "AD / 5.9": ad büyük, konum küçük
+            for (var i = 0; i < texts.Count; i++)
             {
-                sink.DrawText(refs, start + new Point2D(W(link.Name, h) + h * 0.6, 0), rh, Colors.CrossReference, TextAlign.Left);
+                var t = texts[i];
+                sink.DrawText(t.Text, t.Position, t.Height, i == 0 ? Colors.Reference : Colors.CrossReference, t.Align);
             }
         }
         else
@@ -411,8 +396,7 @@ public sealed partial class SceneComposer(ISymbolCatalog catalog, Func<string, R
                 link.LocalToGlobal(new(0, -half)), link.LocalToGlobal(new(len - half, -half)), link.LocalToGlobal(new(len, 0)),
                 link.LocalToGlobal(new(len - half, half)), link.LocalToGlobal(new(0, half)),
             ], closed: true, stroke);
-            var text = targets.Count == 0 ? link.Name : $"{link.Name}  {string.Join(" ", targets)}";
-            sink.DrawText(text, textPos, h, Colors.Text, align);
+            sink.DrawText(texts[0].Text, texts[0].Position, texts[0].Height, Colors.Text, texts[0].Align);
         }
         if (options.ShowConnectionPoints)
         {

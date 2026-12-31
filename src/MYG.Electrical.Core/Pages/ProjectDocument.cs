@@ -18,11 +18,12 @@ public sealed class ProjectDocument
     /// <item>9: tasarlanabilir kapak: bilgi alanı (<c>field</c>), metinde hizalama ve kalınlık. Kapak artık
     /// otomatik çizilmez; eski dosyalardaki boş kapak sayfalarına Standart şablon yerleştirilir.</item>
     /// <item>29: proje kağıt boyu (<c>paperFormat</c>).</item>
+    /// <item>30: sayfa bağlantısında yazı tarafı (<c>textSide</c>).</item>
     /// </list>
     /// Yeni bir alan veya nesne türü eklendiğinde bu değer artırılmalı ve
     /// ProjectSerializer.Migrate içine dönüşüm adımı yazılmalıdır.
     /// </summary>
-    public const int CurrentFormatVersion = 29;
+    public const int CurrentFormatVersion = 30;
     public const string FileExtension = ".myge";
 
     public int FormatVersion { get; set; } = CurrentFormatVersion;
