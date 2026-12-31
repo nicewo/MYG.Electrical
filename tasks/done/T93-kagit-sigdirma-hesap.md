@@ -29,3 +29,15 @@ Amaç: bir sayfadaki çizimi başka kağıt boyuna yeniden yerleştiren, arayüz
 
 ## Verify
 `dotnet build MYG.Electrical.slnx -v q -nologo` ve `dotnet test --solution MYG.Electrical.slnx --no-build`
+
+
+## Result (2026-12-31 09:13, sonnet)
+Local build: dotnet ok
+
+STATUS: SUCCESS
+Files changed: src/MYG.Electrical.Core/Editing/PageRefit.cs (yeni), tests/MYG.Electrical.Core.Tests/PageRefitTests.cs (yeni)
+Build/Test: `dotnet build MYG.Electrical.slnx -v q -nologo` 0 hata, 0 uyarı; `dotnet test --solution MYG.Electrical.slnx --no-build` 508/508 başarılı
+Remaining:
+- Pano sayfası görevde tanımlı değildi: yalnız taşınıyor veya tek oranla küçültülüyor, `PanelScale` güncellenmiyor.
+- Sınırlar `ObjectBounds` ile hesaplanıyor. Cihaz etiket yazıları bu sınırlara dahil olmadığı için kenarda alanın dışına taşabilir.
+- Adı boyu boş (`NameHeight` null) cihaz pini yazıları küçültmede proje boyunda kalıyor.
