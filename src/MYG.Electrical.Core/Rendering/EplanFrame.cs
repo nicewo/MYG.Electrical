@@ -12,7 +12,6 @@ namespace MYG.Electrical.Core.Rendering;
 internal static class EplanFrame
 {
     private const double LabelHeight = 1.6;
-    private const double ValueHeight = 1.8;
     private const double BigHeight = 2.5;
     private const double Pad = 0.8;
     private const double RefWidth = 297.0;
@@ -72,17 +71,32 @@ internal static class EplanFrame
         double Y(int r) => tb.Top + r * row;
         void H(int from, int to, int r) => sink.DrawLine(new(Xs(from), Y(r)), new(Xs(to), Y(r)), Line);
         void V(int i, int r0 = 0, int r1 = 4) => sink.DrawLine(new(Xs(i), Y(r0)), new(Xs(i), Y(r1)), Line);
-        // Dar sayfada (A4 dikey rapor sayfası) yazılar biraz küçülür ve her yazı kendi hücresine sığdırılır
+        // Dar sayfada (A4 dikey rapor sayfası) yazılar biraz küçülür
         var ts = Math.Clamp(k, 0.8, 1.0);
-        var edges = X.Select(v => tb.Left + v * k).Append(tb.Right).Distinct().Order().ToList();
-        void T(string text, double x, int r, double height = ValueHeight, TextAlign align = TextAlign.Left)
+
+        // Tek satırlık hücre (from..to sütunları): sığmayan yazı küçülür, yine sığmazsa "…" ile kesilir
+        void T(string text, int from, int to, int r, double height = LabelHeight, TextAlign align = TextAlign.Left, double? at = null)
         {
-            var h = height * ts;
-            var cell = align == TextAlign.Right
-                ? x - edges.Where(e => e < x - 0.1).DefaultIfEmpty(tb.Left).Max()
-                : edges.Where(e => e > x + 0.1).DefaultIfEmpty(tb.Right).Min() - x;
-            var max = k >= 1 ? (align == TextAlign.Right ? 60 : 200) : Math.Max(2, cell - Pad + 1.5);
-            sink.DrawText(Fit(text, h, max), new(x, Y(r) + row / 2), h, DrawingStyles.Black, align);
+            var x = at ?? (align == TextAlign.Right ? Xs(to) - Pad : Xs(from) + Pad);
+            var width = align == TextAlign.Right ? x - Xs(from) - Pad : Xs(to) - x - Pad;
+            var (lines, h, _) = Layout(text, height * ts, width, 1);
+            if (lines.Count > 0)
+            {
+                sink.DrawText(lines[0], new(x, Y(r) + row / 2), h, DrawingStyles.Black, align);
+            }
+        }
+
+        // Çok satırlı hücre (r0..r1 satırları): kelime sınırından alt satıra iner; alta yaslıysa yukarı doğru uzar
+        void W(string text, int from, int to, int r0, int r1, double height, bool bottom = false)
+        {
+            var width = (X[to] - X[from]) * k - 2 * Pad;
+            var (lines, h, scale) = Layout(text, height * ts, width, r1 - r0 + 1);
+            var pitch = row * scale;
+            var top = bottom ? Y(r1 + 1) - lines.Count * pitch : Y(r0);
+            for (var i = 0; i < lines.Count; i++)
+            {
+                sink.DrawText(lines[i], new(Xs(from) + Pad, top + i * pitch + pitch / 2), h, DrawingStyles.Black);
+            }
         }
 
         sink.DrawRectangle(tb, Line);
@@ -99,13 +113,13 @@ internal static class EplanFrame
         var revisions = info.Revisions.TakeLast(3).ToList();
         for (var r = 0; r < revisions.Count; r++)
         {
-            T(revisions[r].Change, Xs(0) + Pad, r, LabelHeight);
-            T(revisions[r].Date, Xs(1) + Pad, r, LabelHeight);
-            T(revisions[r].Name, Xs(2) + Pad, r, LabelHeight);
+            T(revisions[r].Change, 0, 1, r);
+            T(revisions[r].Date, 1, 2, r);
+            T(revisions[r].Name, 2, 3, r);
         }
-        T(L("Değişiklik"), Xs(0) + Pad, 3, LabelHeight);
-        T(L("Tarih"), Xs(1) + Pad, 3, LabelHeight);
-        T(L("İsim"), Xs(2) + Pad, 3, LabelHeight);
+        T(L("Değişiklik"), 0, 1, 3);
+        T(L("Tarih"), 1, 2, 3);
+        T(L("İsim"), 2, 3, 3);
 
         // Tarih / Düzenleyen / Kontrol eden / Orijin
         V(4);
@@ -121,33 +135,31 @@ internal static class EplanFrame
         ];
         for (var r = 0; r < people.Length; r++)
         {
-            T(people[r].Label, Xs(3) + Pad, r, LabelHeight);
-            T(people[r].Value, Xs(4) + Pad, r, LabelHeight);
+            T(people[r].Label, 3, 4, r);
+            T(people[r].Value, 4, 5, r);
         }
 
         // Proje açıklaması (yoksa proje adı); alt satırda Değiştirildi / Şununla değiştirildi
         H(5, 7, 3);
         V(6, 3, 4);
         var description = F(TitleBlockFields.Description);
-        T(description.Length > 0 ? description : F(TitleBlockFields.Project), Xs(5) + Pad, 2, BigHeight);
+        W(description.Length > 0 ? description : F(TitleBlockFields.Project), 5, 7, 0, 2, BigHeight, bottom: true);
         // Sayfanın son değiştiği revizyon (revizyon izleme damgası)
-        T(page.RevisionMark.Length > 0 ? $"{L("Değiştirildi")}: Rev. {page.RevisionMark}" : L("Değiştirildi"), Xs(5) + Pad, 3, LabelHeight);
-        T(L("Şununla değiştirildi"), Xs(6) + Pad, 3, LabelHeight);
+        T(page.RevisionMark.Length > 0 ? $"{L("Değiştirildi")}: Rev. {page.RevisionMark}" : L("Değiştirildi"), 5, 6, 3);
+        T(L("Şununla değiştirildi"), 6, 7, 3);
 
-        // Firma (iki satıra bölünür), sayfa açıklaması
+        // Firma, sayfa açıklaması
         V(7);
         V(8);
-        var company = SplitTwo(F(TitleBlockFields.Company), (X[8] - X[7]) * k - 2 * Pad, BigHeight * ts);
-        T(company.First, Xs(7) + Pad, 0, BigHeight);
-        T(company.Second, Xs(7) + Pad, 1, BigHeight);
-        T(page.Name, Xs(8) + Pad, 0, BigHeight);
+        W(F(TitleBlockFields.Company), 7, 8, 0, 3, BigHeight);
+        W(page.Name, 8, 9, 0, 3, BigHeight);
 
         // Proje no: alt yarının sağında; üst yarıda makine adı (EPLAN'da boş hücre)
         V(9);
         H(9, 11, 2);
         V(10, 2, 4);
-        T(F(TitleBlockFields.Machine) is var machine && machine != F(TitleBlockFields.Project) ? machine : string.Empty, Xs(9) + Pad, 0, LabelHeight);
-        T(F(TitleBlockFields.ProjectNumber), Xs(10) + Pad, 2, LabelHeight);
+        W(F(TitleBlockFields.Machine) is var machine && machine != F(TitleBlockFields.Project) ? machine : string.Empty, 9, 11, 0, 1, LabelHeight);
+        W(F(TitleBlockFields.ProjectNumber), 10, 11, 2, 3, LabelHeight);
 
         // = / + / Sayfa n / Sayfa n / toplam
         V(11);
@@ -155,34 +167,83 @@ internal static class EplanFrame
         {
             H(11, 12, r);
         }
-        var right = Xs(12) - Pad;
-        T("=", Xs(11) + Pad, 0, LabelHeight);
-        T(F(TitleBlockFields.Plant), Xs(11) + Pad + 3, 0, LabelHeight);
-        T("+", Xs(11) + Pad, 1, LabelHeight);
-        T(F(TitleBlockFields.Location), Xs(11) + Pad + 3, 1, LabelHeight);
+        T("=", 11, 12, 0);
+        T(F(TitleBlockFields.Plant), 11, 12, 0, at: Xs(11) + Pad + 3);
+        T("+", 11, 12, 1);
+        T(F(TitleBlockFields.Location), 11, 12, 1, at: Xs(11) + Pad + 3);
         var sayfaX = k < 1 ? Xs(11) + Pad : Xs(11) + Pad + (X[12] - X[11]) * k * 0.65;
-        T(L("Sayfa"), sayfaX, 2, LabelHeight);
-        T(Num(pageNumber), right, 2, LabelHeight, TextAlign.Right);
-        T(L("Sayfa"), sayfaX, 3, LabelHeight);
-        T($"{pageNumber} / {doc.Pages.Count}", right, 3, LabelHeight, TextAlign.Right);
+        T(L("Sayfa"), 11, 12, 2, at: sayfaX);
+        T(Num(pageNumber), 11, 12, 2, align: TextAlign.Right);
+        T(L("Sayfa"), 11, 12, 3, at: sayfaX);
+        T($"{pageNumber} / {doc.Pages.Count}", 11, 12, 3, align: TextAlign.Right);
     }
 
-    /// <summary>Hücreye sığmayanı keser (yaklaşık karakter genişliğiyle).</summary>
-    private static string Fit(string text, double height, double maxWidth)
+    /// <summary>
+    /// Yazıyı hücreye yerleştirir: kelime sınırından satırlara böler, satırlar yetmezse en çok %70'e kadar küçültür,
+    /// yine sığmazsa son satırı "…" ile bitirir.
+    /// </summary>
+    private static (List<string> Lines, double Height, double Scale) Layout(string text, double height, double width, int rows)
     {
-        var max = Math.Max(1, (int)(maxWidth / (height * GeometryConstants.AverageCharWidthRatio)));
-        return text.Length > max ? text[..max] : text;
-    }
-
-    /// <summary>Firma unvanını hücre genişliğine göre iki satıra böler (kelime sınırından).</summary>
-    private static (string First, string Second) SplitTwo(string text, double width, double height)
-    {
-        var perLine = Math.Max(4, (int)(width / (height * GeometryConstants.AverageCharWidthRatio)));
-        if (text.Length <= perLine)
+        for (var percent = 100; ; percent -= 5)
         {
-            return (text, string.Empty);
+            var scale = percent / 100.0;
+            var h = height * scale;
+            var lines = Wrap(text, h, width);
+            // Küçülen yazıda satır aralığı da küçüldüğü için aynı yüksekliğe daha çok satır sığar
+            var max = rows == 1 ? 1 : (int)(rows / scale + 1e-9);
+            if (lines.Count <= max)
+            {
+                return (lines, h, scale);
+            }
+            if (percent <= 70)
+            {
+                var last = string.Join(' ', lines.Skip(max - 1));
+                while (last.Length > 0 && TextWidth(last + "…", h) > width)
+                {
+                    last = last[..^1];
+                }
+                return ([.. lines.Take(max - 1), last.TrimEnd() + "…"], h, scale);
+            }
         }
-        var cut = text.LastIndexOf(' ', Math.Min(perLine, text.Length - 1));
-        return cut <= 0 ? (text[..perLine], text[perLine..].Trim()) : (text[..cut], text[(cut + 1)..].Trim());
     }
+
+    private static List<string> Wrap(string text, double height, double width)
+    {
+        List<string> lines = [];
+        var line = string.Empty;
+        foreach (var word in text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var joined = line.Length > 0 ? $"{line} {word}" : word;
+            if (TextWidth(joined, height) <= width)
+            {
+                line = joined;
+                continue;
+            }
+            if (line.Length > 0)
+            {
+                lines.Add(line);
+            }
+            // Tek başına sığmayan kelime harften bölünür
+            line = word;
+            while (line.Length > 1 && TextWidth(line, height) > width)
+            {
+                var n = line.Length - 1;
+                while (n > 1 && TextWidth(line[..n], height) > width)
+                {
+                    n--;
+                }
+                lines.Add(line[..n]);
+                line = line[n..];
+            }
+        }
+        if (line.Length > 0)
+        {
+            lines.Add(line);
+        }
+        return lines;
+    }
+
+    /// <summary>Yaklaşık yazı genişliği; büyük harfler ortalama karakter oranından geniştir.</summary>
+    internal static double TextWidth(string text, double height) =>
+        height * text.Sum(c => c is 'M' or 'W' ? 0.92 : char.IsUpper(c) ? 0.72 : GeometryConstants.AverageCharWidthRatio);
 }
