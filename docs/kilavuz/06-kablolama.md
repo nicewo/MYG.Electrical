@@ -16,6 +16,9 @@ Kablonun dönmesi veya dallanması için **bağlantı noktaları** kullanılır:
 Dirsek veya T yerleştirirken program, çevredeki pinlere bakarak uygun yönü **otomatik önerir**; R ile
 değiştirebilirsiniz. Bağlantı noktası olmayan kesişmelerde hatlar birbirine bağlanmaz.
 
+**Kablo eki görünümü:** **Görünüm → Kablo eki görünümü** ile **Dolu nokta** (T ve çapraz eklerde nokta) ya da
+**Y bağlantı** (T ekte eğik dal çizgisi) seçin. Seçim bütün projeye uygulanır.
+
 ## Potansiyeller, sayfa bağlantıları, kablo numaraları
 
 - **Ekle → Potansiyel** (L1, L2, L3, N, PE, +24V, 0V, diğer): hattın başına koyun. Ad ve tür bağlı kablolara geçer;
@@ -27,6 +30,9 @@ değiştirebilirsiniz. Bağlantı noktası olmayan kesişmelerde hatlar birbirin
 - **Kablo bilgisi:** Seç aracıyla kabloya tıklayın; sağ panelde numara, damar rengi, kesit, kablo tipi, açıklama.
   "Numara kilitli" işaretliyse otomatik numaralandırma dokunmaz.
   Damar rengini silmek rengi yazdırmaz; "Renk yazısı: Otomatik" proje kuralına döndürür, "Yazma" otomatik rengi de gizler.
+- **PLC kablo rengi kuralı:** Boş yere tıklayın; sağ panelde **PLC giriş kablosu rengi** ve **PLC çıkış kablosu
+  rengi** alanlarını doldurun. Rengi elle verilmemiş, PLC girişine veya çıkışına giden kablolar bu rengi alır
+  (klemensten geçse de). Renk şemada, raporlarda ve kablo etiketlerinde görünür. Alan boşsa kural çalışmaz.
 - **Proje → Kabloları numaralandır:** her iletkene (net) bir numara; potansiyele doğrudan bağlı hatlar
   potansiyelin adını alır. Şablon: proje özelliklerinde **Kablo no şablonu** (`{n}`, `{page}{column}`...).
 - **Araçlar → Renk ayarları:** potansiyel, sembol, çerçeve, metin, seçim ve hata renkleri. Renk kutusuna tıklayınca

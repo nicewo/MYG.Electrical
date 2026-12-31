@@ -1,5 +1,29 @@
 # Başlangıç
 
+## İlk projeniz
+
+1. **Ctrl+N** ile yeni proje açın. Bir kapak ve bir şema sayfası gelir.
+2. Boş bir yere tıklayın. Sağ panele proje adı, firma ve müşteri bilgilerini yazın; antet dolar.
+3. Sol paneldeki sayfa listesinden şema sayfasına tıklayın.
+4. **Ekle → Potansiyel** ile besleme hatlarını (L1, N, PE, +24V, 0V) koyun.
+5. Kütüphaneden bir sembol seçin ve sayfaya tıklayın. Gerekirse **R** ile döndürün.
+6. Pinleri aynı hizada karşılıklı getirin; kablo kendiliğinden çizilir. Köşe için **D**, dal için **J** kullanın.
+7. **Proje → Kabloları numaralandır** ile kablo numaralarını verin.
+8. **Proje → Etiketleri düzenle (tüm proje)** ile üst üste binen yazıları açın.
+9. **Dosya → Tüm projeyi PDF'e aktar** (Ctrl+Shift+P) ile çıktıyı alın.
+
+## Yardım ve kütüphane
+
+- **F1** bu kılavuzu açar. Arama kutusuna (**Ctrl+F**) aradığınız kelimeyi yazın; bulunan başlıklar listelenir.
+- Kütüphanede dört sekme vardır. Sayfa değişince uygun sekme kendiliğinden seçilir; isterseniz elle değiştirin.
+
+| Sekme | İçerik | Kendiliğinden seçildiği sayfa |
+|---|---|---|
+| **Semboller** | IEC 60617 sembolleri | Şema |
+| **Cihazlar** | Ürün bilgili hazır cihazlar | (elle seçilir) |
+| **Pano** | Pano öğeleri ve projedeki cihazlar | Pano yerleşimi |
+| **Kapak** | Kapak öğeleri ve bilgi alanları | Kapak |
+
 ## Kurulum ve güncelleme
 
 1. [Son sürüm](https://github.com/nicewo/MYG.Electrical/releases/latest) sayfasından

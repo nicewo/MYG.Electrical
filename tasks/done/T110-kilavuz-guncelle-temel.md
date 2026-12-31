@@ -24,3 +24,14 @@ Amaç: temel konular programın bugünkü haliyle aynı olsun.
 
 ## Verify
 `dotnet build MYG.Electrical.slnx -v q -nologo` ve `dotnet test --solution MYG.Electrical.slnx --no-build`
+
+
+## Result (2026-12-31 17:34, sonnet)
+Local build: dotnet ok
+
+Beş kılavuz dosyası güncellendi; grep ile bulunamadığı için atlanan madde yok.
+"05: sağ tık menüsü" maddesini çizim alanındaki sağ tık menüsünün tamamının listesi olarak yazdım, çünkü bu menüde ızgarayla ilgili bir komut yok.
+STATUS: SUCCESS
+Files changed: docs/kilavuz/01-baslangic.md, docs/kilavuz/02-proje-ve-sayfalar.md, docs/kilavuz/05-cizim.md, docs/kilavuz/06-kablolama.md, docs/kilavuz/09-etiketler.md
+Build/Test: `dotnet build MYG.Electrical.slnx -v q -nologo` 0 hata, 0 uyarı; `dotnet test --solution MYG.Electrical.slnx --no-build` 558/558 başarılı
+Remaining: none

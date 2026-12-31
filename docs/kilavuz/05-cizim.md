@@ -3,6 +3,10 @@
 ## Çizim
 
 - **Grid ve snap:** 5 mm grid; Görünüm menüsünden veya araç çubuğundan açılıp kapatılır.
+- **Küçültülmüş sayfa:** Şema küçük kağıda sığsın diye küçültüldüyse ızgara adımı da aynı oranda küçülür (ör. oran
+  0,8 ise 4 mm). Yeni koyduğunuz sembol de aynı oranda küçük gelir. Güncel adım alttaki durum çubuğunda yazar.
+- **Sağ tık menüsü:** Kes, Kopyala, Yapıştır, Sil, Döndür 90°, Etiketi sıradaki konuma al, Panoda göster,
+  Şemada göster, Klemensleri köprüle, Köprüyü kaldır, Tümünü seç, Sayfaya sığdır.
 - **Çizgi / dikdörtgen:** Aracı seçin, başlangıç ve bitiş noktasına tıklayın.
 - **Metin:** T ile tıklayın; içeriği ve yüksekliği sağ panelden düzenleyin.
 - **Seçme ve taşıma:** Tıklayın veya alan seçin; sürükleyin ya da ok tuşlarını kullanın.

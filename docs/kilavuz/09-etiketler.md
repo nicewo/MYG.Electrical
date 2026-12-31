@@ -5,7 +5,7 @@
 - **Cihaz etiketi** (etiket, işlev metni, çapraz referans): cihaz seçiliyken etiketin çevresinde noktalı çerçeve
   görünür. Etiketi fareyle tutup sürükleyin; cihaz yerinde kalır, cihazı taşıyınca etiket de onunla gider.
 - **Hazır konumlar:** sağ panel → *Etiket ve pin numaraları* → **Etiket konumu** (Otomatik, Sağ, Sol, Üst, Alt,
-  Köşe, Gizli) ya da **Shift+R** (sağ → alt → sol → üst → köşe). Elle verilen konum "Elle konumlu" olarak işaretlenir.
+  Köşe, Gizli). Hızlı yol: cihazı seçip **Shift+R** tuşuna basın; etiket sıradaki konuma geçer (sağ → alt → sol → üst → köşe). Sağ tık → **Etiketi sıradaki konuma al** aynı işi yapar. Elle verilen konum "Elle konumlu" olarak işaretlenir.
 - **Köşe etiketi (EPLAN kara kutu):** çizimden oluşturulan kutulu cihazlarda (PLC, sürücü, güç kaynağı…) etiket
   varsayılan olarak kutunun içinde sol üst köşededir: tanım (-A1, kalın), işlev metni, marka + model ve sipariş no.
   Marka/model satırları cihaz kaydından gelir (sağ panel → Üretici, Model, Sipariş no); *Marka / model / sipariş no
@@ -20,7 +20,7 @@
 - **Yerinde düzenlenen yazılar (çift tık):** cihaz tanımı, işlev metni, marka/model satırı (ilk kelime marka, kalanı
   model), sipariş no, tasarım kutusunun tanım/açıklaması, pin adı/açıklaması, klemens no, kablo no, potansiyel ve
   sayfa bağlantısı adı, serbest metinler ve antet alanları.
-- **Proje → Etiketleri düzenle** (aktif sayfa / tüm proje, araç çubuğunda da var): etiketler semboller, kablolar,
+- **Proje → Etiketleri düzenle (aktif sayfa)** veya **(tüm proje)**; araç çubuğundaki düğme yalnız aktif sayfayı düzenler: etiketler semboller, kablolar,
   diğer etiketler ve metinlerle en az çakışacak yere alınır; gerekirse kablo demetinin dışına kaydırılır. Pin
   numaraları bağlantı ucunun boş yanına, kablo numaraları kablonun boş bir noktasına geçer. Elle konumlananlara
   dokunulmaz; tek adımda geri alınır. Yeni yerleştirilen cihazın etiketi de kendiliğinden boş yere konur.
