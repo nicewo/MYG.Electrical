@@ -17,6 +17,10 @@ public sealed class WireData
     /// <summary>Damar rengi (ör. "BK", "BU", "GNYE"); ekran rengini değil fiziksel rengi anlatır.</summary>
     public string Color { get; set; } = string.Empty;
 
+    /// <summary>Renk yazılmasın: otomatik proje kuralı da uygulanmaz.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ColorHidden { get; set; }
+
     /// <summary>Kesit, ör. "1,5 mm²".</summary>
     public string CrossSection { get; set; } = string.Empty;
 
@@ -44,11 +48,11 @@ public sealed class WireData
     public bool Connects(PinRef x, PinRef y) => (A == x && B == y) || (A == y && B == x);
 
     public bool IsEmpty => Number.Length == 0 && Color.Length == 0 && CrossSection.Length == 0
-        && CableType.Length == 0 && Description.Length == 0;
+        && CableType.Length == 0 && Description.Length == 0 && !ColorHidden;
 
     public WireData Clone() => new()
     {
-        A = A, B = B, Number = Number, Color = Color, CrossSection = CrossSection, CableType = CableType,
+        A = A, B = B, Number = Number, Color = Color, ColorHidden = ColorHidden, CrossSection = CrossSection, CableType = CableType,
         Description = Description, NumberLocked = NumberLocked,
         NumberAt = NumberAt, NumberFlipped = NumberFlipped, NumberPlacementManual = NumberPlacementManual,
     };

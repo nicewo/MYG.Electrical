@@ -236,6 +236,7 @@ public static class ProjectSerializer
         // v20 → v21: pano yerleşim sayfası (pageType panelLayout, page.panelScale, panelEnclosure/Rail/Duct/Device/Dimension nesneleri). Dönüşüm gerekmez.
         // v29 → v30: sayfa bağlantısında yazı tarafı (textSide, varsayılan auto). Dönüşüm gerekmez.
         // v30 → v31: sayfada çizim oranı (page.drawingScale, varsayılan 1). Dönüşüm gerekmez.
+        // v31 → v32: kablo verisinde colorHidden (varsayılan false). Dönüşüm gerekmez.
         root[FormatVersionProperty] = ProjectDocument.CurrentFormatVersion;
     }
 

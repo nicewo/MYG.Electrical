@@ -120,6 +120,15 @@ public class CableTests
     }
 
     [Fact]
+    public void Hidden_wire_color_survives_save_and_load()
+    {
+        var (p, _) = MotorCable();
+        p.Doc.Pages[0].WireData.Add(new Core.Devices.WireData { ColorHidden = true });
+        var loaded = ProjectSerializer.Deserialize(ProjectSerializer.Serialize(p.Doc));
+        Assert.Contains(loaded.Pages[0].WireData, w => w.ColorHidden);
+    }
+
+    [Fact]
     public void Order_list_for_siparis_form_has_devices_and_cable_meters()
     {
         var (p, cable) = MotorCable();

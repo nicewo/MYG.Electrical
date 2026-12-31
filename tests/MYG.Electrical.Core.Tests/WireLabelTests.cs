@@ -46,6 +46,26 @@ public class WireLabelTests
         WireLabelFormatter.Format(parts, WireLabelContext.Create(s.Document, s.Network, s.ActivePage, w)).Text;
 
     [Fact]
+    public void Hidden_color_suppresses_the_plc_input_rule()
+    {
+        var s = new EditorSession(ProjectDocument.CreateNew("T"), Lib);
+        s.Document.Settings.PlcInputWireColor = "BEYAZ";
+        var plc = Lib.Find("iec.plc.di8")!.CreateDevice(100, 150, "-K1");
+        var pin = plc.GetGlobalPins().First(p => plc.ConnectionPoints.Any(c => c.Id == p.PinId && c.Function == PinFunction.Input));
+        var lamp = Lib.Find(SymbolIds.Lamp)!.CreateDevice(pin.Position.X, pin.Position.Y - 60, "-H1");
+        s.AddObject(plc, select: false);
+        s.AddObject(lamp, select: false);
+        var w = s.Wires.First(x => x.Involves(plc.Id) && x.Involves(lamp.Id));
+        string Color() => s.Network.WireColor(s.ActivePage, w);
+
+        Assert.Equal("BEYAZ", Color());
+        s.SetWireData(w, new WireData { ColorHidden = true });
+        Assert.Equal("", Color());
+        s.SetWireData(w, new WireData { Color = "MOR" });
+        Assert.Equal("MOR", Color());
+    }
+
+    [Fact]
     public void Number_only_format_gives_the_wire_number()
     {
         var (s, h1, _, j) = TeeCircuit();

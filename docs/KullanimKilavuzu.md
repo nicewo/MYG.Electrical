@@ -412,6 +412,7 @@ okunmaya devam eder; içlerindeki bir cihaz düzenlenince kendi dosyasına taş�
   veya Alt seçilebilir.
 - **Kablo bilgisi:** Seç aracıyla kabloya tıklayın; sağ panelde numara, damar rengi, kesit, kablo tipi, açıklama.
   "Numara kilitli" işaretliyse otomatik numaralandırma dokunmaz.
+  Damar rengini silmek rengi yazdırmaz; "Renk yazısı: Otomatik" proje kuralına döndürür, "Yazma" otomatik rengi de gizler.
 - **Proje → Kabloları numaralandır:** her iletkene (net) bir numara; potansiyele doğrudan bağlı hatlar
   potansiyelin adını alır. Şablon: proje özelliklerinde **Kablo no şablonu** (`{n}`, `{page}{column}`...).
 - **Araçlar → Renk ayarları:** potansiyel, sembol, çerçeve, metin, seçim ve hata renkleri. Renk kutusuna tıklayınca

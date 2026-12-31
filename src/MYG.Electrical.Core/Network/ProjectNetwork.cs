@@ -214,15 +214,26 @@ public sealed class ProjectNetwork
         NetOf(wire.From) is { } net && _plcSignal.TryGetValue(net, out var f) ? f : null;
 
     /// <summary>
-    /// Kablonun rengi: elle verilen renk, yoksa proje kuralı (PLC giriş / çıkış kablosu rengi). Boş olabilir.
+    /// Kablonun rengi: elle verilen renk, yoksa proje kuralı (PLC giriş / çıkış kablosu rengi). Renk gizlenmişse
+    /// ya da kural yoksa boş.
     /// </summary>
     public string WireColor(Page page, WireConnection wire)
     {
         var data = page.FindWireData(wire.From, wire.To);
+        if (data?.ColorHidden == true)
+        {
+            return string.Empty;
+        }
         if (!string.IsNullOrWhiteSpace(data?.Color))
         {
             return data.Color.Trim();
         }
+        return AutoWireColor(wire);
+    }
+
+    /// <summary>Proje kuralının verdiği renk (elle verilenden bağımsız); kural yoksa boş.</summary>
+    public string AutoWireColor(WireConnection wire)
+    {
         var settings = Document.Settings;
         return PlcSignalOf(wire) switch
         {

@@ -542,7 +542,16 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         Out.Add(new SectionRow("Kablo bilgisi"));
         Out.Add(new TextRow("Numara", () => Data().Number, v => Update(d => d.Number = v.Trim())));
         Out.Add(new BoolRow("Numara kilitli", () => Data().NumberLocked, v => Update(d => d.NumberLocked = v)));
-        Out.Add(new TextRow("Damar rengi", () => Data().Color, v => Update(d => d.Color = v.Trim())));
+        Out.Add(new TextRow("Damar rengi", () => Data().Color, v => Update(d => { d.Color = v.Trim(); d.ColorHidden = d.Color.Length == 0; })));
+        // Elle renk varken seçim boş görünür; böylece "Otomatik" seçilebilir.
+        Out.Add(new ChoiceRow("Renk yazısı", ["Otomatik", "Yazma"],
+            () => Data().ColorHidden ? "Yazma" : Data().Color.Length == 0 ? "Otomatik" : "",
+            v => Update(d => { d.Color = string.Empty; d.ColorHidden = v == "Yazma"; })));
+        if (Wire() is { } selected && s.Network.AutoWireColor(selected) is { Length: > 0 } auto)
+        {
+            var side = s.Network.PlcSignalOf(selected) == Core.Model.PinFunction.Input ? "PLC girişi" : "PLC çıkışı";
+            Out.Add(new TextRow("Otomatik renk", () => $"{auto} ({side})", null));
+        }
         Out.Add(new TextRow("Kesit", () => Data().CrossSection, v => Update(d => d.CrossSection = v.Trim())));
         Out.Add(new TextRow("Kablo tipi", () => Data().CableType, v => Update(d => d.CableType = v.Trim())));
         Out.Add(new TextRow("Açıklama", () => Data().Description, v => Update(d => d.Description = v.Trim())));

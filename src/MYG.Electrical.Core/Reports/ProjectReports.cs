@@ -218,7 +218,7 @@ public static class ProjectReports
                 rows.Add(
                 [
                     data?.Number ?? "", EndName(doc, w.From), EndName(doc, w.To), potential?.Name ?? "",
-                    cores.TryGetValue(w, out var core) && (data?.Color ?? "").Length == 0 ? core.Name : network.WireColor(page, w),
+                    cores.TryGetValue(w, out var core) && (data?.Color ?? "").Length == 0 && data?.ColorHidden != true ? core.Name : network.WireColor(page, w),
                     data is { CrossSection.Length: > 0 } ? data.CrossSection : core is not null ? core.Cable.CrossSection : "",
                     core is not null ? $"{core.Cable.Reference} {core.Cable.Specification}" : data?.CableType ?? "", network.LocationOf(page, Math.Min(w.Start.X, w.End.X)).ToString(),
                     data?.Description ?? "",
