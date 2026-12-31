@@ -64,7 +64,7 @@ değiştirebilirsiniz. Bağlantı noktası olmayan kesişmelerde hatlar birbirin
   3G: GNYE BN BU · 4G: GNYE BN BK GY · 5G: GNYE BN BK GY BU · 2x: BU BN · 3x: BN BK GY · 4x: BU BN BK GY · 5x: BU BN BK GY BK.
   5'ten çok damarda (ya da "Numaralı" seçilince) 1, 2, 3… + GNYE.
 - Şemada çizginin ucunda "-W1" ve "tip 4G2,5 12,5 m (+1 yedek)", her kesişmede damar adı yazılır.
-- **Raporlar → Kablo planı (CSV)** (ve "Tüm raporlar" Excel'inde ayrı sayfa): her damar bir satır — kablo, tip,
+- **Raporlar → Kablo planı — çok damarlı kablolar (CSV)** (ve "Tüm raporlar" Excel'inde ayrı sayfa): her damar bir satır — kablo, tip,
   damar x kesit, uzunluk, nereden/nereye, damar, kaynak, hedef, potansiyel, konum; kullanılmayan damar "yedek".
 - **Malzeme listesi**: aynı tip ve kesitteki kablolar tek satır, adet toplam metre (uzunluk girilmemişse kablo sayısı).
 - **Kablo listesi** (tel listesi): kablodan geçen tellerde "Kablo tipi" sütunu "-W1 4G2,5", renk damar rengi.

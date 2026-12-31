@@ -2,7 +2,7 @@
 
 ## DRC ve raporlar
 
-- **Proje → DRC (F7):** sonuçlar alt paneldeki DRC sekmesinde; hatalar kırmızı, uyarılar turuncu. Satıra çift
+- **Proje → Tasarım kuralları denetimi (DRC)** (F7): sonuçlar alt paneldeki DRC sekmesinde; hatalar kırmızı, uyarılar turuncu. Satıra çift
   tıklayınca ilgili sayfa açılır ve nesneler seçilir; hatalı/uyarılı nesneler çizimde kırmızı çerçevelenir.
   **DRC elektriksel güvenlik veya mevzuat uygunluğu sertifikası değildir**; kesit, koruma seçimi ve
   standartlara uygunluk ayrıca doğrulanmalıdır.
@@ -20,8 +20,8 @@
   esas alır, son karar tasarımcınındır.
 - **Raporlar → Tüm raporlar (Excel):** cihaz listesi, malzeme listesi, klemens planı, kablo listesi ve PLC G/Ç
   listesi tek .xlsx dosyasında (her biri ayrı sayfa). Tek tek CSV de alınabilir.
-- Alt paneldeki **Mesajlar**, **Çapraz referanslar** ve **Proje bilgisi** sekmeleri; panel **Görünüm → Alt
-  panel** ile gizlenir.
+- Alt paneldeki **Mesajlar**, **Çapraz referanslar** ve **Proje bilgisi** sekmeleri; paneller **Görünüm → Paneller**
+  menüsünden gizlenip açılır.
 
 ## Kablolama listesi (teknisyen için)
 

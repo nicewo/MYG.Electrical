@@ -14,7 +14,7 @@
 
 | Bölüm | İçerik |
 |---|---|
-| Üst menü | Dosya, Düzen, Görünüm, Ekle, Çizim, Sayfa, Araçlar, Yardım |
+| Üst menü | Dosya, Düzen, Görünüm, Ekle, Çizim, Pano, Sayfa, Proje, Raporlar, Araçlar, Yardım |
 | Araç çubukları | Gruplu küçük simgeler: **Dosya**, **Düzen**, **Çizim** (seç, çizgi, dikdörtgen, metin, resim, bilgi alanı ▾), **Bağlantı** (sembol, dirsek, T, çapraz, potansiyel ▾, sayfa bağlantısı), **Cihaz tasarımı** (kutu, güç/motor/DI/DO/AI/AO/PLC pinleri, cihaz oluştur), **Sayfa**, **Proje** (DRC, numaralandırma, raporlar), **Görünüm**. Varsayılan: iki satır, hepsi açık (yeni proje / yeni sayfa menüde). Grubu sol kenarındaki noktalı tutamaktan sürükleyerek sırasını ya da satırını değiştirin; alanın dışına çekerseniz ayrı küçük pencere olur, köşesindeki çarpıyla kapanır. Kapanan grubu **Görünüm → Araç çubukları**'ndan (veya araç alanında sağ tık) yeniden açınca varsayılan yerine döner. Düzen kapanışta kaydedilir. |
 | Sol panel | Proje ağacı, sayfalar, IEC sembol kütüphanesi (aranabilir) |
 | Orta | Çizim alanı: beyaz sayfa, grid, antet |

@@ -14,6 +14,7 @@ yalnızca çizim alanı etkinken çalışır; özellik panelinde yazı yazarken 
 | Ctrl+P | Yazdır (tüm sayfalar / geçerli sayfa / aralık) |
 | Ctrl+Shift+P | Tüm projeyi PDF'e aktar |
 | F1 | Kullanım kılavuzu |
+| Alt+F4 | Çıkış |
 
 ## Düzen
 

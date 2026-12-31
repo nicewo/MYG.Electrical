@@ -52,6 +52,6 @@ Etiket her kablo parçası için ayrı hesaplanır: aynı potansiyeldeki parçal
 bağlı uçta öbür daldaki en yakın cihaz alınır, potansiyel ve sayfa bağlantısı uçlarında adları kullanılır. Kablo
 numaraları (net) değişmez, kilitli numaralar korunur.
 
-**Raporlar → Kablo etiketleri (CSV)** ve Excel raporlarındaki *Kablo etiketleri* sayfası: her kablonun iki ucu için
+**Raporlar → Kablo etiketleri — etiket yazıcısı için (CSV)** ve Excel raporlarındaki *Kablo etiketleri* sayfası: her kablonun iki ucu için
 bir satır (etiket, kablo no, uç, bağlı uç, potansiyel, kesit, renk, konum). Etiket yazıcısının (Partex, Brady, Phoenix
 vb.) programına doğrudan aktarılır.
