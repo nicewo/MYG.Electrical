@@ -143,6 +143,51 @@ internal static class Shot
         Write((FrameworkElement)host.Content, path);
     }
 
+    private const int MaxWidth = 1400;
+    private const int MaxBytes = 300 * 1024;
+
+    /// <summary>
+    /// Pencerenin yalnız verilen öğesini kırpıp kaydeder. Resim en çok <see cref="MaxWidth"/> px geniş ve
+    /// <see cref="MaxBytes"/> bayt olur; sığmazsa çizim ölçeği düşürülür.
+    /// </summary>
+    public static void SaveElement(Window window, FrameworkElement element, string path)
+    {
+        Pump(500);
+        window.UpdateLayout();
+        // İletişim penceresinde öğe pencerenin kök görselidir (zemin dahil); ana pencerede içerik köküne göre kırpılır
+        var root = ReferenceEquals(element, VisualTreeHelper.GetChild(window, 0)) ? element : (FrameworkElement)window.Content;
+        var area = ReferenceEquals(root, element)
+            ? new Rect(0, 0, root.ActualWidth, root.ActualHeight)
+            : element.TransformToAncestor(root).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+        if (area.Width < 1 || area.Height < 1)
+        {
+            throw new InvalidOperationException("öğe görünmüyor");
+        }
+        for (var scale = Math.Min(Scale, MaxWidth / area.Width); ; scale *= 0.85)
+        {
+            var full = new RenderTargetBitmap(
+                (int)Math.Ceiling(root.ActualWidth * scale), (int)Math.Ceiling(root.ActualHeight * scale),
+                96 * scale, 96 * scale, PixelFormats.Pbgra32);
+            full.Render(root);
+            var x = Math.Max(0, (int)Math.Round(area.X * scale));
+            var y = Math.Max(0, (int)Math.Round(area.Y * scale));
+            var crop = new CroppedBitmap(full, new Int32Rect(x, y,
+                Math.Min(full.PixelWidth - x, Math.Min(MaxWidth, (int)Math.Round(area.Width * scale))),
+                Math.Min(full.PixelHeight - y, (int)Math.Round(area.Height * scale))));
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(crop));
+            using var memory = new MemoryStream();
+            encoder.Save(memory);
+            if (memory.Length <= MaxBytes || scale < 0.7)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllBytes(path, memory.ToArray());
+                Console.WriteLine($"OK  {path}  ({crop.PixelWidth}x{crop.PixelHeight}, {memory.Length / 1024} KB)");
+                return;
+            }
+        }
+    }
+
     private static void Write(FrameworkElement element, string path)
     {
         var bitmap = new RenderTargetBitmap(

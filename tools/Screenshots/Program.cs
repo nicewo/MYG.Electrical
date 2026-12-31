@@ -31,7 +31,8 @@ internal static class Program
         var work = Path.Combine(Path.GetTempPath(), "myg-screenshots", "Electrical-demo-veri");
         try
         {
-            Shot.Watchdog(90);
+            var guide = args.Contains("kilavuz");
+            Shot.Watchdog(guide ? 180 : 90);
             Shot.UseResourcesOf(typeof(App).Assembly);
             var app = new App();
             app.InitializeComponent();
@@ -52,11 +53,11 @@ internal static class Program
 
             var catalog = BuiltInSymbolLibrary.CreateCatalog(Path.Combine(libraryRoot, "Symbols"));
             var devices = BuiltInDeviceLibrary.Create(catalog, Path.Combine(libraryRoot, "Devices"));
-            var dialogs = new DialogService();
+            var dialogs = new DialogService(settings, log);
             var vm = new MainViewModel(dialogs, new ProjectFileService(log), new PdfExporter(catalog, log), log, catalog,
                 MakeUpdateService(log), new ShellService(log, dialogs), devices, settings);
             var window = new MainWindow(vm);
-            var host = Shot.Adopt(window, 1600, 1000);
+            var host = Shot.Adopt(window, guide ? 1400 : 1600, guide ? 900 : 1000);
             // Gerçek pencerenin Loaded kodu çalışmadığı için panel/araç çubuğu kurulumu elle yapılır;
             // kullanıcının kayıtlı panel düzeni (layout.xml) yerine varsayılan düzen kullanılır
             Call(window, "InitializeDocking");
@@ -86,6 +87,13 @@ internal static class Program
                     }
                 }
                 Environment.Exit(0);
+            }
+
+            if (guide)
+            {
+                var code = Guide.Run(vm, host, samples, work, outDir) == 0 ? 0 : 1;
+                Environment.Exit(code);
+                return code;
             }
 
             // 1) Şema editörü
@@ -143,7 +151,7 @@ internal static class Program
     }
 
     /// <summary>Örnek projeyi %TEMP% kopyasından açar (özgün dosyaya dokunulmaz).</summary>
-    private static void Open(MainViewModel vm, string source, string work)
+    internal static void Open(MainViewModel vm, string source, string work)
     {
         var copy = Path.Combine(work, Path.GetFileName(source));
         File.Copy(source, copy, true);
@@ -172,7 +180,7 @@ internal static class Program
         Shot.Pump(300);
     }
 
-    private static void SelectPage(MainViewModel vm, Window host, Func<PageItemViewModel, bool> pick)
+    internal static void SelectPage(MainViewModel vm, Window host, Func<PageItemViewModel, bool> pick)
     {
         var item = vm.Pages.First(pick);
         vm.SelectedPage = item;
