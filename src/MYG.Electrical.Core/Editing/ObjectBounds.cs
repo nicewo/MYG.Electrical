@@ -53,16 +53,41 @@ public static class ObjectBounds
     /// <summary>Potansiyel / sayfa bağlantısı: işaret + ad metni (yaklaşık).</summary>
     public static Rect2D ConnectorBounds(SinglePinObject c)
     {
+        if (c is PageLinkObject link)
+        {
+            return PageLinkBounds(link);
+        }
         var textWidth = Math.Max(2, c.Name.Length) * Rendering.ConnectorGeometry.NameHeight * GeometryConstants.AverageCharWidthRatio;
         var local = c switch
         {
             PotentialObject => new Rect2D(-Math.Max(2.5, textWidth / 2), -Rendering.ConnectorGeometry.PotentialHeight - Rendering.ConnectorGeometry.NameHeight - 1,
                 Math.Max(5, textWidth), Rendering.ConnectorGeometry.PotentialHeight + Rendering.ConnectorGeometry.NameHeight + 1),
-            DevicePinObject => new Rect2D(-1, -1, 2 + Math.Max(2, c.Name.Length) * Rendering.DrawingStyles.PinTextHeight * GeometryConstants.AverageCharWidthRatio + 1, DevicePinObject.LeadLength + 1),
-            _ => new Rect2D(0, -2.5, Rendering.ConnectorGeometry.LinkArrowLength + 1.5 + textWidth + 8, 5),
+            _ => new Rect2D(-1, -1, 2 + Math.Max(2, c.Name.Length) * Rendering.DrawingStyles.PinTextHeight * GeometryConstants.AverageCharWidthRatio + 1, DevicePinObject.LeadLength + 1),
         };
         // Metin döndürülmez; sınır yaklaşık olarak işaretle birlikte döner.
         return CoordinateTransform.TransformBounds(local, c.Anchor, c.Rotation);
+    }
+
+    /// <summary>Sayfa bağlantısı: ok + yazının çizildiği taraf. Metin dönmediği için global hesaplanır.</summary>
+    private static Rect2D PageLinkBounds(PageLinkObject link)
+    {
+        // Karşı uç referansı burada bilinmiyor: yazının büyüdüğü yöne pay bırakılır
+        const double refMargin = 8;
+        var arrow = Rendering.PageLinkLayout.ArrowBounds(link, false);
+        var result = arrow;
+        var centerX = (arrow.Left + arrow.Right) / 2;
+        foreach (var eplan in new[] { false, true })
+        {
+            // Çizim boyundan biraz büyük (NameHeight) alınır: sayfaya sığma payı değişmesin
+            var size = new Pages.TextSettings { LinkHeight = Rendering.ConnectorGeometry.NameHeight };
+            var name = Rendering.PageLinkLayout.Texts(link, [], size, eplan)[0];
+            var b = name.Bounds;
+            var centered = Math.Abs((b.Left + b.Right) / 2 - centerX) < 0.01;
+            var left = centered ? refMargin / 2 : name.Align == Rendering.TextAlign.Right ? refMargin : 0;
+            var right = centered ? refMargin / 2 : name.Align == Rendering.TextAlign.Right ? 0 : refMargin;
+            result = result.Union(Rect2D.FromPoints(new(b.Left - left, b.Top), new(b.Right + right, b.Bottom)));
+        }
+        return result;
     }
 
     /// <summary>Metin sınırı tahmini: (X,Y) hizalamaya göre sol / orta / sağ uç, dikeyde orta.</summary>

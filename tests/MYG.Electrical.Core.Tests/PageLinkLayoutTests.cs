@@ -1,7 +1,9 @@
+using MYG.Electrical.Core.Editing;
 using MYG.Electrical.Core.Geometry;
 using MYG.Electrical.Core.Model;
 using MYG.Electrical.Core.Pages;
 using MYG.Electrical.Core.Rendering;
+using MYG.Electrical.Symbols;
 
 namespace MYG.Electrical.Core.Tests;
 
@@ -91,6 +93,38 @@ public class PageLinkLayoutTests
         var name = PageLinkLayout.Texts(Link(rotation), Refs, new TextSettings(), true)[0];
         Assert.Equal(101.5, name.Position.X, 6);
         Assert.Equal(y, name.Position.Y, 6);
+    }
+
+    [Theory]
+    [InlineData(0, PageLinkTextSide.Auto)]
+    [InlineData(180, PageLinkTextSide.Auto)]
+    [InlineData(0, PageLinkTextSide.Right)]
+    [InlineData(0, PageLinkTextSide.Left)]
+    [InlineData(0, PageLinkTextSide.Above)]
+    [InlineData(0, PageLinkTextSide.Below)]
+    public void Bounds_CoverNameText(double rotation, PageLinkTextSide side)
+    {
+        var link = Link(rotation, side);
+        var bounds = ObjectBounds.ConnectorBounds(link).Inflate(1e-6);
+        foreach (var eplan in new[] { false, true })
+        {
+            var name = PageLinkLayout.Texts(link, [], new TextSettings(), eplan)[0].Bounds;
+            Assert.True(bounds.Contains(name), $"{rotation} {side} {eplan}");
+        }
+    }
+
+    [Fact]
+    public void TextSideChange_IsUndone()
+    {
+        var doc = ProjectDocument.CreateNew("Test");
+        var link = Link(0);
+        doc.Pages[0].Objects.Add(link);
+        var s = new EditorSession(doc, BuiltInSymbolLibrary.Instance);
+
+        s.SetProperty(link, "Yazı yeri", () => link.TextSide, x => link.TextSide = x, PageLinkTextSide.Above);
+        Assert.Equal(PageLinkTextSide.Above, link.TextSide);
+        s.Undo();
+        Assert.Equal(PageLinkTextSide.Auto, link.TextSide);
     }
 
     [Fact]

@@ -222,6 +222,8 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
                 Header = $"Sayfa bağlantısı {link.Name}";
                 Out.Add(new TextRow("Ad", () => link.Name, v => Set("Bağlantı adı", () => link.Name, x => link.Name = x, v.Trim())));
                 Out.Add(new TextRow("Açıklama", () => link.Description, v => Set("Açıklama", () => link.Description, x => link.Description = x, v.Trim())));
+                Out.Add(new ChoiceRow("Yazı yeri", LinkTextSideNames.Values.ToList(), () => LinkTextSideNames[link.TextSide],
+                    v => Set("Yazı yeri", () => link.TextSide, x => link.TextSide = x, LinkTextSideNames.First(k => k.Value == v).Key)));
                 Out.Add(new TextRow("Karşı uç", () => DescribeLinkTargets(link), null));
                 Out.Add(new TextRow("Potansiyel", () => DescribePotential(s.Network.PotentialOf(link.Pin.Ref)), null));
                 AddConnectorTransformRows(link, Num);
@@ -425,6 +427,15 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
             v => s.SetProperty(d, "Pin numarası yanı", () => d.PinLabelsFlipped, x => d.PinLabelsFlipped = x, v)));
         Out.Add(new TextRow("İpucu", () => "Etiketi fareyle tutup sürükleyin · Shift+R: sıradaki konum (köşe dahil) · Proje → Etiketleri düzenle", null));
     }
+
+    private static readonly Dictionary<PageLinkTextSide, string> LinkTextSideNames = new()
+    {
+        [PageLinkTextSide.Auto] = "Otomatik (kablonun karşısı)",
+        [PageLinkTextSide.Right] = "Sağ",
+        [PageLinkTextSide.Left] = "Sol",
+        [PageLinkTextSide.Above] = "Üst",
+        [PageLinkTextSide.Below] = "Alt",
+    };
 
     private static readonly Dictionary<PotentialKind, string> PotentialKindNames = new()
     {

@@ -27,3 +27,15 @@ Hazır olanlar: `PageLinkObject.TextSide` (`PageLinkTextSide`: Auto, Right, Left
 
 ## Verify
 `dotnet build MYG.Electrical.slnx -v q -nologo` ve `dotnet test --solution MYG.Electrical.slnx --no-build`
+
+
+## Result (2026-12-31 17:13, sonnet)
+Local build: dotnet ok
+
+Yazı yeri artık Özellikler panelinden seçiliyor; seçim alanı ve çift tık düzenleme kutusu yazının yeni yerini izliyor. Arayüz çalıştırılıp elle denenmedi.
+- **Sınır hesabı:** yazı boyu olarak çizimdeki 2,5 mm yerine eski 3 mm payı kullanılıyor. 2,5 mm ile bir üretici testinde sayfa küçültme oranı 0,69'dan 0,70'e çıkıyordu.
+- **Referans payı:** 8 mm korundu. EPLAN görünümü kapalıyken yazıya eklenen uzun veya birden fazla referans bu payı aşabilir.
+STATUS: SUCCESS
+Files changed: src/MYG.Electrical.App/ViewModels/PropertiesViewModel.cs, src/MYG.Electrical.Core/Editing/ObjectBounds.cs, src/MYG.Electrical.Core/Editing/InlineText.cs, docs/KullanimKilavuzu.md, tests/MYG.Electrical.Core.Tests/PageLinkLayoutTests.cs
+Build/Test: `dotnet build MYG.Electrical.slnx -v q -nologo` 0 uyarı, 0 hata; `dotnet test --solution MYG.Electrical.slnx --no-build` 531/531 başarılı
+Remaining: panel ve düzenleme kutusu arayüzde elle denenmedi

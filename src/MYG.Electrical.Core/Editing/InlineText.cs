@@ -171,10 +171,16 @@ public sealed partial class EditorSession
                     var at = pot.LocalToGlobal(new(0, -ConnectorGeometry.PotentialHeight - h * 0.8));
                     return new(InlineTextKind.PotentialName, pot, pot.Name, new PlacedText(pot.Name, at, h, TextAlign.Center, true), false);
                 case PageLinkObject link when Hit(ObjectBounds.ConnectorBounds(link)):
-                    var lh = Document.Settings.Text.LinkHeight;
-                    var pos = link.LocalToGlobal(new(ConnectorGeometry.LinkArrowLength + 1.5, 0));
-                    var align = link.Direction == PinDirection.Right ? TextAlign.Right : TextAlign.Left;
-                    return new(InlineTextKind.PageLinkName, link, link.Name, new PlacedText(link.Name, pos, lh, align, false), false);
+                    // Çizimle aynı hesap; kutu yalnız adı kapsar
+                    var drawn = PageLinkLayout.Texts(link, [.. Network.LinkDisplayTargets(link).Select(t => t.ToString()!)],
+                        Document.Settings.Text, layout.Display.EplanPageLinks)[0];
+                    var nameOnly = drawn with { Text = link.Name };
+                    if (drawn.Align == TextAlign.Right)
+                    {
+                        var shift = drawn.Bounds.Width - nameOnly.Bounds.Width;
+                        nameOnly = nameOnly with { Position = new(drawn.Position.X - shift, drawn.Position.Y) };
+                    }
+                    return new(InlineTextKind.PageLinkName, link, link.Name, nameOnly, false);
                 case TextObject text when Hit(ObjectBounds.TextBounds(text)):
                     return new(InlineTextKind.Text, text, text.Text, new PlacedText(text.Text, text.Anchor, text.Height, text.Align, text.Bold), Multiline: true);
                 case FieldObject f when !f.IsLogo && Hit(ObjectBounds.FieldBounds(f, Document))

@@ -404,7 +404,9 @@ okunmaya devam eder; içlerindeki bir cihaz düzenlenince kendi dosyasına taş�
 - **Ekle → Potansiyel** (L1, L2, L3, N, PE, +24V, 0V, diğer): hattın başına koyun. Ad ve tür bağlı kablolara geçer;
   kablolar türün rengiyle çizilir. Sigorta/klemens ve kontaklardan geçer, bobin ve yüklerde durur.
 - **Ekle → Sayfa bağlantısı:** hattı başka sayfaya taşır. Diğer sayfaya **aynı adla** ikinci bir bağlantı koyun;
-  yanlarında karşı ucun `/sayfa.kolon` referansı yazar.
+  yanlarında karşı ucun `/sayfa.kolon` referansı yazar. Yazı kendiliğinden kablonun karşısındaki tarafa gelir
+  (dikey kabloda okun ucunun sağ yanına); sağ panelde **Yazı yeri** ile Otomatik (kablonun karşısı), Sağ, Sol, Üst
+  veya Alt seçilebilir.
 - **Kablo bilgisi:** Seç aracıyla kabloya tıklayın; sağ panelde numara, damar rengi, kesit, kablo tipi, açıklama.
   "Numara kilitli" işaretliyse otomatik numaralandırma dokunmaz.
 - **Proje → Kabloları numaralandır:** her iletkene (net) bir numara; potansiyele doğrudan bağlı hatlar
@@ -472,7 +474,8 @@ semboller ve etiketler, kırmızı kablolar, yeşil çapraz referanslar).
   0–9 kolon şeridi (kapakta da), 14 mm antet — revizyon tablosu (Değişiklik / Tarih / İsim, son 3 revizyon),
   Tarih / Düzenleyen / Kontrol eden / Orijin, proje açıklaması, firma unvanı (iki satır), sayfa açıklaması, proje
   no, `=` tesis ve `+` yer, "Sayfa n" ve "n / toplam". Antetin üstünde sol köşede önceki, sağ köşede sonraki sayfa
-  numarası. Sayfa bağlantısı her iki kenarda "AD / 3.0", gelen bağlantının yazısı okun sağında iletkenin üzerinde.
+  numarası. Sayfa bağlantısı her iki kenarda "AD / 3.0"; yazı kablonun karşı tarafında (gelen bağlantıda okun
+  sağında, giden bağlantıda solunda).
 - **Etiket EPLAN gibi:** cihaz etiketi sembolün solunda sağa hizalı, tanım kalın değil; altında ana fonksiyonun
   yeri (/17.2), işlev metni (1PC16), üretici (SIEMENS), model ve sipariş no ayrı satırlarda. Her satıra çift tıklayıp
   yerinde düzenleyebilirsiniz (cihaz kaydına yazılır).
