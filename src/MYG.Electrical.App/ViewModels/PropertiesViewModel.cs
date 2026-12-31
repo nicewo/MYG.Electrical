@@ -10,7 +10,8 @@ namespace MYG.Electrical.App.ViewModels;
 
 /// <summary>Sağ panel: seçili nesne, yoksa sayfa ve proje (kapak/antet) özellikleri.</summary>
 public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObject> editImage, Action fileImagesChanged,
-    Action<DeviceObject> openDevice, Action openCoverTemplates, Action<DeviceObject>? openChannels = null) : ObservableObject
+    Action<DeviceObject> openDevice, Action openCoverTemplates, Action<DeviceObject>? openChannels = null,
+    Action<PageFormat>? setProjectPaper = null) : ObservableObject
 {
     private static readonly IReadOnlyList<string> Rotations = ["0", "90", "180", "270"];
     private static readonly IReadOnlyList<string> Formats = Enum.GetNames<PageFormat>();
@@ -605,7 +606,7 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
             v => s.SetDocumentProperty("Sayfa adı", () => page.Name, x => page.Name = x, v.Trim(), page)));
         Out.Add(new ChoiceRow("Tür", PageTypeNames.Values.ToList(), () => PageTypeNames[page.Type],
             v => s.SetDocumentProperty("Sayfa türü", () => page.Type, x => page.Type = x, PageTypeNames.First(k => k.Value == v).Key, page)));
-        Out.Add(new ChoiceRow("Format", Formats, () => page.Format.ToString(),
+        Out.Add(new ChoiceRow("Format (yalnız bu sayfa)", Formats, () => page.Format.ToString(),
             v => s.SetDocumentProperty("Sayfa formatı", () => page.Format, x => page.SetFormat(x, page.Orientation), Enum.Parse<PageFormat>(v), page)));
         Out.Add(new ChoiceRow("Yönelim", OrientationNames.Values.ToList(), () => OrientationNames[page.Orientation],
             v => s.SetDocumentProperty("Sayfa yönelimi", () => page.Orientation, x => page.SetFormat(page.Format, x), OrientationNames.First(k => k.Value == v).Key, page)));
@@ -662,6 +663,21 @@ public sealed class PropertiesViewModel(IDialogService dialogs, Action<ImageObje
         var s = _session!;
         TextRow Field(string label, Func<string> get, Action<string> set) =>
             new(label, get, v => s.SetDocumentProperty(label, get, set, v.Trim()));
+
+        Out.Add(new SectionRow("Kağıt"));
+        Out.Add(new ChoiceRow("Kağıt türü (tüm proje)", Formats, () => s.Document.Settings.PaperFormat.ToString(),
+            v =>
+            {
+                var format = Enum.Parse<PageFormat>(v);
+                if (setProjectPaper is null)
+                {
+                    s.SetProjectPaper(format);
+                }
+                else
+                {
+                    setProjectPaper(format);
+                }
+            }));
 
         Out.Add(new SectionRow("Proje · Kapak · Antet"));
         Out.Add(Field("Proje adı", () => info.Name, v => info.Name = v));

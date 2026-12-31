@@ -26,3 +26,19 @@ Amaç: kullanıcı kağıt türünü proje genelinde tek yerden seçsin, tüm sa
 
 ## Verify
 `dotnet build MYG.Electrical.slnx -v q -nologo` ve `dotnet test --solution MYG.Electrical.slnx --no-build`
+
+
+## Result (2026-12-31 09:21, sonnet)
+Local build: dotnet ok
+
+Proje genelinde kağıt türü seçimi artık hem **Proje → Kağıt türü** menüsünde hem de Özellikler panelindeki **Kağıt** bölümünde. İkisi aynı yolu kullanıyor: durum çubuğuna özet yazılıyor, sığmayan sayfalar bilgi penceresinde listeleniyor ve görünüm sayfaya sığdırılıyor. Sayfadaki satırın adı "Format (yalnız bu sayfa)" oldu. Arayüzü çalıştırıp görsel olarak denemedim; App katmanı için otomatik test de yok.
+STATUS: SUCCESS
+Files changed:
+- `src/MYG.Electrical.App/ViewModels/MainViewModel.Paper.cs` (yeni)
+- `src/MYG.Electrical.App/ViewModels/MainViewModel.cs`
+- `src/MYG.Electrical.App/ViewModels/PropertiesViewModel.cs`
+- `src/MYG.Electrical.App/Views/MainWindow.xaml`
+- `docs/KullanimKilavuzu.md`
+- `README.md`
+Build/Test: `dotnet build MYG.Electrical.slnx -v q -nologo` 0 uyarı, 0 hata; `dotnet test --solution MYG.Electrical.slnx --no-build` 513/513 başarılı
+Remaining: Arayüz elle doğrulanmadı (menüdeki işaret, panel, bilgi penceresi, geri al/yinele sonrası sığdırma).

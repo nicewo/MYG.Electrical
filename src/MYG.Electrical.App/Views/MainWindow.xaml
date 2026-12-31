@@ -329,6 +329,13 @@
                 <MenuItem Header="Aktif sayfayı sil" Command="{Binding DeletePageCommand}" />
             </MenuItem>
             <MenuItem Header="_Proje">
+                <MenuItem Header="Kağıt türü">
+                    <MenuItem Header="A4" Command="{Binding SetPaperCommand}" CommandParameter="A4" IsChecked="{Binding IsPaperA4, Mode=OneWay}" />
+                    <MenuItem Header="A3" Command="{Binding SetPaperCommand}" CommandParameter="A3" IsChecked="{Binding IsPaperA3, Mode=OneWay}" />
+                    <MenuItem Header="A2" Command="{Binding SetPaperCommand}" CommandParameter="A2" IsChecked="{Binding IsPaperA2, Mode=OneWay}" />
+                    <MenuItem Header="A1" Command="{Binding SetPaperCommand}" CommandParameter="A1" IsChecked="{Binding IsPaperA1, Mode=OneWay}" />
+                </MenuItem>
+                <Separator />
                 <MenuItem Header="Tasarım kuralları denetimi (DRC)" Command="{Binding RunDrcCommand}" InputGestureText="F7" />
                 <Separator />
                 <MenuItem Header="Cihazları yeniden numaralandır (IEC 81346)" Command="{Binding RenumberDevicesCommand}" />

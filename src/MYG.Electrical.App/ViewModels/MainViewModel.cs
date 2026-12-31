@@ -56,7 +56,7 @@ public sealed partial class MainViewModel : ObservableObject
         _pdf = pdf;
         _log = log;
         _catalog = catalog;
-        Properties = new PropertiesViewModel(dialogs, EditImage, () => Canvas?.InvalidateFileImages(), d => OpenDeviceProperties(d), OpenCoverTemplates, d => OpenChannelTable(d));
+        Properties = new PropertiesViewModel(dialogs, EditImage, () => Canvas?.InvalidateFileImages(), d => OpenDeviceProperties(d), OpenCoverTemplates, d => OpenChannelTable(d), SetProjectPaper);
         _coverTemplates = new Infrastructure.Library.CoverTemplateStore(settings.LibraryRoot);
 
         _session = CreateSession(NewDocument());
@@ -70,8 +70,8 @@ public sealed partial class MainViewModel : ObservableObject
         ExportPdfCommand = new RelayCommand(() => ExportPdf(activePageOnly: false));
         ExportPagePdfCommand = new RelayCommand(() => ExportPdf(activePageOnly: true));
         PrintCommand = new RelayCommand(PrintProject);
-        UndoCommand = new RelayCommand(() => Session.Undo(), () => Session.History.CanUndo);
-        RedoCommand = new RelayCommand(() => Session.Redo(), () => Session.History.CanRedo);
+        UndoCommand = new RelayCommand(() => KeepPageFitted(() => Session.Undo()), () => Session.History.CanUndo);
+        RedoCommand = new RelayCommand(() => KeepPageFitted(() => Session.Redo()), () => Session.History.CanRedo);
         DeleteCommand = new RelayCommand(() => Session.DeleteSelection(), HasSelection);
         CopyCommand = new RelayCommand(() => Session.CopySelection(), HasSelection);
         CutCommand = new RelayCommand(() => { Session.CopySelection(); Session.DeleteSelection(); }, HasSelection);
@@ -1342,7 +1342,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         var session = new EditorSession(doc, _catalog);
         session.SceneChanged += (_, _) => OnDocumentChanged();
-        session.HistoryChanged += (_, _) => { MarkChanged(); ScheduleRevisionMarks(); OnPropertyChanged(nameof(Title)); };
+        session.HistoryChanged += (_, _) => { MarkChanged(); ScheduleRevisionMarks(); OnPropertyChanged(nameof(Title)); NotifyPaper(); };
         session.WiresChanged += (_, _) => OnPropertyChanged(nameof(WireCountText));
         session.PagesChanged += (_, _) => RebuildPages();
         session.ActivePageChanged += (_, _) => SyncSelectedPage();
@@ -1357,6 +1357,7 @@ public sealed partial class MainViewModel : ObservableObject
         RebuildPages();
         OnPropertyChanged(nameof(GridText));
         OnPropertyChanged(nameof(WireCountText));
+        NotifyPaper();
     }
 
     private void OnDocumentChanged()

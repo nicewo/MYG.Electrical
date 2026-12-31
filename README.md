@@ -190,6 +190,7 @@ Ayrıntı: [docs/AutoWiring.md](docs/AutoWiring.md)
 ### PDF çıktısı
 - Tek sayfa veya tüm proje, **vektörel** (ekran görüntüsü değil), gerçek kağıt ölçüsünde
 - Kapak ve antet dahil; sayfa dışına taşan nesneler için uyarı
+- Proje genelinde kağıt türü (A4–A1): **Proje → Kağıt türü** ile bütün sayfalar yeniden yerleştirilir, tek Ctrl+Z ile geri alınır
 - **Doğrudan yazdırma** (Ctrl+P): tüm sayfalar / geçerli sayfa / aralık, vektörel; kağıt yönü sayfaya göre, gerçek ölçü, sığmazsa orantılı küçültülür ve oran bildirilir (PDF dışa aktarma Ctrl+Shift+P)
 
 ### Kurulum ve otomatik güncelleme
