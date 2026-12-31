@@ -1,0 +1,26 @@
+---
+model: sonnet
+max_turns: 22
+---
+# Kılavuzdaki menü adlarını programla eşitle (4/7)
+
+Amaç: kılavuzda yazan her menü yolu programda gerçekten olsun, sonra da eskimesin.
+
+## Dosyalar
+- tests/MYG.Electrical.Core.Tests/GuideMenuTests.cs: yeni
+- src/MYG.Electrical.App/Views/MainWindow.xaml: yalnız `MenuItem Header` ve `InputGestureText` satırları, değişmez
+- src/MYG.Electrical.App/ShortcutCatalog.cs: yalnız bak
+- docs/kilavuz/*.md: yalnız testin gösterdiği satırlar
+
+## Yapılacak
+- Test, md dosyalarında `Menü → Alt → Alt` biçimindeki yolları bulur (ilk parça üst menü adıysa) ve xaml'daki menü ağacında arar. Alt çizgi, "…" ve sondaki parantezli açıklama karşılaştırmada yok sayılır. xaml düz XML olarak okunur.
+- Test, 16-kisayollar.md tablosundaki tuşları da ShortcutCatalog.cs ve xaml ile karşılaştırır: programda olup kılavuzda olmayan ve tersi hata verir.
+- Hata iletisi dosya, satır ve en yakın gerçek menü adını yazar.
+- Çıkan bütün farkları kılavuzda düzelt. Menüyü değiştirme.
+- 01-baslangic.md "Ekran düzeni" tablosu: üst menü bugün Dosya, Düzen, Görünüm, Ekle, Çizim, Pano, Sayfa, Proje, Raporlar, Araçlar, Yardım.
+
+## Kabul
+- İki test de geçiyor ve bilerek bozulan bir menü adını yakalıyor.
+
+## Verify
+`dotnet build MYG.Electrical.slnx -v q -nologo` ve `dotnet test --solution MYG.Electrical.slnx --no-build`

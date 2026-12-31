@@ -1,5 +1,5 @@
 {
-  "formatVersion": 30,
+  "formatVersion": 31,
   "project": {
     "name": "Kamara Fırın Projesi",
     "company": "Data Otomasyon",
@@ -84,6 +84,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -516,6 +517,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -2596,6 +2598,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -4548,6 +4551,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -5688,6 +5692,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -7124,6 +7129,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -7475,6 +7481,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -10035,6 +10042,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -11426,6 +11434,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -13279,6 +13288,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -16680,6 +16690,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -20028,6 +20039,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -20463,6 +20475,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -22030,6 +22043,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -23403,6 +23417,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -24720,6 +24735,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [
@@ -25291,6 +25307,7 @@
       "width": 420,
       "height": 297,
       "titleBlock": {},
+      "drawingScale": 1,
       "panelScale": 0,
       "panelFront": false,
       "objects": [

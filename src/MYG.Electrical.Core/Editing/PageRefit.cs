@@ -23,6 +23,11 @@ public static class PageRefit
     /// <summary>Daraltmada bir boşluğun inebileceği en küçük değer (mm).</summary>
     public const double MinGapMm = 10.0;
 
+    /// <summary><see cref="MinGapMm"/> yetmezse şemada inilebilen boşluk (mm).</summary>
+    public const double TightGapMm = 5.0;
+
+    private const int MinScaleTenths = 3;
+
     private const double Epsilon = 1e-6;
 
     public static PageRefitResult Refit(Page page, PageFormat format, PageOrientation orientation, FrameStyle frame,
@@ -45,31 +50,171 @@ public static class PageRefit
             return Scaled(page.Objects, ratio, center, area, catalog);
         }
 
+        if (page.Type == PageType.Schematic)
+        {
+            return RefitSchematic(page, area, catalog, grid);
+        }
+
         var moved = Clone(page.Objects);
         if (TryMoveInside(moved, area, catalog, grid))
         {
             return new(moved, 1, true);
         }
 
-        IReadOnlyList<DrawingObject> basis = page.Objects;
-        if (page.Type == PageType.Schematic)
+        var bounds = Bounds(page.Objects, catalog);
+        var k = Math.Min(1, Math.Min(area.Width / bounds.Width, area.Height / bounds.Height));
+        return Scaled(page.Objects, k, null, area, catalog);
+    }
+
+    /// <summary>
+    /// Şema: (önce ölçek 1'e açılır) taşı → boşlukları 10 mm'ye → 5 mm'ye daralt → 0.9 ... 0.3 oranlarından sığan
+    /// en büyüğüyle küçült. Küçültülen nesneler <c>grid * oran</c> katlarına oturur.
+    /// </summary>
+    private static PageRefitResult RefitSchematic(Page page, Rect2D area, ISymbolCatalog catalog, double grid)
+    {
+        IReadOnlyList<DrawingObject> source = page.Objects;
+        var current = CurrentScale(page);
+        if (current < 1 - Epsilon)
         {
-            var compressed = Clone(page.Objects);
-            Compress(compressed, area, catalog, grid);
-            if (Connections(compressed).SetEquals(Connections(page.Objects)))
+            var restored = Clone(page.Objects);
+            foreach (var o in restored)
             {
-                basis = compressed;
-                var placed = Clone(compressed);
-                if (TryMoveInside(placed, area, catalog, grid))
-                {
-                    return new(placed, 1, true);
-                }
+                ScaleAboutOrigin(o, 1 / current);
+            }
+            source = Align(restored, grid);
+        }
+
+        var moved = Clone(source);
+        if (TryMoveInside(moved, area, catalog, grid))
+        {
+            return new(moved, 1, true);
+        }
+
+        var basis = source;
+        var connections = Connections(source);
+        foreach (var minGap in (double[])[MinGapMm, TightGapMm])
+        {
+            var compressed = Clone(source);
+            Compress(compressed, area, catalog, grid, minGap);
+            if (!Connections(compressed).SetEquals(connections))
+            {
+                continue;
+            }
+            basis = compressed;
+            var placed = Clone(compressed);
+            if (TryMoveInside(placed, area, catalog, grid))
+            {
+                return new(placed, 1, true);
             }
         }
 
-        var bounds = Bounds(basis, catalog);
-        var k = Math.Min(1, Math.Min(area.Width / bounds.Width, area.Height / bounds.Height));
-        return Scaled(basis, k, null, area, catalog);
+        for (var tenths = 9; ; tenths--)
+        {
+            var k = tenths / 10.0;
+            var step = grid * k;
+            var objects = Clone(basis);
+            foreach (var o in objects)
+            {
+                ScaleAboutOrigin(o, k);
+            }
+            objects = Align(objects, step);
+            var b = Bounds(objects, catalog);
+            var dx = Math.Round(((area.Left + area.Right) - (b.Left + b.Right)) / 2 / step) * step;
+            var dy = Math.Round(((area.Top + area.Bottom) - (b.Top + b.Bottom)) / 2 / step) * step;
+            foreach (var o in objects)
+            {
+                o.Move(dx, dy);
+            }
+            var fits = TryMoveInside(objects, area, catalog, step);
+            if (fits || tenths <= MinScaleTenths)
+            {
+                // Taşımadan kalan kayan nokta artığı temizlenir.
+                objects.ForEach(o => Snap(o, step, residueOnly: true));
+                return new(objects, k, fits);
+            }
+        }
+    }
+
+    /// <summary>Sayfanın çizim oranı. Alanı olmayan eski dosyada bütün cihazların ortak küçük ölçeğidir.</summary>
+    private static double CurrentScale(Page page)
+    {
+        if (page.DrawingScale < 1 - Epsilon)
+        {
+            return page.DrawingScale;
+        }
+        var scales = page.Objects.OfType<DeviceObject>().Select(d => d.Scale).ToList();
+        return scales.Count > 0 && scales[0] > 0 && scales[0] < 1 - Epsilon && scales.All(s => Math.Abs(s - scales[0]) < Epsilon)
+            ? scales[0]
+            : 1;
+    }
+
+    /// <summary>
+    /// Nesneleri <paramref name="step"/> ızgarasına oturtur. Önce hepsi birlikte, sembollerin çoğu ızgaraya gelecek
+    /// kadar kaydırılır; sonra her nesne tek tek oturtulur. Tek tek oturtma bağlantıları değiştirecekse (ör. ızgara
+    /// dışı pinli sembol) yalnız ortak kaydırma uygulanır.
+    /// </summary>
+    private static List<DrawingObject> Align(List<DrawingObject> objects, double step)
+    {
+        double Offset(double v) => Math.Round(v - Math.Round(v / step) * step, 6);
+        var common = objects.OfType<SymbolObject>()
+            .GroupBy(s => (X: Offset(s.X), Y: Offset(s.Y)))
+            .OrderByDescending(g => g.Count())
+            .FirstOrDefault()?.Key ?? default;
+        foreach (var o in objects)
+        {
+            o.Move(-common.X, -common.Y);
+            Snap(o, step, residueOnly: true);
+        }
+
+        var snapped = Clone(objects);
+        snapped.ForEach(o => Snap(o, step));
+        return Connections(snapped).SetEquals(Connections(objects)) ? snapped : objects;
+    }
+
+    /// <summary>
+    /// Konum koordinatlarını <paramref name="step"/> katına oturtur (<paramref name="residueOnly"/>: yalnız zaten
+    /// katında olanların kayan nokta artığını temizler); boyutlar yalnız yuvarlanır.
+    /// </summary>
+    private static void Snap(DrawingObject obj, double step, bool residueOnly = false)
+    {
+        static double Clean(double v) => Math.Round(v, 6);
+        double P(double v)
+        {
+            var n = Math.Round(v / step, 6);
+            var whole = Math.Round(n, MidpointRounding.AwayFromZero);
+            return Clean(residueOnly && Math.Abs(n - whole) > 1e-4 ? v : whole * step);
+        }
+
+        switch (obj)
+        {
+            case SymbolObject s:
+                (s.X, s.Y, s.Scale) = (P(s.X), P(s.Y), Clean(s.Scale));
+                break;
+            case LineObject l:
+                (l.X1, l.Y1, l.X2, l.Y2) = (P(l.X1), P(l.Y1), P(l.X2), P(l.Y2));
+                break;
+            case CableObject c:
+                (c.X1, c.Y1, c.X2, c.Y2) = (P(c.X1), P(c.Y1), P(c.X2), P(c.Y2));
+                break;
+            case RectangleObject r:
+                (r.X, r.Y, r.Width, r.Height) = (P(r.X), P(r.Y), Clean(r.Width), Clean(r.Height));
+                break;
+            case ImageObject i:
+                (i.X, i.Y) = (P(i.X), P(i.Y));
+                break;
+            case TextObject t:
+                (t.X, t.Y) = (P(t.X), P(t.Y));
+                break;
+            case FieldObject f:
+                (f.X, f.Y) = (P(f.X), P(f.Y));
+                break;
+            case JunctionObject j:
+                (j.X, j.Y) = (P(j.X), P(j.Y));
+                break;
+            case SinglePinObject p:
+                (p.X, p.Y) = (P(p.X), P(p.Y));
+                break;
+        }
     }
 
     /// <summary>
@@ -143,7 +288,7 @@ public static class PageRefit
         new AutoWireEngine().Compute(objects).Select(w => (w.From, w.To)).ToHashSet();
 
     /// <summary>Dolu aralıklar katı kalır; aradaki boşluklar grid adımlarıyla, yalnız gerektiği kadar daraltılır.</summary>
-    private static void Compress(List<DrawingObject> objects, Rect2D area, ISymbolCatalog catalog, double grid)
+    private static void Compress(List<DrawingObject> objects, Rect2D area, ISymbolCatalog catalog, double grid, double minGap)
     {
         var xs = new List<(double Low, double High)>();
         var ys = new List<(double Low, double High)>();
@@ -194,8 +339,8 @@ public static class PageRefit
         }
 
         var all = Bounds(objects, catalog);
-        var shiftX = Shift(xs, all.Width - (area.Width - grid), grid);
-        var shiftY = Shift(ys, all.Height - (area.Height - grid), grid);
+        var shiftX = Shift(xs, all.Width - (area.Width - grid), grid, minGap);
+        var shiftY = Shift(ys, all.Height - (area.Height - grid), grid, minGap);
         double X(double x) => x - shiftX(x);
         double Y(double y) => y - shiftY(y);
 
@@ -227,7 +372,7 @@ public static class PageRefit
     }
 
     /// <summary>Bir eksende koordinat → geri kayma miktarı (grid katı) fonksiyonu.</summary>
-    private static Func<double, double> Shift(List<(double Low, double High)> intervals, double excess, double grid)
+    private static Func<double, double> Shift(List<(double Low, double High)> intervals, double excess, double grid, double minGap)
     {
         // Birleşik aralıklar arasındaki boşluklar.
         var gaps = new List<(double End, double Length)>();
@@ -246,7 +391,7 @@ public static class PageRefit
         for (; excess > Epsilon; excess -= grid)
         {
             var best = -1;
-            var bestLength = MinGapMm + grid - Epsilon;
+            var bestLength = minGap + grid - Epsilon;
             for (var i = 0; i < gaps.Count; i++)
             {
                 var length = gaps[i].Length - steps[i] * grid;

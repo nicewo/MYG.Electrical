@@ -71,9 +71,16 @@ public sealed partial class EditorSession
                 commands.Add(new RemoveObjectsCommand(page, page.Objects.ToList()));
                 commands.Add(setFormat);
                 commands.Add(new AddObjectsCommand(page, refit.Objects));
-                if (refit.Scale < 1)
+                var ratio = refit.Scale;
+                if (page.Type == PageType.Schematic)
                 {
-                    shrunk.Add(new(page.Name, refit.Scale));
+                    commands.Add(new SetPropertyCommand<double>("Çizim oranı", v => page.DrawingScale = v,
+                        page.DrawingScale, refit.Scale, page: page));
+                    ratio /= page.DrawingScale;
+                }
+                if (ratio < 1)
+                {
+                    shrunk.Add(new(page.Name, ratio));
                 }
             }
             changed++;

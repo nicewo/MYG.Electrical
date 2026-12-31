@@ -600,6 +600,8 @@ public sealed partial class EditorSession
             new SetPropertyCommand<(PageFormat, PageOrientation)>("Sayfa formatı", v => page.SetFormat(v.Item1, v.Item2), format,
                 (paper, template.Orientation), page: page),
             new AddObjectsCommand(page, objects),
+            // Kapağın çizim oranı yoktur.
+            new SetPropertyCommand<double>("Çizim oranı", v => page.DrawingScale = v, page.DrawingScale, 1, page: page),
         };
         ActivePage = page;
         ClearSelection();

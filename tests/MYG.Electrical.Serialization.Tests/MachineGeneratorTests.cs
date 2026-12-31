@@ -86,7 +86,7 @@ public class MachineGeneratorTests
         var (a4, a4Catalog) = Generate(withoutPaper);
         var (a3, a3Catalog) = Generate(sample.Replace("\"A4\"", "\"A3\"", StringComparison.Ordinal));
         // Yalnız %70'in altına küçülen (geniş PLC) sayfalar uyarılır; sığmayan sayfa yok.
-        Assert.All(a4.Warnings, w => Assert.Matches("^A4: '(CPU PLC|MODÜL 1).*0,69 oranına", w));
+        Assert.All(a4.Warnings, w => Assert.Matches("^A4: '(CPU PLC|MODÜL 1).*0,60 oranına", w));
 
         Assert.All(a4.Document.Pages, p => Assert.Equal(Core.Pages.PageFormat.A4, p.Format));
         Assert.All(a3.Document.Pages, p => Assert.Equal(Core.Pages.PageFormat.A3, p.Format));

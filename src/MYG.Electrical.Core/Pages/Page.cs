@@ -18,6 +18,9 @@ public sealed class Page
     /// <summary>Antet alanlarında sayfaya özel değerler (proje değerlerini ezer).</summary>
     public Dictionary<string, string> TitleBlock { get; set; } = [];
 
+    /// <summary>Şema sayfasının çizim oranı (kağıt küçültülünce &lt; 1). Kapak ve pano sayfasında hep 1.</summary>
+    public double DrawingScale { get; set; } = 1;
+
     /// <summary>
     /// Pano yerleşim sayfasında ölçek paydası (1:5 → 5). Kağıt mm × ölçek = gerçek mm. Diğer sayfa tiplerinde 0.
     /// </summary>

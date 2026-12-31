@@ -235,6 +235,7 @@ public static class ProjectSerializer
         // v21 → v22: pano yerleşiminde bağlantı çizgisi nesnesi (panelLink). Dönüşüm gerekmez.
         // v20 → v21: pano yerleşim sayfası (pageType panelLayout, page.panelScale, panelEnclosure/Rail/Duct/Device/Dimension nesneleri). Dönüşüm gerekmez.
         // v29 → v30: sayfa bağlantısında yazı tarafı (textSide, varsayılan auto). Dönüşüm gerekmez.
+        // v30 → v31: sayfada çizim oranı (page.drawingScale, varsayılan 1). Dönüşüm gerekmez.
         root[FormatVersionProperty] = ProjectDocument.CurrentFormatVersion;
     }
 

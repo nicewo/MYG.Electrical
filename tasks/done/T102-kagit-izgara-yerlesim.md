@@ -27,3 +27,17 @@ Amaç: şema sayfası küçültülünce nesneler ve pinler ızgara dışına dü
 
 ## Verify
 `dotnet build MYG.Electrical.slnx -v q -nologo` ve `dotnet test --solution MYG.Electrical.slnx --no-build`
+
+
+## Result (2026-12-31 17:17, sonnet)
+Local build: dotnet ok
+
+Kağıt küçültülünce şema artık sırayla taşınıyor, boşluklar 10 mm'ye, sonra 5 mm'ye daraltılıyor, en son 0.9–0.3 kademeleriyle ölçekleniyor. Derleme uyarısız, 534 testin tamamı geçti.
+- **Izgara dışı pinler:** Bazı sembol pinleri 5 mm ızgarada değil (üreticideki `ETH` pini 4 mm ofsette). Her nesneyi tek tek ızgaraya oturtmak bu bağlantıyı koparıyordu. Böyle sayfalarda nesneler yalnız birlikte kaydırılıyor; bağlantılar korunuyor, ama o pinler `5 * oran` katında olmayabiliyor.
+- **Daha küçük oran:** Kademeli ölçek yüzünden üreticinin A4'teki geniş PLC sayfaları artık 0.69 yerine 0.60'a küçülüyor. İlgili testin beklentisini buna göre güncelledim.
+- **Örnek projeler:** `samples/` altındaki üç dosyaya elle `formatVersion: 31` ve `drawingScale: 1` yazdım; çizimleri yeniden üretmedim.
+- **A3→A4→A3:** Ölçek 1'e dönüyor, ancak daraltılan boşluklar geri açılmıyor.
+STATUS: SUCCESS
+Files changed: src/MYG.Electrical.Core/Editing/PageRefit.cs, src/MYG.Electrical.Core/Editing/EditorSession.Paper.cs, src/MYG.Electrical.Core/Editing/EditorSession.cs, src/MYG.Electrical.Core/Pages/Page.cs, src/MYG.Electrical.Core/Pages/ProjectDocument.cs, src/MYG.Electrical.Infrastructure/Serialization/ProjectSerializer.cs, tests/MYG.Electrical.Core.Tests/PageRefitTests.cs, tests/MYG.Electrical.Serialization.Tests/FormatCompatibilityTests.cs, tests/MYG.Electrical.Serialization.Tests/MachineGeneratorTests.cs, samples/DuzHatSirlama.myge, samples/KamaraFirin.myge, samples/PompaIstasyonu.myge
+Build/Test: `dotnet build MYG.Electrical.slnx -v q -nologo` başarılı (0 uyarı, 0 hata); `dotnet test --solution MYG.Electrical.slnx --no-build` 534/534 geçti
+Remaining: ızgara dışı pinli sembol içeren ölçekli sayfalarda bu pinler `5 * oran` katında olmayabilir
