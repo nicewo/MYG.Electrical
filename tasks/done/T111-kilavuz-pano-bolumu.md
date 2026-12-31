@@ -23,3 +23,13 @@ Amaç: pano yerleşimi baştan sona anlatılsın; bugün yalnız delik planı ve
 
 ## Verify
 `dotnet build MYG.Electrical.slnx -v q -nologo` ve `dotnet test --solution MYG.Electrical.slnx --no-build`
+
+
+## Result (2026-12-31 17:36, sonnet)
+Local build: dotnet ok
+
+Pano bölümünü iş sırasına göre yeniden yazdım. Eski delik planı ölçüleri, payları ve uyarıları korundu. Menüdeki bütün komutlar ve listeler bölümde geçiyor.
+STATUS: SUCCESS
+Files changed: docs/kilavuz/11-pano.md
+Build/Test: `dotnet build MYG.Electrical.slnx -v q -nologo` başarılı (0 uyarı, 0 hata); `dotnet test --solution MYG.Electrical.slnx --no-build` 558/558 başarılı (`GuideMenuTests` dahil)
+Remaining: Kapsam dışı bir tutarsızlık gördüm, değiştirmedim: `MainViewModel.Panel.cs:173` uyarısı "Sayfa → Yeni pano yerleşimi" diyor, menüde komut "Pano → Yeni pano yerleşimi sayfası…".
