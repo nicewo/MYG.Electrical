@@ -77,7 +77,7 @@ public sealed partial class EditorSession
     public Page AddPage(PageType type, string? name = null)
     {
         var page = Page.Create(name ?? (type == PageType.Cover ? "Kapak" : $"Sayfa {Document.Pages.Count + 1}"), type,
-            _activePage.Format, _activePage.Orientation);
+            Document.Settings.PaperFormat, _activePage.Orientation);
         var index = type == PageType.Cover ? 0 : Document.Pages.IndexOf(_activePage) + 1;
         ExecutePageCommand(new AddPageCommand(Document, page, index));
         ActivePage = page;
@@ -281,6 +281,10 @@ public sealed partial class EditorSession
         }
 
         _selection.RemoveWhere(id => _activePage.Find(id) is null);
+        if (command is ProjectPaperCommand)
+        {
+            _pageWires.Clear(); // etkin olmayan sayfaların nesneleri de değişti
+        }
         AfterChange(null);
         SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
