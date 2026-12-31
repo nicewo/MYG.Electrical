@@ -19,7 +19,7 @@ public static class MachineSpecPrompt
     "projeNo": "2026-001",
     "hazirlayan": "MYG",
     "yer": "KÜTAHYA",
-    "kagit": "A3"
+    "kagit": "A4"
   },
   "besleme": {
     "gerilim": "3x400V",
@@ -119,7 +119,7 @@ Bu yüzden "girisler" ve "cikislar" listelerine yalnız saha/pano sinyallerini y
 
 ## JSON şeması (format: "myg-makine/1")
 - "format": her zaman "myg-makine/1"
-- "proje": { "ad", "makine", "aciklama", "musteri", "firma", "projeNo", "hazirlayan", "tarih" (gg.aa.yyyy), "yer", "kagit": "A3" }
+- "proje": { "ad", "makine", "aciklama", "musteri", "firma", "projeNo", "hazirlayan", "tarih" (gg.aa.yyyy), "yer", "kagit": "A4" (varsayılan) | "A3" (yalnız büyük kağıt istenirse) }
 - "besleme": { "gerilim": "3x400V" | "1x230VAC", "anaSalterAkim": "63A", "fazKontrol": true/false, "kumandaGerilimi": "24VDC", "gucKaynagiAkim": "10A",
   "anaSalter": {marka, model, siparisNo}, "gucKaynagi": {marka, model, siparisNo},
   "gucKaynaklari": [ { "ad": "PSU1", "gerilim": "24VDC", "akim": "5A", "marka", "model", "siparisNo", "seriBaglanti": "" } ] }
@@ -164,7 +164,7 @@ Adları BÜYÜK harfe program çevirir; Türkçe karakter kullanabilirsin. Sayı
     "projeNo": "2026-001",
     "hazirlayan": "MYG",
     "yer": "KÜTAHYA",
-    "kagit": "A3"
+    "kagit": "A4"
   },
   "besleme": {
     "gerilim": "3x400V",

@@ -104,14 +104,10 @@ public sealed class ProjectGenerator
 
     private GenerationResult Run()
     {
-        var format = string.Equals(_spec.Proje.Kagit?.Trim(), "A4", StringComparison.OrdinalIgnoreCase) ? PageFormat.A4 : PageFormat.A3;
-        if (format == PageFormat.A4)
-        {
-            _warnings.Add("A4 seçildi: yerleşim A3 için yapıldığından bazı sayfalar sığmayabilir.");
-        }
         var p = _spec.Proje;
         var name = Text(p.Ad, "Yeni Makine");
-        var doc = ProjectDocument.CreateNew(name, CoverTemplate.Eplan(format), format);
+        // Yerleşim koordinatları A3'e göredir: proje A3 kurulur, A4 istenmişse sayfalar bitince yerleştirilir.
+        var doc = ProjectDocument.CreateNew(name, CoverTemplate.Eplan(PageFormat.A3), PageFormat.A3);
         var today = DateTime.Today.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
         doc.Project = new ProjectInfo
         {
@@ -163,6 +159,10 @@ public sealed class ProjectGenerator
 
         _session.NumberWires(renumberAll: true);
         MotorWireColors();
+        if (!string.Equals(p.Kagit?.Trim(), "A3", StringComparison.OrdinalIgnoreCase))
+        {
+            FitToA4();
+        }
         _session.ArrangeLabels(allPages: true);
         ProjectSymbols.Embed(doc, _catalog);
         _session.ActivePage = doc.Pages[0];
@@ -177,6 +177,26 @@ public sealed class ProjectGenerator
     }
 
     private static readonly CultureInfo TrCulture = CultureInfo.GetCultureInfo("tr-TR");
+
+    /// <summary>Bu oranın altında küçülen sayfa okunması zor olduğundan uyarılır.</summary>
+    private const double MinReadableRatio = 0.70;
+
+    private void FitToA4()
+    {
+        // Kapağın A4 şablonu hazır: A3 kapağı küçültmek yerine o kullanılır.
+        var cover = ProjectDocument.CreateNew(Doc.Project.Name, CoverTemplate.Eplan(PageFormat.A4), PageFormat.A4).Pages[0];
+        cover.Name = Doc.Pages[0].Name;
+        Doc.Pages[0] = cover;
+        var result = _session.SetProjectPaper(PageFormat.A4);
+        foreach (var page in result.Shrunk.Where(s => s.Ratio < MinReadableRatio))
+        {
+            _warnings.Add($"A4: '{page.Name}' sayfası {page.Ratio.ToString("0.00", TrCulture)} oranına küçültüldü.");
+        }
+        foreach (var page in result.NotFitting)
+        {
+            _warnings.Add($"A4: '{page}' sayfası sığmadı, A3 olarak bırakıldı.");
+        }
+    }
 
     private static string Text(string? value, string fallback) => string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
 

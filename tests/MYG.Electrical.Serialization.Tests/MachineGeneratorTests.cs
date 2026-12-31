@@ -26,7 +26,7 @@ public class MachineGeneratorTests
         var doc = r.Document;
         Assert.Equal(["KAPAK", "GİRİŞ GÜÇ", "ISITMA", "İNVERTER", "İNVERTER 2", "MOTORLAR", "CPU PLC (1/2)", "CPU PLC (2/2)", "MODÜL 1 (1/2)", "MODÜL 1 (2/2)", "HMI"],
             doc.Pages.Select(p => p.Name));
-        Assert.Empty(r.Warnings);
+        Assert.DoesNotContain(r.Warnings, w => !w.StartsWith("A4: ", StringComparison.Ordinal) || w.Contains("sığmadı", StringComparison.Ordinal));
 
         var session = new Core.Editing.EditorSession(doc, catalog);
         var findings = DrcEngine.Run(doc, session.Network, catalog);
@@ -75,6 +75,48 @@ public class MachineGeneratorTests
         var outside = doc.Pages.SelectMany(pg => pg.Objects.Where(o => !pg.Bounds.Contains(Core.Editing.ObjectBounds.Get(o, catalog)))
             .Select(o => $"{pg.Name}: {o.GetType().Name} {(o as PageLinkObject)?.Name}{(o as DeviceObject)?.Reference}")).ToList();
         Assert.True(warnings.Count == 0 && outside.Count == 0, string.Join("\n", warnings.Concat(outside)));
+    }
+
+    [Fact]
+    public void Default_paper_is_A4_with_the_same_connections_and_numbers_as_A3()
+    {
+        var sample = File.ReadAllText(SamplePath);
+        var withoutPaper = System.Text.RegularExpressions.Regex.Replace(sample, ",\\s*\"kagit\"\\s*:\\s*\"A4\"", string.Empty);
+        Assert.DoesNotContain("kagit", withoutPaper);
+        var (a4, a4Catalog) = Generate(withoutPaper);
+        var (a3, a3Catalog) = Generate(sample.Replace("\"A4\"", "\"A3\"", StringComparison.Ordinal));
+        // Yalnız %70'in altına küçülen (geniş PLC) sayfalar uyarılır; sığmayan sayfa yok.
+        Assert.All(a4.Warnings, w => Assert.Matches("^A4: '(CPU PLC|MODÜL 1).*0,69 oranına", w));
+
+        Assert.All(a4.Document.Pages, p => Assert.Equal(Core.Pages.PageFormat.A4, p.Format));
+        Assert.All(a3.Document.Pages, p => Assert.Equal(Core.Pages.PageFormat.A3, p.Format));
+        var outside = a4.Document.Pages.SelectMany(pg =>
+        {
+            var area = Core.Rendering.PageLayout.DrawingArea(pg, a4.Document.Settings.Frame);
+            return pg.Objects.Where(o =>
+            {
+                var b = Core.Editing.ObjectBounds.Get(o, a4Catalog);
+                return b.Left < area.Left - 0.01 || b.Top < area.Top - 0.01 || b.Right > area.Right + 0.01 || b.Bottom > area.Bottom + 0.01;
+            }).Select(o => $"{pg.Name}: {o.GetType().Name}");
+        }).ToList();
+        Assert.True(outside.Count == 0, string.Join("\n", outside));
+        Assert.Equal(Wiring(a3.Document, a3Catalog), Wiring(a4.Document, a4Catalog));
+    }
+
+    /// <summary>Kablolar, nesne sırasıyla tanımlanan uçları ve numaralarıyla (kimlikler üretimden üretime değişir).</summary>
+    private static List<string> Wiring(Core.Pages.ProjectDocument doc, Core.Symbols.SymbolCatalog catalog)
+    {
+        var session = new Core.Editing.EditorSession(doc, catalog);
+        return doc.Pages.SelectMany(page =>
+        {
+            var index = page.Objects.Select((o, i) => (o.Id, i)).ToDictionary(x => x.Id, x => x.i);
+            return session.Network.Wires[page].Select(w =>
+            {
+                string[] ends = [$"{index[w.From.OwnerId]}.{w.From.PinId}", $"{index[w.To.OwnerId]}.{w.To.PinId}"];
+                Array.Sort(ends, StringComparer.Ordinal);
+                return $"{page.Name}: {ends[0]} - {ends[1]} = {page.FindWireData(w.From, w.To)?.Number}";
+            });
+        }).Order(StringComparer.Ordinal).ToList();
     }
 
     [Fact]

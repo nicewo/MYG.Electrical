@@ -114,8 +114,8 @@ public sealed class SpecProject
     public string Tarih { get; set; } = string.Empty;
     public string Yer { get; set; } = string.Empty;
 
-    /// <summary>"A3" (varsayılan) veya "A4".</summary>
-    public string Kagit { get; set; } = "A3";
+    /// <summary>"A4" (varsayılan) veya "A3".</summary>
+    public string Kagit { get; set; } = "A4";
 }
 
 public sealed class SpecSupply
