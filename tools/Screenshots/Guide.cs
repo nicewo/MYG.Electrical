@@ -71,6 +71,20 @@ internal static class Guide
 
         bool HasDevices(PageItemViewModel p) => p.Page.Objects.OfType<DeviceObject>().Count() >= 4;
 
+        // Önce yalnız okunan örnek: KamaraFirin bellekte değişir, sonrasında proje açmak "kaydet?" sorar ve araç takılır
+        Load("PompaIstasyonu");
+        Shoot("06-sayfa-baglantisi", () =>
+        {
+            Page(p => p.Page.Objects.OfType<PageLinkObject>().Any());
+            vm.Session.Select(vm.SelectedPage!.Page.Objects.OfType<PageLinkObject>().First());
+            Crop("canvas", "06-sayfa-baglantisi");
+        });
+        Shoot("08-plc-sayfasi", () =>
+        {
+            Page(p => p.Display.Contains("PLC girişleri"));
+            Crop("canvas", "08-plc-sayfasi");
+        });
+
         Load("KamaraFirin");
         Shoot("01-ekran-duzeni", () =>
         {
@@ -154,19 +168,6 @@ internal static class Guide
             }
             Fit();
             Crop("canvas", "11-kapak-yerlesimi");
-        });
-
-        Load("PompaIstasyonu");
-        Shoot("06-sayfa-baglantisi", () =>
-        {
-            Page(p => p.Page.Objects.OfType<PageLinkObject>().Any());
-            vm.Session.Select(vm.SelectedPage!.Page.Objects.OfType<PageLinkObject>().First());
-            Crop("canvas", "06-sayfa-baglantisi");
-        });
-        Shoot("08-plc-sayfasi", () =>
-        {
-            Page(p => p.Display.Contains("PLC girişleri"));
-            Crop("canvas", "08-plc-sayfasi");
         });
 
         return failed;
