@@ -25,3 +25,16 @@ Hazır olan: `Page.DrawingScale` (1 = ölçeksiz; 0.8 sayfada nesneler 4 mm kat�
 
 ## Verify
 `dotnet build MYG.Electrical.slnx -v q -nologo` ve `dotnet test --solution MYG.Electrical.slnx --no-build`
+
+
+## Result (2026-12-31 17:18, sonnet)
+Local build: dotnet ok
+
+Küçültülmüş şema sayfasında ızgara, yeni sembol ve cihaz, önizleme ve yapıştırma artık sayfanın çizim oranını kullanıyor.
+- Listede olmayan `PageRefit.cs` dosyasına, mevcut ölçekleme ve ızgaraya oturtma mantığını yapıştırmada kullanmak için `Rescale` ekledim.
+- Oran kuralı yalnız sembol ve cihazlara uygulanıyor. Sonradan eklenen bağlantı noktası, potansiyel oku gibi nesnelerin boyutu değişmiyor, yalnız yeni ızgaraya oturuyor.
+- Önizlemeyi uygulama arayüzünde elle denemedim.
+STATUS: SUCCESS
+Files changed: `src/MYG.Electrical.Core/Editing/EditorSession.Panel.cs`, `src/MYG.Electrical.Core/Editing/EditorSession.cs`, `src/MYG.Electrical.Core/Editing/PageRefit.cs`, `src/MYG.Electrical.Drawing/DrawingCanvas.cs`, `tests/MYG.Electrical.Core.Tests/DrawingScaleTests.cs` (yeni)
+Build/Test: `dotnet build MYG.Electrical.slnx -v q -nologo` 0 uyarı, 0 hata; `dotnet test --solution MYG.Electrical.slnx --no-build` 537/537 başarılı
+Remaining: none

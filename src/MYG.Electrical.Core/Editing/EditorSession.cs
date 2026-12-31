@@ -15,6 +15,7 @@ public sealed partial class EditorSession
     private readonly HashSet<Guid> _selection = [];
     private readonly AutoWireEngine _wireEngine;
     private List<DrawingObject> _clipboard = [];
+    private double _clipboardScale = 1;
     private Page _activePage;
     private IReadOnlyList<WireConnection> _wires = [];
     private readonly Dictionary<Page, IReadOnlyList<WireConnection>> _pageWires = [];
@@ -301,7 +302,7 @@ public sealed partial class EditorSession
     public DeviceObject PlaceSymbol(SymbolDefinition symbol, Point2D position, double rotation = 0)
     {
         var reference = ReferenceGenerator.Next(symbol, Document, ActivePageNumber);
-        var device = symbol.CreateDevice(position.X, position.Y, reference);
+        var device = ScaleToPage(symbol.CreateDevice(position.X, position.Y, reference));
         device.Rotation = rotation;
         if (Devices.TerminalStrips.IsTerminal(device))
         {
@@ -354,7 +355,7 @@ public sealed partial class EditorSession
             return null;
         }
         var reference = ReferenceGenerator.Next(symbol, Document, ActivePageNumber);
-        var device = symbol.CreateDevice(position.X, position.Y, reference);
+        var device = ScaleToPage(symbol.CreateDevice(position.X, position.Y, reference));
         device.Rotation = rotation;
         if (Devices.TerminalStrips.IsTerminal(device))
         {
@@ -382,7 +383,7 @@ public sealed partial class EditorSession
         // Tasarım kutusuna tanım/açıklama yazıldıysa cihaz onları alır
         var box = drawn.OfType<RectangleObject>().Where(r => r.IsDeviceBox).MaxBy(r => r.Width * r.Height);
         var reference = box is { DeviceReference.Length: > 0 } ? box.DeviceReference : ReferenceGenerator.Next(symbol, Document, ActivePageNumber);
-        var device = symbol.CreateDevice(origin.X, origin.Y, reference);
+        var device = ScaleToPage(symbol.CreateDevice(origin.X, origin.Y, reference));
         if (box is { DeviceDescription.Length: > 0 })
         {
             device.Description = box.DeviceDescription;
@@ -609,7 +610,11 @@ public sealed partial class EditorSession
         PagesChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public void CopySelection() => _clipboard = SelectedObjects.Select(o => o.CloneWithNewId()).ToList();
+    public void CopySelection()
+    {
+        _clipboard = SelectedObjects.Select(o => o.CloneWithNewId()).ToList();
+        _clipboardScale = ActiveDrawingScale;
+    }
 
     public bool CanPaste => _clipboard.Count > 0;
 
@@ -620,9 +625,19 @@ public sealed partial class EditorSession
             return;
         }
         var copies = _clipboard.Select(o => o.CloneWithNewId()).ToList();
+        // Kaynak sayfanın çizim oranı farklıysa grup hedef orana çevrilip hedef ızgaraya oturtulur
+        var ratio = ActiveDrawingScale / _clipboardScale;
+        if (Math.Abs(ratio - 1) > 1e-6)
+        {
+            copies = PageRefit.Rescale(copies, ratio, GridSpacing);
+        }
+        // Küçültülmüş sayfada kaydırma da ızgara katıdır
+        var offset = ActiveDrawingScale == 1
+            ? Settings.PasteOffset
+            : Math.Max(1, Math.Round(Settings.PasteOffset / Settings.GridSpacing)) * GridSpacing;
         foreach (var c in copies)
         {
-            c.Move(Settings.PasteOffset, Settings.PasteOffset);
+            c.Move(offset, offset);
         }
         // Klemensler sıra boyunca soldan sağa: ilki yeni blok açar (ya da sırasındaki bloğa katılır), sonrakiler devam eder
         foreach (var c in copies.OrderBy(o => o.Anchor.X).ThenBy(o => o.Anchor.Y))

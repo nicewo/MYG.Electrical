@@ -496,7 +496,7 @@ public sealed partial class DrawingCanvas : FrameworkElement
             EditorTool.Potential or EditorTool.PageLink => PendingConnectorAt(p),
             EditorTool.DevicePin => PendingPinAt(p),
             EditorTool.PanelDevice => Session.PanelDeviceGhost(p),
-            _ => PendingSymbol?.CreateDevice(p.X, p.Y, string.Empty),
+            _ => PendingSymbol is { } symbol ? Session.ScaleToPage(symbol.CreateDevice(p.X, p.Y, string.Empty)) : null,
         };
         if (ghost is DeviceObject d)
         {

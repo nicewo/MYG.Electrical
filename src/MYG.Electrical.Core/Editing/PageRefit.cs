@@ -67,6 +67,19 @@ public static class PageRefit
     }
 
     /// <summary>
+    /// Bir nesne grubunu (ör. yapıştırılan) <paramref name="ratio"/> oranıyla ölçekleyip <paramref name="step"/>
+    /// ızgarasına oturtur; aradaki bağlantılar korunur.
+    /// </summary>
+    public static List<DrawingObject> Rescale(List<DrawingObject> objects, double ratio, double step)
+    {
+        foreach (var o in objects)
+        {
+            ScaleAboutOrigin(o, ratio);
+        }
+        return Align(objects, step);
+    }
+
+    /// <summary>
     /// Şema: (önce ölçek 1'e açılır) taşı → boşlukları 10 mm'ye → 5 mm'ye daralt → 0.9 ... 0.3 oranlarından sığan
     /// en büyüğüyle küçült. Küçültülen nesneler <c>grid * oran</c> katlarına oturur.
     /// </summary>

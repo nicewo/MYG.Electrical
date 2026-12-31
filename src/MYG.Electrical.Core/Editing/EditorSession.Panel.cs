@@ -11,11 +11,25 @@ public sealed partial class EditorSession
 {
     /// <summary>
     /// Yakalama aralığı (kağıt mm). Pano yerleşim sayfasında gerçek 5 mm'nin kağıttaki karşılığıdır, diğer sayfalarda
-    /// editör ayarındaki ızgara.
+    /// editör ayarındaki ızgara (küçültülmüş şema sayfasında çizim oranıyla çarpılmış).
     /// </summary>
     public double GridSpacing => PanelGeometry.IsPanelPage(_activePage) && _activePage.PanelScale > 0
         ? PanelGeometry.GridPaper(_activePage)
-        : Settings.GridSpacing;
+        : Settings.GridSpacing * ActiveDrawingScale;
+
+    /// <summary>Etkin sayfanın çizim oranı (şema dışındaki sayfalarda 1).</summary>
+    private double ActiveDrawingScale => _activePage.Type == PageType.Schematic && _activePage.DrawingScale > 0
+        ? _activePage.DrawingScale
+        : 1;
+
+    /// <summary>Yeni oluşturulan (ölçeklenmemiş) sembolü etkin sayfanın çizim oranına getirir; önizleme de bunu kullanır.</summary>
+    public DeviceObject ScaleToPage(DeviceObject device)
+    {
+        var k = ActiveDrawingScale;
+        device.Scale *= k;
+        (device.LabelOffsetX, device.LabelOffsetY) = (device.LabelOffsetX * k, device.LabelOffsetY * k);
+        return device;
+    }
 
     /// <summary>Etkin sayfa pano yerleşim sayfası mı.</summary>
     public bool IsPanelPage => PanelGeometry.IsPanelPage(_activePage);
