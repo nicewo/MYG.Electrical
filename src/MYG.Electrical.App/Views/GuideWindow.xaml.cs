@@ -4,11 +4,13 @@ using System.IO;
 using System.Resources;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using MYG.Electrical.App.Services;
+using MYG.Electrical.Core.Help;
 
 namespace MYG.Electrical.App.Views;
 
@@ -28,6 +30,7 @@ public partial class GuideWindow : Window
     private Location? _current;
     private GuidePage? _page;
     private bool _selecting;
+    private readonly GuideIndex _index;
 
     public GuideWindow(AppSettingsService settings, Action<string> openWeb)
     {
@@ -36,16 +39,102 @@ public partial class GuideWindow : Window
         InitializeComponent();
         RestorePlacement();
         BuildTree();
+        _index = new GuideIndex(_nodes.Keys.Order(StringComparer.Ordinal).Select(t => (t, Read(t) ?? string.Empty)));
+        PreviewKeyDown += OnWindowKeyDown;
     }
 
-    /// <summary>Konuyu açar: "05-cizim" veya "05-cizim#başlık". Boşsa ilk konu (zaten bir konu açıksa o kalır).</summary>
+    private void OnWindowKeyDown(object sender, KeyEventArgs e)
+    {
+        // Ctrl+F görüntüleyicinin kendi arama komutundan önce yakalanır
+        if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            SearchBox.Focus();
+            SearchBox.SelectAll();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && SearchBox.Text.Length > 0)
+        {
+            SearchBox.Clear();
+            e.Handled = true;
+        }
+    }
+
+    private void OnSearchChanged(object sender, TextChangedEventArgs e)
+    {
+        var searching = !string.IsNullOrWhiteSpace(SearchBox.Text);
+        Results.ItemsSource = _index.Search(SearchBox.Text);
+        Results.Visibility = searching ? Visibility.Visible : Visibility.Collapsed;
+        Tree.Visibility = searching ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void OnResultClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject source
+            && ItemsControl.ContainerFromElement(Results, source) is ListBoxItem { DataContext: GuideHit hit })
+        {
+            OpenHit(hit);
+        }
+    }
+
+    private void OnResultKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && Results.SelectedItem is GuideHit hit)
+        {
+            OpenHit(hit);
+            e.Handled = true;
+        }
+    }
+
+    private void OpenHit(GuideHit hit)
+    {
+        _page = null; // önceki vurgular kalmasın
+        Navigate(hit.Topic, hit.Anchor);
+        Highlight(hit.Anchor, GuideIndex.Words(SearchBox.Text));
+    }
+
+    /// <summary>Başlığın bölümünde (sonraki başlığa kadar) aranan kelimeleri işaretler.</summary>
+    private void Highlight(string anchor, IReadOnlyList<string> words)
+    {
+        if (_page is null)
+        {
+            return;
+        }
+        var headings = _page.Headings.ToList();
+        var index = headings.FindIndex(h => h.Anchor == anchor);
+        var position = index < 0 ? _page.Document.ContentStart : headings[index].Target.ContentStart;
+        var end = index + 1 < headings.Count ? headings[index + 1].Target.ContentStart : _page.Document.ContentEnd;
+        var found = new List<TextRange>();
+        while (position is not null && position.CompareTo(end) < 0)
+        {
+            if (position.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.Text)
+            {
+                var text = GuideIndex.Fold(position.GetTextInRun(LogicalDirection.Forward));
+                foreach (var word in words)
+                {
+                    for (var i = text.IndexOf(word, StringComparison.Ordinal); i >= 0;
+                         i = text.IndexOf(word, i + word.Length, StringComparison.Ordinal))
+                    {
+                        found.Add(new TextRange(position.GetPositionAtOffset(i), position.GetPositionAtOffset(i + word.Length)));
+                    }
+                }
+            }
+            position = position.GetNextContextPosition(LogicalDirection.Forward);
+        }
+        foreach (var range in found)
+        {
+            range.ApplyPropertyValue(TextElement.BackgroundProperty, FindResource("SelectionBrush"));
+        }
+    }
+
+    /// <summary>Konuyu açar: "05-cizim" veya "05-cizim#başlık". Boşsa son açılan konu (ilk kullanımda başlangıç).</summary>
     public void Open(string? topic)
     {
         if (string.IsNullOrWhiteSpace(topic))
         {
-            if (_current is null && _nodes.Keys.Order(StringComparer.Ordinal).FirstOrDefault() is { } first)
+            if (_current is null)
             {
-                Navigate(first, null);
+                var last = _settings.Settings.GuideLastTopic;
+                Navigate(last is not null && _nodes.ContainsKey(last) ? last : GuideIndex.Start, null);
             }
             return;
         }
@@ -141,6 +230,11 @@ public partial class GuideWindow : Window
             Viewer.Document = _page.Document;
         }
         _current = location;
+        if (_settings.Settings.GuideLastTopic != location.Topic)
+        {
+            _settings.Settings.GuideLastTopic = location.Topic;
+            _settings.Save();
+        }
         SelectNode(location);
         CommandManager.InvalidateRequerySuggested();
 

@@ -105,6 +105,8 @@ public sealed partial class MainViewModel : ObservableObject
             new AboutViewModel(_updates.CurrentVersion, _updates.IsInstalled, _shell, () => _ = CheckForUpdatesAsync(manual: true))));
         ShortcutsCommand = new RelayCommand(() => _dialogs.ShowShortcuts());
         UserGuideCommand = new RelayCommand(() => _dialogs.ShowGuide(null));
+        ContextHelpCommand = new RelayCommand(() => _dialogs.ShowGuide(Core.Help.GuideIndex.TopicFor(
+            Session.ActivePage.Type, Session.SelectedObjects, Session.SelectedWire is not null, _catalog.Find)));
         SourceCodeCommand = new RelayCommand(() => _shell.OpenUrl(BrandInfo.RepositoryUrl));
         WebsiteCommand = new RelayCommand(() => _shell.OpenUrl(BrandInfo.WebsiteUrl));
         ReportIssueCommand = new RelayCommand(() => _shell.OpenUrl(BrandInfo.IssuesUrl));
@@ -897,6 +899,9 @@ public sealed partial class MainViewModel : ObservableObject
     public RelayCommand AboutCommand { get; }
     public RelayCommand ShortcutsCommand { get; }
     public RelayCommand UserGuideCommand { get; }
+
+    /// <summary>F1: seçime ve sayfaya uyan kılavuz konusu.</summary>
+    public RelayCommand ContextHelpCommand { get; }
     public RelayCommand SourceCodeCommand { get; }
     public RelayCommand WebsiteCommand { get; }
     public RelayCommand ReportIssueCommand { get; }

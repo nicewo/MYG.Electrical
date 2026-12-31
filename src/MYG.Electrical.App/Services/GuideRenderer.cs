@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
@@ -68,22 +67,7 @@ public sealed partial class GuideRenderer
     }
 
     /// <summary>Başlık → bağlantı adı (GitHub kuralı: küçük harf, noktalama atılır, boşluk → "-").</summary>
-    public static string Slug(string text)
-    {
-        var slug = new StringBuilder();
-        foreach (var c in text.Trim())
-        {
-            if (char.IsLetterOrDigit(c) || c is '-' or '_')
-            {
-                slug.Append(c == 'İ' ? 'i' : char.ToLowerInvariant(c));
-            }
-            else if (c == ' ')
-            {
-                slug.Append('-');
-            }
-        }
-        return slug.ToString();
-    }
+    public static string Slug(string text) => Core.Help.GuideIndex.Slug(text);
 
     private void AddBlocks(BlockCollection target, ContainerBlock source)
     {

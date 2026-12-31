@@ -26,3 +26,19 @@ Hazır olan: `GuideWindow` ve `IDialogService.ShowGuide(string? topic)`; konular
 
 ## Verify
 `dotnet build MYG.Electrical.slnx -v q -nologo` ve `dotnet test --solution MYG.Electrical.slnx --no-build`
+
+
+## Result (2026-12-31 17:30, sonnet)
+Local build: dotnet ok
+
+F1 artık o an yapılan işin konusunu açıyor, kılavuza da arama kutusu (Ctrl+F) eklendi. Pencereyi elle açıp aramayı, vurgulamayı ve F1'i denemedim.
+- **Görev dosya listesi dışında değişenler:**
+  - `MainWindow.xaml`: F1 yeni `ContextHelpCommand`'a bağlandı; menü eskisi gibi son konuyu açıyor.
+  - `AppSettingsService.cs`: son konu kaydediliyor.
+  - `GuideRenderer.cs`: başlık bağlantı adı kuralı Core'a taşındı, tek kaynak oldu.
+- **Sürücü tanıma:** sembol kimliğinde `vfd`, `inverter`, `drive`, `servo` veya `softstarter` geçmesine bakılıyor.
+- **Çizgiler:** seçili çizgi ve bağlantı noktası (junction) da 06-kablolama konusunu açıyor.
+STATUS: SUCCESS
+Files changed: src/MYG.Electrical.Core/Help/GuideIndex.cs (yeni), tests/MYG.Electrical.Core.Tests/GuideIndexTests.cs (yeni), src/MYG.Electrical.App/Views/GuideWindow.xaml, src/MYG.Electrical.App/Views/GuideWindow.xaml.cs, src/MYG.Electrical.App/Views/MainWindow.xaml, src/MYG.Electrical.App/ViewModels/MainViewModel.cs, src/MYG.Electrical.App/Services/GuideRenderer.cs, src/MYG.Electrical.App/Services/AppSettingsService.cs
+Build/Test: `dotnet build MYG.Electrical.slnx -v q -nologo` başarılı (0 uyarı, 0 hata); `dotnet test --solution MYG.Electrical.slnx --no-build` 556/556 geçti
+Remaining: arama arayüzü, vurgulama ve F1 elle denenmedi

@@ -45,6 +45,9 @@ public sealed class AppSettings
     /// <summary>Kılavuz penceresinin yeri: sol, üst, genişlik, yükseklik (null = varsayılan).</summary>
     public double[]? GuideWindowBounds { get; set; }
 
+    /// <summary>Kılavuzda son açılan konu.</summary>
+    public string? GuideLastTopic { get; set; }
+
     public List<string> Favorites { get; set; } = [];
     public List<string> Recent { get; set; } = [];
 

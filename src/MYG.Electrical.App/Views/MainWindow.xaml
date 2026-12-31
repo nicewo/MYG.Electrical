@@ -75,7 +75,7 @@
     </Window.Resources>
 
     <Window.InputBindings>
-        <KeyBinding Key="F1" Command="{Binding UserGuideCommand}" />
+        <KeyBinding Key="F1" Command="{Binding ContextHelpCommand}" />
         <KeyBinding Key="F7" Command="{Binding RunDrcCommand}" />
         <KeyBinding Key="K" Modifiers="Control+Shift" Command="{Binding ChannelTableCommand}" />
         <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewCommand}" />
