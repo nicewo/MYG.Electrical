@@ -27,3 +27,17 @@ Hazır olan: `PageRefit.Refit` eski ölçeği kendisi geri açıp sayfayı ızga
 
 ## Verify
 `dotnet build MYG.Electrical.slnx -v q -nologo` ve `dotnet test --solution MYG.Electrical.slnx --no-build`
+
+
+## Result (2026-12-31 17:20, sonnet)
+Local build: dotnet ok
+
+"Sayfaları ızgaraya oturt" komutu `_Proje` menüsüne, "Kağıt türü"nün altına eklendi. Arayüzü uygulamada açıp denemedim.
+- **Davranış:** yalnız pini ızgara dışında kalan şema sayfaları yeniden yerleştirilir. Tek Ctrl+Z hepsini geri alır.
+- **Atlanan sayfalar:** sığmayan, bağlantısı değişecek ya da yerleştirmeden sonra yine ızgara dışında kalacak sayfalar olduğu gibi bırakılır ve adları durum çubuğunda bildirilir. Ölçeği 1 olan ve elle bir nesnesi kaydırılmış sayfa da bu gruba girer.
+- **Açılışta:** böyle bir sayfa varsa durum çubuğu komutu önerir, kendiliğinden değiştirmez.
+- **Etiketler:** kağıt değiştirmeden farklı olarak etiketleri yeniden dizmiyor (`ArrangeLabels` çağrılmıyor), çünkü bu düzgün sayfaları da değiştirebilirdi.
+STATUS: SUCCESS
+Files changed: src/MYG.Electrical.Core/Editing/EditorSession.Grid.cs (yeni), src/MYG.Electrical.App/ViewModels/MainViewModel.Paper.cs, src/MYG.Electrical.App/ViewModels/MainViewModel.cs, src/MYG.Electrical.App/Views/MainWindow.xaml, docs/KullanimKilavuzu.md, tests/MYG.Electrical.Core.Tests/ProjectGridFixTests.cs (yeni)
+Build/Test: `dotnet build MYG.Electrical.slnx -v q -nologo` 0 uyarı, 0 hata; `dotnet test --solution MYG.Electrical.slnx` 539/539 başarılı
+Remaining: menü ve durum çubuğu arayüzde elle denenmedi

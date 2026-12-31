@@ -16,6 +16,24 @@ public sealed partial class MainViewModel
     public bool IsPaperA2 => Session.Document.Settings.PaperFormat == PageFormat.A2;
     public bool IsPaperA1 => Session.Document.Settings.PaperFormat == PageFormat.A1;
 
+    public RelayCommand AlignToGridCommand => _alignToGridCommand ??= new RelayCommand(_ => AlignToGrid());
+
+    private RelayCommand? _alignToGridCommand;
+
+    private void AlignToGrid()
+    {
+        var result = Session.AlignProjectToGrid();
+        Canvas?.ZoomToFit();
+        var summary = result.ChangedPages == 0 && result.Skipped.Count == 0
+            ? "Bütün sayfalar ızgarada"
+            : $"{result.ChangedPages} sayfa ızgaraya oturtuldu";
+        if (result.Skipped.Count > 0)
+        {
+            summary += $"; olduğu gibi bırakılan: {string.Join(", ", result.Skipped)}";
+        }
+        StatusMessage = summary;
+    }
+
     private void SetProjectPaper(PageFormat format)
     {
         var result = Session.SetProjectPaper(format);

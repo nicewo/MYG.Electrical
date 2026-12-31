@@ -1004,6 +1004,10 @@ public sealed partial class MainViewModel : ObservableObject
             RememberProject(path);
             Session = CreateSession(result.Document);
             StatusMessage = $"Açıldı: {Path.GetFileName(path)}";
+            if (Session.OffGridPages().Count is var offGrid and > 0)
+            {
+                StatusMessage += $" — {offGrid} sayfa ızgara dışında (Proje → Sayfaları ızgaraya oturt)";
+            }
             if (result.Warnings.Count > 0)
             {
                 Session.IsDirty = true; // onarılan veriler kaydedilsin

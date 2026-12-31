@@ -342,6 +342,9 @@ okunmaya devam eder; içlerindeki bir cihaz düzenlenince kendi dosyasına taş�
 - **Kağıt türü (tüm proje):** **Proje → Kağıt türü** (A4, A3, A2, A1) ya da Özellikler panelindeki **Kağıt** bölümü
   bütün sayfaları seçilen kağıda yeniden yerleştirir (tek Ctrl+Z ile geri alınır). Sığmayan sayfalar olduğu gibi kalır
   ve adlarıyla bildirilir. Yalnız tek sayfa için sayfanın **Format (yalnız bu sayfa)** satırını kullanın.
+- **Sayfaları ızgaraya oturt:** **Proje → Sayfaları ızgaraya oturt**, pinleri ızgara dışında kalmış şema sayfalarını (ör. eski
+  sürümde A4'e geçirilenler) yeniden yerleştirir (tek Ctrl+Z). Bağlantısı değişecek ya da sığmayan sayfalar olduğu gibi
+  bırakılır ve durum çubuğunda adlarıyla bildirilir.
 - **Kağıt yönü:** yeni pano sayfası panonun şekline göre açılır: yüksekliği genişliğinden büyük pano **dikey**, geniş
   pano **yatay** kağıda. Kağıt **A4**'tür (yazıcıdan doğrudan çıksın) ve ölçek panoyu kağıda sığdıran en büyük
   çizimdir: 1:1, 1:1,5, 1:2, 1:2,5, 1:3, 1:4, 1:5, 1:6, 1:7,5, 1:8, 1:10, 1:12,5, 1:15, 1:20, 1:25, 1:30. Pano A4'e

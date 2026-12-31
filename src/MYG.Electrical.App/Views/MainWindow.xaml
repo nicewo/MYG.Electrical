@@ -335,6 +335,7 @@
                     <MenuItem Header="A2" Command="{Binding SetPaperCommand}" CommandParameter="A2" IsChecked="{Binding IsPaperA2, Mode=OneWay}" />
                     <MenuItem Header="A1" Command="{Binding SetPaperCommand}" CommandParameter="A1" IsChecked="{Binding IsPaperA1, Mode=OneWay}" />
                 </MenuItem>
+                <MenuItem Header="Sayfaları ızgaraya oturt" Command="{Binding AlignToGridCommand}" />
                 <Separator />
                 <MenuItem Header="Tasarım kuralları denetimi (DRC)" Command="{Binding RunDrcCommand}" InputGestureText="F7" />
                 <Separator />
