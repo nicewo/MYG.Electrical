@@ -18,7 +18,6 @@ public static class BrandInfo
     public const string RepositoryUrl = "https://github.com/nicewo/MYG.Electrical";
     public const string ReleasesUrl = RepositoryUrl + "/releases";
     public const string IssuesUrl = RepositoryUrl + "/issues";
-    public const string UserGuideUrl = RepositoryUrl + "/blob/main/docs/KullanimKilavuzu.md";
     public const string ThirdPartyNoticesUrl = RepositoryUrl + "/blob/main/THIRD-PARTY-NOTICES.md";
 
     public const string LicenseNotice =

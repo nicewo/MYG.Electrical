@@ -13,6 +13,7 @@
     <PackageReference Include="Dirkster.AvalonDock" />
     <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013" />
     <PackageReference Include="Dirkster.AvalonDock.Serializer.Xml" />
+    <PackageReference Include="Markdig" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
@@ -22,6 +23,8 @@
     <Compile Include="..\..\src\MYG.Electrical.App\Localization\DockingLocalization.cs" Link="Linked\DockingLocalization.cs" />
     <Compile Include="..\..\src\MYG.Electrical.App\Services\FileAssociation.cs" Link="Linked\FileAssociation.cs" />
     <Compile Include="..\..\src\MYG.Electrical.App\Controls\ColorPickerButton.cs" Link="Linked\ColorPickerButton.cs" />
+    <Compile Include="..\..\src\MYG.Electrical.App\Services\GuideRenderer.cs" Link="Linked\GuideRenderer.cs" />
+    <Content Include="..\..\docs\kilavuz\*.md" Link="kilavuz\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\MYG.Electrical.Drawing\MYG.Electrical.Drawing.csproj" />

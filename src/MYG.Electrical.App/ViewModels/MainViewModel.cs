@@ -104,7 +104,7 @@ public sealed partial class MainViewModel : ObservableObject
         AboutCommand = new RelayCommand(() => _dialogs.ShowAbout(
             new AboutViewModel(_updates.CurrentVersion, _updates.IsInstalled, _shell, () => _ = CheckForUpdatesAsync(manual: true))));
         ShortcutsCommand = new RelayCommand(() => _dialogs.ShowShortcuts());
-        UserGuideCommand = new RelayCommand(() => _shell.OpenUrl(BrandInfo.UserGuideUrl));
+        UserGuideCommand = new RelayCommand(() => _dialogs.ShowGuide(null));
         SourceCodeCommand = new RelayCommand(() => _shell.OpenUrl(BrandInfo.RepositoryUrl));
         WebsiteCommand = new RelayCommand(() => _shell.OpenUrl(BrandInfo.WebsiteUrl));
         ReportIssueCommand = new RelayCommand(() => _shell.OpenUrl(BrandInfo.IssuesUrl));

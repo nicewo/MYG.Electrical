@@ -9,6 +9,33 @@ public sealed class DialogService : IDialogService
     private const string AppTitle = "MYG Electrical";
     private static readonly string ProjectFilter = $"MYG Electrical Projesi (*{ProjectDocument.FileExtension})|*{ProjectDocument.FileExtension}";
 
+    private readonly AppSettingsService _settings;
+    private Views.GuideWindow? _guide;
+
+    private readonly Serilog.ILogger _log;
+
+    public DialogService(AppSettingsService settings, Serilog.ILogger log)
+    {
+        _settings = settings;
+        _log = log;
+    }
+
+    public void ShowGuide(string? topic)
+    {
+        if (_guide is null)
+        {
+            _guide = new Views.GuideWindow(_settings, url => new ShellService(_log, this).OpenUrl(url)) { Owner = Owner };
+            _guide.Closed += (_, _) => _guide = null;
+            _guide.Show();
+        }
+        else if (_guide.WindowState == WindowState.Minimized)
+        {
+            _guide.WindowState = WindowState.Normal;
+        }
+        _guide.Open(topic);
+        _guide.Activate();
+    }
+
     public string? OpenProjectFile()
     {
         var dlg = new OpenFileDialog { Filter = ProjectFilter, Title = "Proje Aç" };

@@ -49,6 +49,9 @@ public interface IDialogService
     bool ShowDeviceProperties(ViewModels.DevicePropertiesViewModel vm, Core.Symbols.ISymbolCatalog catalog, Action<string> open);
     void ShowShortcuts();
 
+    /// <summary>Kullanım kılavuzu (modsuz; açıksa öne gelir). topic: "05-cizim" veya "05-cizim#başlık".</summary>
+    void ShowGuide(string? topic);
+
     /// <summary>Kaydedilmemiş değişiklikler için Evet/Hayır/İptal. İptal → null.</summary>
     bool? ConfirmSaveChanges(string projectName);
 

@@ -23,6 +23,10 @@
   <ItemGroup>
     <Resource Include="Assets\myg-electrical.ico" />
     <Resource Include="Assets\myg-electrical.png" />
+    <!-- Uygulama içi kılavuz: tek kaynak docs/kilavuz; kılavuzda kullanılan resimler de eklenir -->
+    <Resource Include="..\..\docs\kilavuz\*.md" Link="kilavuz\%(Filename)%(Extension)" />
+    <Resource Include="..\..\docs\images\eplan-gorunum.png" Link="images\eplan-gorunum.png" />
+    <Resource Include="..\..\docs\images\klemens-koprusu.png" Link="images\klemens-koprusu.png" />
     <!-- .myge dosyalarının Gezgin simgesi (kayıt bu dosyayı gösterir) -->
     <Content Include="Assets\myge-file.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\LICENSE" Link="LICENSE" CopyToPublishDirectory="PreserveNewest" />
@@ -37,6 +41,7 @@
     <PackageReference Include="Dirkster.AvalonDock" />
     <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013" />
     <PackageReference Include="Dirkster.AvalonDock.Serializer.Xml" />
+    <PackageReference Include="Markdig" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Velopack" />
   </ItemGroup>

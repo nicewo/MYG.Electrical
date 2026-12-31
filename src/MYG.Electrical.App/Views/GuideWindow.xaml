@@ -1,0 +1,40 @@
+<Window x:Class="MYG.Electrical.App.Views.GuideWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Kullanım kılavuzu" Icon="/Assets/myg-electrical.ico"
+        Width="940" Height="700" MinWidth="560" MinHeight="360"
+        Background="{StaticResource AnthraciteBrush}" Foreground="{StaticResource TextBrush}">
+    <Window.InputBindings>
+        <KeyBinding Modifiers="Alt" Key="Left" Command="BrowseBack" />
+        <KeyBinding Modifiers="Alt" Key="Right" Command="BrowseForward" />
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="BrowseBack" Executed="OnBack" CanExecute="OnCanBack" />
+        <CommandBinding Command="BrowseForward" Executed="OnForward" CanExecute="OnCanForward" />
+    </Window.CommandBindings>
+    <DockPanel Margin="10">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="← Geri" Command="BrowseBack" MinWidth="80" Padding="8,3" ToolTip="Alt+Sol" />
+            <Button Content="İleri →" Command="BrowseForward" MinWidth="80" Padding="8,3" Margin="6,0,0,0" ToolTip="Alt+Sağ" />
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250" MinWidth="150" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="250" />
+            </Grid.ColumnDefinitions>
+            <TreeView x:Name="Tree" Background="{StaticResource PanelBrush}" Foreground="{StaticResource TextBrush}"
+                      BorderBrush="{StaticResource BorderBrush}" SelectedItemChanged="OnTreeSelectionChanged">
+                <TreeView.Resources>
+                    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="{StaticResource SelectionColor}" />
+                    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{StaticResource TextColor}" />
+                    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="{StaticResource PanelHeaderColor}" />
+                    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{StaticResource TextColor}" />
+                </TreeView.Resources>
+            </TreeView>
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" />
+            <FlowDocumentScrollViewer x:Name="Viewer" Grid.Column="2" VerticalScrollBarVisibility="Auto"
+                                      IsSelectionEnabled="True" SelectionBrush="{StaticResource SelectionBrush}" />
+        </Grid>
+    </DockPanel>
+</Window>

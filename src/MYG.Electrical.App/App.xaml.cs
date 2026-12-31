@@ -68,7 +68,7 @@ public partial class App : Application
         {
             _log.Warning("Cihaz kütüphanesi: {Warning}", warning);
         }
-        var dialogs = new DialogService();
+        var dialogs = new DialogService(settings, _log);
         var updates = new UpdateService(_log);
         EnsureFileAssociation(updates.IsInstalled);
         var shell = new ShellService(_log, dialogs);

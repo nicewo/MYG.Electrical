@@ -42,6 +42,9 @@ public sealed class AppSettings
     /// <summary>Kaydedilmemiş çalışmanın kurtarma kopyası aralığı (dakika). 0 = kapalı.</summary>
     public int AutosaveMinutes { get; set; } = 3;
 
+    /// <summary>Kılavuz penceresinin yeri: sol, üst, genişlik, yükseklik (null = varsayılan).</summary>
+    public double[]? GuideWindowBounds { get; set; }
+
     public List<string> Favorites { get; set; } = [];
     public List<string> Recent { get; set; } = [];
 

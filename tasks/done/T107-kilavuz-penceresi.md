@@ -27,3 +27,18 @@ Amaç: F1 ve Yardım → Kullanım kılavuzu tarayıcı yerine program içinde, 
 
 ## Verify
 `dotnet build MYG.Electrical.slnx -v q -nologo` ve `dotnet test --solution MYG.Electrical.slnx --no-build`
+
+
+## Result (2026-12-31 17:28, sonnet)
+Local build: dotnet ok
+
+STATUS: SUCCESS
+Files changed:
+- `src/MYG.Electrical.App/Services/GuideRenderer.cs` (yeni)
+- `src/MYG.Electrical.App/Views/GuideWindow.xaml` ve `GuideWindow.xaml.cs` (yeni)
+- `src/MYG.Electrical.App/Services/DialogService.cs`, `IDialogService.cs`, `AppSettingsService.cs` (pencere boyutu ve konumu)
+- `src/MYG.Electrical.App/ViewModels/MainViewModel.cs`, `App.xaml.cs`, `BrandInfo.cs` (`UserGuideUrl` kaldırıldı)
+- `src/MYG.Electrical.App/MYG.Electrical.App.csproj`, `Directory.Packages.props` (Markdig 1.8.0), `THIRD-PARTY-NOTICES.md`
+- `tests/MYG.Electrical.Drawing.Tests`: `GuideRendererTests.cs` (yeni) ve `.csproj`. Görev listesinde yoktu; 16 konunun işlendiğini ve iç bağlantıların hedef bulduğunu doğrulamak için ekledim.
+Build/Test: `dotnet build MYG.Electrical.slnx -v q -nologo` 0 uyarı, 0 hata. `dotnet test --solution MYG.Electrical.slnx --no-build` 543/543 başarılı.
+Remaining: Pencere çalıştırılıp elle denenmedi. F1, gömülü konu ve resimlerin yüklenmesi, koyu tema görünümü, geri/ileri ve boyut hatırlama uygulamada kontrol edilmeli. Kılavuza yeni bir resim eklenirse `.csproj` içine `Resource` satırı da eklenmeli.
