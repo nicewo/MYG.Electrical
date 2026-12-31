@@ -43,6 +43,18 @@ public class EplanTitleBlockTests
         Assert.Equal(tb.Top + tb.Height / 4 * 2.5, line.Position.Y, 6);
     }
 
+    [Fact]
+    public void A4_people_labels_are_not_truncated()
+    {
+        var doc = ProjectDocument.CreateNew("Proje");
+        var sink = new Sink();
+
+        PageFrameComposer.Compose(doc, doc.Pages[^1], sink);
+
+        var texts = sink.Texts.Select(t => t.Text).ToList();
+        Assert.All(new[] { "Tarih", "Düzenleyen", "Kontrol eden", "Orijin" }, label => Assert.Contains(label, texts));
+    }
+
     // Açıklama hücresinin satırları ve hücrenin sol (yazı başlangıcı) / sağ sınırı
     private static (List<(string Text, Point2D Position, double Height)> Lines, double Left, double Right) Description(
         PageFormat format, string text)

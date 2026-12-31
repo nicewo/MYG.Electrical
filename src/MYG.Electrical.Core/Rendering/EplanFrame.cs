@@ -18,7 +18,7 @@ internal static class EplanFrame
 
     // Ölçülen hücre sınırları (A4, mm): revizyon 3 sütun | tarih etiket/değer | proje açıklaması (alt satırda
     // Değiştirildi / Şununla değiştirildi) | firma | sayfa açıklaması | proje no (alt yarıda sağda) | = + Sayfa
-    private static readonly double[] X = [0, 14, 28.2, 42.4, 50.8, 70.6, 100.3, 130.2, 162.5, 212.1, 233.7, 261.6, 297];
+    private static readonly double[] X = [0, 14, 28.2, 42.4, 56, 70.6, 100.3, 130.2, 162.5, 212.1, 233.7, 261.6, 297];
 
     private static readonly StrokeStyle Line = DrawingStyles.Thin;
 

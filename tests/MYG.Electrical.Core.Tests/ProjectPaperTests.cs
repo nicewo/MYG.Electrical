@@ -68,6 +68,25 @@ public class ProjectPaperTests
         Assert.Equal(after, Snapshot(s));
     }
 
+    [Theory]
+    [InlineData(PageFormat.A3, PageFormat.A4)]
+    [InlineData(PageFormat.A4, PageFormat.A3)]
+    public void Cover_template_follows_project_paper_and_undoes_in_one_step(PageFormat paper, PageFormat templateFormat)
+    {
+        var s = new EditorSession(ProjectDocument.CreateNew(format: paper), Lib);
+        var cover = s.Document.Pages[0];
+        var before = Snapshot(s);
+
+        s.ApplyCoverTemplate(CoverTemplate.Eplan(templateFormat), cover);
+
+        Assert.Equal(paper, cover.Format);
+        var area = PageLayout.DrawingArea(cover, s.Document.Settings.Frame).Inflate(0.001);
+        Assert.NotEmpty(cover.Objects);
+        Assert.All(cover.Objects, o => Assert.True(area.Contains(ObjectBounds.Get(o, Lib))));
+        s.Undo();
+        Assert.Equal(before, Snapshot(s));
+    }
+
     [Fact]
     public void New_page_uses_project_paper()
     {

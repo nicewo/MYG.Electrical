@@ -580,18 +580,25 @@ public sealed partial class EditorSession
     }
 
     /// <summary>
-    /// Kapak şablonunu sayfaya uygular: sayfadaki nesnelerin yerini şablonun nesneleri alır, format şablondan gelir.
-    /// Tek adımda geri alınabilir.
+    /// Kapak şablonunu sayfaya uygular: sayfadaki nesnelerin yerini şablonun nesneleri alır, yön şablondan,
+    /// kağıt boyu proje ayarından gelir (boy farklıysa oranla ölçeklenir). Tek adımda geri alınabilir.
     /// </summary>
     public void ApplyCoverTemplate(CoverTemplate template, Page page)
     {
-        var objects = template.Instantiate(Document);
+        IReadOnlyList<DrawingObject> objects = template.Instantiate(Document);
+        var paper = Document.Settings.PaperFormat;
+        if (template.Format != paper)
+        {
+            var source = Page.Create(page.Name, PageType.Cover, template.Format, template.Orientation);
+            source.Objects.AddRange(objects);
+            objects = PageRefit.Refit(source, paper, template.Orientation, Document.Settings.Frame, Catalog).Objects;
+        }
         var format = (page.Format, page.Orientation);
         var commands = new List<IEditCommand>
         {
             new RemoveObjectsCommand(page, page.Objects.ToList()),
             new SetPropertyCommand<(PageFormat, PageOrientation)>("Sayfa formatı", v => page.SetFormat(v.Item1, v.Item2), format,
-                (template.Format, template.Orientation), page: page),
+                (paper, template.Orientation), page: page),
             new AddObjectsCommand(page, objects),
         };
         ActivePage = page;
