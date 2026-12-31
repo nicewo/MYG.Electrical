@@ -2,15 +2,19 @@
 
 ## Semboller ve cihazlar
 
-Sol alttaki **Kütüphane** iki sekmelidir:
+Sol alttaki **Kütüphane** dört sekmelidir:
 
-- **Semboller:** 113 IEC 60617 sembolü (genel grafik). Kategori ağacından veya aramadan bulun.
+- **Semboller:** 113 IEC 60617 sembolü (genel grafik). Devre sayfası için. Kategori ağacından veya aramadan bulun.
 - **Cihazlar:** ürün bilgili şablonlar (ör. "Kontaktör 9 A, 24 VDC bobin, 1NO+1NC", "Frekans inverteri 22 kW").
   Yerleştirince proje cihazı bu bilgilerle (elektriksel veri, kontak kapasitesi) oluşur. Üretici süzgeci vardır.
+- **Pano:** pano öğeleri ve projedeki cihazlar. Pano yerleşimi sayfası için.
+- **Kapak:** kapak öğeleri ve bilgi alanları. Kapak sayfası için.
 
 Yerleştirme: öğeye **çift tıklayın** ve çizimde tıklayın (R ile döndürün, sağ tık/Esc ile bitirin) ya da öğeyi
-çizim alanına **sürükleyip bırakın**. Alttaki önizlemede **★ Favori** ile favorilere ekleyin; son kullanılanlar
-otomatik listelenir. Arama birden çok kelimeyi birlikte arar ("kontaktör 24").
+çizim alanına **sürükleyip bırakın**.
+
+**Favoriler:** öğeye sağ tık → **Favorilere ekle / çıkar**, ya da alttaki önizlemede **★ Favori**. Son
+kullanılanlar kendiliğinden listelenir. Arama birden çok kelimeyi birlikte arar ("kontaktör 24").
 
 Her cihaz IEC 81346 etiketi alır (`-K1`, `-F1`, `-M1`…). Şablon proje özelliklerinde **Etiket şablonu**
 alanındadır (`-{prefix}{n}`, sayfa numaralı: `={page}-{prefix}{n}`). **Proje → Cihazları yeniden
@@ -33,6 +37,11 @@ dosyası koyun (biçim: `docs/SymbolLibrary.md`); program klasörü izler, birka
 **Cihazı düzenlemek:** Cihazlar sekmesinde cihaza sağ tık → **Cihazı düzenle…** (veya alttaki önizlemede
 **Düzenle**). Ad, kategori, üretici, model, sipariş no, açıklama, katalog bağlantısı, anahtar kelimeler,
 kontaklar (`NO 13-14; NC 21-22; CO 11-12-14`) ve özellikler (her satırda `Güç = 1,5 kW`) değiştirilir.
+- **Cihaz ölçüsü** aynı pencerededir (mm):
+  - **Pano ölçüsü:** G (genişlik), Y (yükseklik), D (derinlik) ve montaj şekli. G ve Y boşsa cihaz panoya
+    yerleştirilemez. Katalogdan kontrol etmediyseniz **doğrulanmadı** işaretli kalsın.
+  - **Kapak kesimi:** kapağa takılan cihazın katalogdaki kesim şekli ve ölçüsü.
+  - **Plaka delikleri:** plakaya vidalanan cihazın delik aralığı (merkezden merkeze) ve çapı.
 - Kendi cihazınız yerinde güncellenir. Programla gelen (yerleşik) cihaz düzenlenince **kullanıcı kopyası**
   olarak kaydedilir, yerleşik olan kalır.
 - Açık projede o cihazdan konmuş cihazlar varsa "projedekileri de güncelle" seçeneği çıkar: üretici, model,

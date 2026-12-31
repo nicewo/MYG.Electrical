@@ -18,10 +18,53 @@
   - **DRC-CS-04** tel kesiti klemensin "Kesit" değerinden büyük (uyarı).
   B1/C/E döşemede, farklı sıcaklıkta ya da gruplamada (ör. aynı kanalda çok kablo) Iz değişir; denetim en sık durumu
   esas alır, son karar tasarımcınındır.
-- **Raporlar → Tüm raporlar (Excel):** cihaz listesi, malzeme listesi, klemens planı, kablo listesi ve PLC G/Ç
-  listesi tek .xlsx dosyasında (her biri ayrı sayfa). Tek tek CSV de alınabilir.
 - Alt paneldeki **Mesajlar**, **Çapraz referanslar** ve **Proje bilgisi** sekmeleri; paneller **Görünüm → Paneller**
   menüsünden gizlenip açılır.
+
+## DRC kural kodları
+
+| Kod | Düzey | Anlamı |
+|---|---|---|
+| DRC-WIRE-01 | hata / uyarı | Bağlantı noktasının kolu boşta. |
+| DRC-PIN-01 | uyarı | Cihazda bağlanmamış pin. |
+| DRC-PIN-02 | uyarı | Potansiyel ya da sayfa bağlantısı kabloya bağlı değil. |
+| DRC-PIN-03 | bilgi | Kullanılmayan G/Ç, haberleşme ya da PE ucu. |
+| DRC-DEV-01 | bilgi | Tasarım pini henüz cihaza dönüştürülmemiş. |
+| DRC-SYM-01 | hata | Sembol kütüphanede yok. |
+| DRC-SYM-02 | uyarı | Sembolde tanımsız pin var. |
+| DRC-TAG-01 | hata | Aynı etiket birden fazla cihazda. |
+| DRC-TAG-02 | hata | Cihazın etiketi yok. |
+| DRC-TAG-03 | uyarı | Kontak var, bobini ya da ana cihazı şemada yok. |
+| DRC-TAG-04 | bilgi | Cihaz kaydı var, şemada yok. |
+| DRC-TERM-01 | hata / uyarı | Aynı kontak ya da klemens numarası cihazın iki parçasında. |
+| DRC-TERM-02 | hata | Aynı klemens numarası iki klemenste. |
+| DRC-INFO-01 | bilgi | Üretici, model, sipariş no ve açıklama boş. |
+| DRC-CONT-01 | bilgi | Kullanılmayan kontak. |
+| DRC-CONT-02 | hata | Cihazda olmayan kontak kullanılmış. |
+| DRC-POT-01 | hata | Kısa devre: iki potansiyel aynı iletkende. |
+| DRC-POT-02 | uyarı | Olası kısa devre: kontak ya da kesici kapanınca birleşir. |
+| DRC-LINK-01 | uyarı | Sayfa bağlantısının karşı ucu yok. |
+| DRC-LINK-02 | hata | Sayfa bağlantısının adı yok. |
+| DRC-CBL-01 | hata | Kablodaki tel sayısı damar sayısından fazla. |
+| DRC-CBL-02 | uyarı | PE teli ile kablonun yeşil-sarı damarı uyuşmuyor. |
+| DRC-CBL-03 | uyarı | Kablo çizgisi hiçbir teli kesmiyor. |
+| DRC-CBL-04 | hata | Aynı etiketli iki kablo. |
+| DRC-CS-01 … 04 | uyarı / bilgi | Kesit denetimi (yukarıda). |
+
+## Raporlar menüsü
+
+| Komut | Ne içerir | Dosya türü |
+|---|---|---|
+| Tüm raporlar | Bütün rapor tabloları, her biri ayrı sayfada (pano tabloları yalnız pano yerleşimi olan projede) | .xlsx |
+| Sipariş listesi → MyG Sipariş Form | Cihaz ve kablo malzemeleri, sipariş programı için | .mygsip |
+| Cihaz listesi | Etiket, açıklama, üretici, model, sipariş no, yer, teknik veri, konum | .csv |
+| Malzeme listesi / BOM | Adet, açıklama, üretici, model, sipariş no, etiketler | .csv |
+| Klemens planı | Klemensler, iki taraftaki hedefler, potansiyel, kablo no, köprü | .csv |
+| Kablo listesi | Kablo no, kaynak, hedef, potansiyel, renk, kesit, kablo tipi | .csv |
+| PLC G/Ç listesi | PLC, adres, tür, işlev, saha cihazı, konum | .csv |
+| Devreye alma G/Ç test listesi | Sahada işaretlenecek kanal kontrol listesi | .pdf / .xlsx |
+| Kablo etiketleri — etiket yazıcısı için | Her kablo ucu için etiket, bağlı uç, kesit, renk | .csv |
+| Kablo planı — çok damarlı kablolar | Kablo, tip, damar × kesit, uzunluk, damarların nereden nereye gittiği | .csv |
 
 ## Kablolama listesi (teknisyen için)
 

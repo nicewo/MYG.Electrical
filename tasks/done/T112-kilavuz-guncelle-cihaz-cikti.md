@@ -24,3 +24,13 @@ Amaç: kalan konular programın bugünkü haliyle aynı olsun.
 
 ## Verify
 `dotnet build MYG.Electrical.slnx -v q -nologo` ve `dotnet test --solution MYG.Electrical.slnx --no-build`
+
+
+## Result (2026-12-31 17:38, sonnet)
+Local build: dotnet ok
+
+Dört kılavuz dosyası güncellendi: cihazlar, raporlar, çıktı ve sorun giderme. `08-plc-ve-surucu.md` değişmedi, çünkü PLC ve sürücü model listesi kütüphaneyle zaten aynıydı. Kesit denetimindeki Iz değerleri de koddaki tabloyla aynı.
+STATUS: SUCCESS
+Files changed: docs/kilavuz/07-cihazlar.md, docs/kilavuz/12-raporlar.md, docs/kilavuz/13-cikti-ve-revizyon.md, docs/kilavuz/15-sorun-giderme.md
+Build/Test: `dotnet build MYG.Electrical.slnx -v q -nologo` 0 uyarı, 0 hata; `dotnet test --solution MYG.Electrical.slnx --no-build` 558/558 geçti
+Remaining: none

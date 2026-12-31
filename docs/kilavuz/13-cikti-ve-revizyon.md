@@ -8,7 +8,8 @@
 - Sayfa sınırının dışına taşan nesneler için uyarı verilir.
 - **Rapor sayfaları** (Dosya → "PDF'in sonuna rapor sayfaları ekle", varsayılan açık): tüm proje aktarılırken sona
   EPLAN'daki değerlendirme sayfaları gibi **A4 dikey** eklenir: **İçindekiler** (bütün sayfalar, raporlar dahil), **Malzeme listesi**,
-  **Klemens planı**, **Kablo planı** (kablo varsa), **PLC G/Ç listesi**. Proje çerçevesi ve anteniyle basılır (dar
+  **Klemens planı**, **Kablo planı** (kablo varsa), **PLC G/Ç listesi**, **Kablolama listesi** (pano yerleşimi olan
+  projede). Proje çerçevesi ve anteniyle basılır (dar
   sayfada antet yazıları hücrelerine sığdırılır); uzun tablolar sayfalara bölünür ("Klemens planı (1/2)"), sütun başlıkları her sayfada
   tekrarlanır, boş rapor sayfa üretmez. Tablolardaki /9.1 gibi konumlara dokununca o şema sayfası açılır. Projeye sayfa
   eklenmez; yalnız PDF'te vardır. Aktif sayfa aktarımında eklenmez.
@@ -16,6 +17,13 @@
 - **Tıklanabilir çapraz referanslar:** kontak aynası, bobin konumu ve sayfa bağlantılarındaki /5.3 gibi yazılara
   dokununca o sayfa açılır (arıza ararken kontaktörden bobinine, sayfa bağlantısından karşı sayfaya). Yalnız aktif
   sayfa aktarıldığında başka sayfaya giden bağlantılar konmaz.
+
+## Doğrudan yazdırma
+
+- **Dosya → Yazdır…** (Ctrl+P): PDF yapmadan yazıcıya gönderir.
+- Yazdırma penceresinde sayfa seçin: **tümü**, **geçerli sayfa** ya da **sayfa aralığı**.
+- **Siyah-beyaz:** Dosya → **PDF'i siyah-beyaz aktar** işareti yazdırmada da geçerlidir.
+- Rapor sayfaları yazdırılmaz. Onları basmak için PDF'e aktarıp PDF'i yazdırın.
 
 ## Revizyon izleme
 
