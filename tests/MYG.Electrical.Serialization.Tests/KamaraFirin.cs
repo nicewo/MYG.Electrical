@@ -25,7 +25,7 @@ public sealed class KamaraFirin
 
     public KamaraFirin()
     {
-        var doc = ProjectDocument.CreateNew("Kamara Fırın Projesi");
+        var doc = ProjectDocument.CreateNew("Kamara Fırın Projesi", format: PageFormat.A3);
         doc.Project = new ProjectInfo
         {
             Name = "Kamara Fırın Projesi",

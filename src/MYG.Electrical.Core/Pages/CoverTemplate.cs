@@ -70,7 +70,7 @@ public sealed class CoverTemplate
     /// Yerleşik "Standart" kapak: logo, firma, başlık, "ELEKTRİK PROJESİ" ve proje bilgileri tablosu
     /// (önceki sürümlerin otomatik kapağıyla aynı görünüm, ama her parçası düzenlenebilir).
     /// </summary>
-    public static CoverTemplate Standard(PageFormat format = PageFormat.A3, PageOrientation orientation = PageOrientation.Landscape)
+    public static CoverTemplate Standard(PageFormat format = PageFormat.A4,PageOrientation orientation = PageOrientation.Landscape)
     {
         var page = Page.Create("Kapak", PageType.Cover, format, orientation);
         var frame = PageLayout.Frame(page, FrameStyle.Classic);
@@ -127,7 +127,7 @@ public sealed class CoverTemplate
     /// kurulum yeri / proje sorumlusu, oluşturma ve düzenlenme tarihi, kısaltma, sayfa sayısı. Ölçüler A4 yatay
     /// çıktıdan alındı; başka boyutta orantılanır.
     /// </summary>
-    public static CoverTemplate Eplan(PageFormat format = PageFormat.A3, PageOrientation orientation = PageOrientation.Landscape)
+    public static CoverTemplate Eplan(PageFormat format = PageFormat.A4,PageOrientation orientation = PageOrientation.Landscape)
     {
         var page = Page.Create("Kapak", PageType.Cover, format, orientation);
         var kx = page.Width / 297.0;

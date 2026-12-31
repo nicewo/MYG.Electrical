@@ -111,7 +111,7 @@ public sealed class ProjectGenerator
         }
         var p = _spec.Proje;
         var name = Text(p.Ad, "Yeni Makine");
-        var doc = ProjectDocument.CreateNew(name, CoverTemplate.Eplan(format));
+        var doc = ProjectDocument.CreateNew(name, CoverTemplate.Eplan(format), format);
         var today = DateTime.Today.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
         doc.Project = new ProjectInfo
         {

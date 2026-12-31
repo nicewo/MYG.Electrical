@@ -6,6 +6,9 @@ public sealed class ProjectSettings
     public const string DefaultReferenceFormat = "-{prefix}{n}";
     public const string DefaultWireNumberFormat = "{n}";
 
+    /// <summary>Projenin kağıt boyu. Yeni projede A4; eski dosyada şema sayfalarından alınır.</summary>
+    public PageFormat PaperFormat { get; set; } = PageFormat.A4;
+
     /// <summary>Cihaz etiketi şablonu. Yer tutucular: {prefix} (IEC 81346-2 harfi), {n} (sıra), {page} (sayfa no).</summary>
     public string ReferenceFormat { get; set; } = DefaultReferenceFormat;
 

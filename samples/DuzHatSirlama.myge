@@ -1,5 +1,5 @@
 {
-  "formatVersion": 28,
+  "formatVersion": 29,
   "project": {
     "name": "DÜZ HAT SIRLAMA",
     "company": "DATA OTOMASYON ELEKTRİK SANAYİ VE TİCARET LTD. ŞTİ.",
@@ -27,6 +27,7 @@
     "revisions": []
   },
   "projectSettings": {
+    "paperFormat": "a3",
     "referenceFormat": "-{prefix}{n}",
     "wireNumberFormat": "{n}",
     "text": {

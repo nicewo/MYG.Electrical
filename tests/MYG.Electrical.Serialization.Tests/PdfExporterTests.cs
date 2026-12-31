@@ -30,8 +30,8 @@ public class PdfExporterTests
         using var pdf = ExportAndRead(doc);
 
         Assert.Equal(3, pdf.PageCount);
-        Assert.Equal(420, pdf.Pages[0].Width.Millimeter, MmTolerance);
-        Assert.Equal(297, pdf.Pages[0].Height.Millimeter, MmTolerance);
+        Assert.Equal(297, pdf.Pages[0].Width.Millimeter, MmTolerance);
+        Assert.Equal(210, pdf.Pages[0].Height.Millimeter, MmTolerance);
         Assert.Equal(210, pdf.Pages[2].Width.Millimeter, MmTolerance);
         Assert.Equal(297, pdf.Pages[2].Height.Millimeter, MmTolerance);
     }

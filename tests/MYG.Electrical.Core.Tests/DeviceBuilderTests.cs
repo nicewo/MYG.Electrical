@@ -159,7 +159,7 @@ public class DeviceBuilderTests
         var outputs = DeviceBuilder.Build(DrawPlc(), Options("AS228T Çıkışlar", SymbolRole.Contact), id => catalog.Find(id) is not null);
         catalog.AddOrReplace(outputs.Symbol);
 
-        var doc = ProjectDocument.CreateNew();
+        var doc = ProjectDocument.CreateNew(format: PageFormat.A3);
         doc.Pages.Add(new Page { Name = "PLC çıkışları" });
         var s = new EditorSession(doc, catalog);
         s.ActivePage = doc.Pages[1];

@@ -1,5 +1,5 @@
 {
-  "formatVersion": 28,
+  "formatVersion": 29,
   "project": {
     "name": "Hat 1 Pompa İstasyonu",
     "company": "MYG TECH",
@@ -27,6 +27,7 @@
     "revisions": []
   },
   "projectSettings": {
+    "paperFormat": "a3",
     "referenceFormat": "-{prefix}{n}",
     "wireNumberFormat": "{n}",
     "text": {

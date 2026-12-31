@@ -32,7 +32,7 @@ public sealed class DuzHatSirlama
     /// <param name="info">Proje bilgileri (örnek dosyada müşteri adı yazılmaz).</param>
     public DuzHatSirlama(ProjectInfo? info = null)
     {
-        var doc = ProjectDocument.CreateNew("Düz Hat Sırlama", CoverTemplate.Eplan(PageFormat.A3));
+        var doc = ProjectDocument.CreateNew("Düz Hat Sırlama", CoverTemplate.Eplan(PageFormat.A3), PageFormat.A3);
         doc.Project = info ?? SampleInfo();
         doc.Symbols = All();
         Catalog = BuiltInSymbolLibrary.CreateCatalog(null);

@@ -80,7 +80,7 @@ public class DeviceLibraryTests
     [Fact]
     public void Cross_reference_mirror_lists_contacts_with_page_and_column()
     {
-        var doc = ProjectDocument.CreateNew();
+        var doc = ProjectDocument.CreateNew(format: PageFormat.A3);
         doc.Pages.Add(new Page { Name = "Güç" });
         var s = new EditorSession(doc, Lib);
         s.ActivePage = doc.Pages[1];

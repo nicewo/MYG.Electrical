@@ -1,7 +1,10 @@
+using MYG.Electrical.Core.Editing;
 using MYG.Electrical.Core.Model;
 using MYG.Electrical.Core.Pages;
+using MYG.Electrical.Core.Rendering;
 using MYG.Electrical.Infrastructure.Library;
 using MYG.Electrical.Infrastructure.Serialization;
+using MYG.Electrical.Symbols;
 
 namespace MYG.Electrical.Serialization.Tests;
 
@@ -28,6 +31,39 @@ public sealed class CoverTemplateTests : IDisposable
         var fields = loaded.Pages[0].Objects.OfType<FieldObject>().Select(f => f.Field).ToList();
         Assert.Contains(TitleBlockFields.Company, fields);
         Assert.Contains(TitleBlockFields.Customer, fields);
+    }
+
+    [Fact]
+    public void New_project_is_A4_landscape_and_shrinks_an_A3_cover_into_the_frame()
+    {
+        var doc = ProjectDocument.CreateNew("Yeni", CoverTemplate.Eplan(PageFormat.A3));
+
+        Assert.Equal(PageFormat.A4, doc.Settings.PaperFormat);
+        Assert.All(doc.Pages, p => Assert.Equal((PageFormat.A4, PageOrientation.Landscape), (p.Format, p.Orientation)));
+        var cover = doc.Pages[0];
+        var area = PageLayout.DrawingArea(cover, doc.Settings.Frame);
+        Assert.NotEmpty(cover.Objects);
+        Assert.All(cover.Objects, o =>
+        {
+            var b = ObjectBounds.Get(o, BuiltInSymbolLibrary.Instance);
+            Assert.True(b.Left >= area.Left - 1e-6 && b.Top >= area.Top - 1e-6 && b.Right <= area.Right + 1e-6 && b.Bottom <= area.Bottom + 1e-6);
+        });
+        Assert.Equal(PageFormat.A4, ProjectSerializer.Deserialize(ProjectSerializer.Serialize(doc)).Settings.PaperFormat);
+    }
+
+    [Fact]
+    public void Version28_A3_project_keeps_its_pages_and_gets_A3_paper_setting()
+    {
+        var doc = ProjectDocument.CreateNew("Eski", format: PageFormat.A3);
+        var root = System.Text.Json.Nodes.JsonNode.Parse(ProjectSerializer.Serialize(doc))!.AsObject();
+        Assert.True(root["projectSettings"]!.AsObject().Remove("paperFormat"));
+        root["formatVersion"] = 28;
+
+        var loaded = ProjectSerializer.Deserialize(root.ToJsonString());
+
+        Assert.Equal(PageFormat.A3, loaded.Settings.PaperFormat);
+        Assert.All(loaded.Pages, p => Assert.Equal(PageFormat.A3, p.Format));
+        Assert.Equal(PageFormat.A3, ProjectSerializer.Deserialize(ProjectSerializer.Serialize(loaded)).Settings.PaperFormat);
     }
 
     [Fact]

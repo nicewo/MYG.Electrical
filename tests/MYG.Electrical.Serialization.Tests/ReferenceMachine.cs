@@ -42,7 +42,7 @@ public sealed class ReferenceMachine
 
     public ReferenceMachine()
     {
-        var doc = ProjectDocument.CreateNew("Hat 1 Pompa İstasyonu");
+        var doc = ProjectDocument.CreateNew("Hat 1 Pompa İstasyonu", format: PageFormat.A3);
         doc.Project.MachineName = "PST-01";
         doc.Pages[1].Name = "Güç 1 — sürücüler";
         Power = doc.Pages[1];

@@ -163,7 +163,7 @@ public class EplanDisplayTests
     [Fact]
     public void New_project_prints_eplan_frame_title_block_and_cover()
     {
-        var doc = ProjectDocument.CreateNew("Düz hat");
+        var doc = ProjectDocument.CreateNew("Düz hat", format: PageFormat.A3);
         Assert.Equal(FrameStyle.Eplan, doc.Settings.Frame);
         Assert.True(doc.Settings.Display.IsEplan);
         Assert.Equal(2.5, doc.Settings.Text.ReferenceHeight);

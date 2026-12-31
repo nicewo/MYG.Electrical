@@ -144,6 +144,15 @@ public static class ProjectSerializer
             }
         }
         warnings.AddRange(ProjectValidator.Repair(doc));
+        if (version < 29)
+        {
+            // v28 → v29: proje kağıdı şema sayfalarının en çok kullanılan boyu (yoksa A3); sayfalar değişmez
+            doc.Settings.PaperFormat = doc.Pages.Where(p => p.Type == PageType.Schematic)
+                .GroupBy(p => p.Format)
+                .OrderByDescending(g => g.Count())
+                .Select(g => (PageFormat?)g.Key)
+                .FirstOrDefault() ?? PageFormat.A3;
+        }
         return new ProjectLoadResult(doc, warnings);
     }
 

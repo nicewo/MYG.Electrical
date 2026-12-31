@@ -17,11 +17,12 @@ public sealed class ProjectDocument
     /// <item>8: gömülü sembolde etiket bloğunun yeri (<c>referencePosition</c>: right, left, top).</item>
     /// <item>9: tasarlanabilir kapak: bilgi alanı (<c>field</c>), metinde hizalama ve kalınlık. Kapak artık
     /// otomatik çizilmez; eski dosyalardaki boş kapak sayfalarına Standart şablon yerleştirilir.</item>
+    /// <item>29: proje kağıt boyu (<c>paperFormat</c>).</item>
     /// </list>
     /// Yeni bir alan veya nesne türü eklendiğinde bu değer artırılmalı ve
     /// ProjectSerializer.Migrate içine dönüşüm adımı yazılmalıdır.
     /// </summary>
-    public const int CurrentFormatVersion = 28;
+    public const int CurrentFormatVersion = 29;
     public const string FileExtension = ".myge";
 
     public int FormatVersion { get; set; } = CurrentFormatVersion;
@@ -74,8 +75,11 @@ public sealed class ProjectDocument
         return Resources.Where(r => used.Contains(r.Id)).ToList();
     }
 
-    /// <summary>Kapak + bir şema sayfası içeren yeni proje. Kapak, verilen şablonla (yoksa Standart) başlar.</summary>
-    public static ProjectDocument CreateNew(string name = "Yeni Proje", CoverTemplate? cover = null)
+    /// <summary>
+    /// Kapak + bir şema sayfası içeren yeni proje. Kapak, verilen şablonla (yoksa EPLAN) başlar; şablonun kağıdı
+    /// <paramref name="format"/> değerinden farklıysa kapak oranla ölçeklenir.
+    /// </summary>
+    public static ProjectDocument CreateNew(string name = "Yeni Proje", CoverTemplate? cover = null, PageFormat format = PageFormat.A4)
     {
         var today = DateTime.Today.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture);
         var doc = new ProjectDocument
@@ -83,18 +87,27 @@ public sealed class ProjectDocument
             Project = new ProjectInfo { Name = name, MachineName = name, Description = name, CreatedDate = today, ModifiedDate = today },
         };
         // Yeni projeler EPLAN çıktısı gibi başlar: çerçeve/antet, çizim biçimi, yazı ölçüleri
-        // (eski dosyalar açılınca kendi görünümünü korur); kağıt boyu kapak şablonundan (yerleşik: A3 yatay)
+        // (eski dosyalar açılınca kendi görünümünü korur); kağıt boyu proje ayarı (varsayılan A4)
+        doc.Settings.PaperFormat = format;
         doc.Settings.Display.SetEplan(true);
         doc.Settings.Text.SetEplan();
         doc.Settings.Frame = FrameStyle.Eplan;
         doc.Settings.PlcInputWireColor = "BEYAZ";   // firma alışkanlığı: PLC girişleri beyaz,
         doc.Settings.PlcOutputWireColor = "YEŞİL";  // çıkışları yeşil kablo
         doc.Settings.WireNaming = WireNamingMode.Signal;
-        var template = cover ?? CoverTemplate.Eplan();
+        var template = cover ?? CoverTemplate.Eplan(format);
         var coverPage = Page.Create("Kapak", PageType.Cover);
         template.ApplyTo(doc, coverPage);
+        if (coverPage.Format != format)
+        {
+            var fitted = Editing.PageRefit.Refit(coverPage, format, coverPage.Orientation, doc.Settings.Frame,
+                new MYG.Electrical.Core.Symbols.SymbolCatalog(doc.Symbols));
+            coverPage.SetFormat(format, coverPage.Orientation);
+            coverPage.Objects.Clear();
+            coverPage.Objects.AddRange(fitted.Objects);
+        }
         doc.Pages.Add(coverPage);
-        doc.Pages.Add(Page.Create("Güç Devresi", PageType.Schematic, coverPage.Format, coverPage.Orientation));
+        doc.Pages.Add(Page.Create("Güç Devresi", PageType.Schematic, format, coverPage.Orientation));
         return doc;
     }
 }

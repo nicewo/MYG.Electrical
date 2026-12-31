@@ -80,7 +80,7 @@ public class PageRefitTests
     [Fact]
     public void Cover_is_scaled_as_a_whole_in_both_directions()
     {
-        var cover = ProjectDocument.CreateNew().Pages[0];
+        var cover = ProjectDocument.CreateNew(format: PageFormat.A3).Pages[0];
 
         var small = ToA4(cover, FrameStyle.Eplan);
         var large = PageRefit.Refit(cover, PageFormat.A2, PageOrientation.Landscape, FrameStyle.Eplan, Lib);
