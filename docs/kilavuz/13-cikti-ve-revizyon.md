@@ -36,6 +36,9 @@
   - değişen sayfalar yeni harfle damgalanır: EPLAN antetinde "Değiştirildi: Rev. B", klasik antette Rev. alanında B,
   - revizyon tablosuna "B: açıklama · tarih · yapan" satırı eklenir (antetin sol alt tablosunda son 3 revizyon),
   - işaretler sıfırlanır. Bütün yayın tek **Ctrl+Z** ile geri alınır.
+
+  ![Revizyon B yayınla penceresi: değişen sayfaların listesi, açıklama, yapan ve tarih](../images/kilavuz/13-revizyon.png)
+
 - Atölyede eski çıktıyla çalışan teknisyen yalnız damgası yeni olan sayfaları değiştirir; hangi sayfaların yeniden
   basılacağı bellidir.
 

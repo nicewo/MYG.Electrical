@@ -28,6 +28,9 @@
   genişlik/yükseklik/boyut (seçimdeki en büyüğü); en öne/en arkaya, bir öne/bir arkaya. **Izgaraya yakala açıksa**
   her nesne tam ızgara adımı kadar kayar, ortalamada cihazların bağlantı noktaları aynı hizaya gelir (kablolar düz
   çıkar); **kapalıysa** kenarlar tam değerle hizalanır. Her işlem tek Geri Al adımıdır.
+
+  ![Ana besleme şemasında birlikte seçilmiş, turuncu çerçeveli birkaç cihaz](../images/kilavuz/05-hizala-secim.png)
+
 - **Çoklu seçimde ortak özellikler:** birden fazla nesne seçiliyken sağ panel, hepsinde bulunan düzenlenebilir
   özellikleri gösterir (yazı boyu, kalın, yön, hizalama, etiket konumu, pin numaraları, üretici/model…). Değerler
   aynıysa değer, farklıysa `*` yazar (onay kutusunda belirsiz ■). Yeni değer yazınca seçili nesnelerin hepsine

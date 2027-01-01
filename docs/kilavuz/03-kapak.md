@@ -7,6 +7,9 @@ Kapak sayfası serbestçe tasarlanır; içindeki her şey seçilebilir, taşına
 - **Bilgi alanı:** değeri proje bilgisinden gelen metin (firma, başlık, proje adı, makine, proje no, müşteri,
   hazırlayan, kontrol eden, tarih, revizyon, sayfa sayısı) ya da logo. Proje bilgisi değişince kapak kendiliğinden
   güncellenir. Eklemek: **Ekle → Bilgi alanı** (şema sayfalarına da konabilir).
+
+  ![Kapak sayfası: logo yeri, firma adı, müşteri ve proje bilgisi alanları, altta antet](../images/kilavuz/03-kapak.png)
+
 - **Göster / gizle:** kapak sayfasında boş bir yere tıklayın; sağ paneldeki **Kapak tasarımı** listesinde her
   alanın kutusu var. Gizlenen alan yerini korur, çıktıda görünmez, editörde soluk görünür. Kapakta olmayan bir
   alanı işaretlerseniz sol üste eklenir.

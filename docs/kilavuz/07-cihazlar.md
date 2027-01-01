@@ -10,6 +10,8 @@ Sol alttaki **Kütüphane** dört sekmelidir:
 - **Pano:** pano öğeleri ve projedeki cihazlar. Pano yerleşimi sayfası için.
 - **Kapak:** kapak öğeleri ve bilgi alanları. Kapak sayfası için.
 
+![Kütüphanede Cihazlar sekmesi: arama kutusu, üretici süzgeci ve kategoriler](../images/kilavuz/07-kutuphane.png)
+
 Yerleştirme: öğeye **çift tıklayın** ve çizimde tıklayın (R ile döndürün, sağ tık/Esc ile bitirin) ya da öğeyi
 çizim alanına **sürükleyip bırakın**.
 

@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using Markdig;
 using Markdig.Extensions.Tables;
@@ -257,8 +258,46 @@ public sealed partial class GuideRenderer
             StretchDirection = StretchDirection.DownOnly,
             MaxWidth = width ?? source.Width,
             ToolTip = alt.Length > 0 ? alt : null,
+            Cursor = Cursors.Hand,
+        };
+        // Down olayı tüketilir: belge görüntüleyici metin seçimine başlamasın
+        image.MouseLeftButtonDown += (_, e) =>
+        {
+            e.Handled = true;
+            ShowFullSize(image, alt);
         };
         return new InlineUIContainer(image);
+    }
+
+    /// <summary>Resmi gerçek boyunda ayrı pencerede açar; Esc kapatır.</summary>
+    private static void ShowFullSize(Image thumbnail, string title)
+    {
+        var window = new Window
+        {
+            Title = title,
+            Owner = Window.GetWindow(thumbnail),
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            SizeToContent = SizeToContent.WidthAndHeight,
+            MaxWidth = SystemParameters.WorkArea.Width,
+            MaxHeight = SystemParameters.WorkArea.Height,
+            ShowInTaskbar = false,
+            Content = new ScrollViewer
+            {
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                Content = new Image { Source = thumbnail.Source, Stretch = Stretch.None },
+            },
+        };
+        window.SetResourceReference(Control.BackgroundProperty, "AnthraciteBrush");
+        window.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape)
+            {
+                e.Handled = true;
+                window.Close();
+            }
+        };
+        window.Show();
     }
 
     private void AddInlines(InlineCollection target, ContainerInline? source)

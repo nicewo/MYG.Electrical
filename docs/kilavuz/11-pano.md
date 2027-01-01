@@ -44,6 +44,8 @@ ve plaka cihazları, kapak sayfasında kapak cihazları yerleşir.
 2. Sayfada ray varsa cihazlar raylara dizilir. Hiç ray yoksa program kanal ve rayları da kendisi koyar.
 3. Sığmayan cihazlar bir pencerede listelenir. Büyük pano seçin ya da elle yerleştirin.
 
+![Pano yerleşimi sayfası: kablo kanalları arasındaki raylara dizilmiş cihazlar ve klemensler](../images/kilavuz/11-pano-yerlesimi.png)
+
 **Kütüphanedeki Pano sekmesinden**
 
 1. Kütüphanede **Pano** sekmesini açın. Pano sayfasında kendiliğinden açılır.
@@ -103,6 +105,8 @@ ve plaka cihazları, kapak sayfasında kapak cihazları yerleşir.
 1. Sayfa listesindeki **+** düğmesinden **Kapak (ön yüz) yerleşimi sayfası** seçin. Ölçüler ilk pano sayfasından
    alınır.
 2. **Pano → Otomatik yerleştir** ya da **Pano → Kapağı diz (HMI üstte, lambalar, butonlar)** seçin.
+
+![Kapak yerleşimi sayfası: 800x1000 mm kapağın üst kısmında yan yana üç cihaz](../images/kilavuz/11-kapak-yerlesimi.png)
 
 - **Kapak dizilimi:** HMI / büyük ekran en üstte, sonra DIN ölçü aletleri, sonra sinyal lambaları, en altta butonlar ve
   seçiciler (acil stop satır sonunda). Her satır yatayda ortalı.

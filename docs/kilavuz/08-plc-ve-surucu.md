@@ -6,6 +6,8 @@ Cihazlar → **PLC ve Otomasyon** altında marka (Delta, Siemens, VEICHI, Genel)
 (sayfanın soluna, x ≈ 25 mm'ye koyun): üst kenarda 8 giriş, alt kenarda 8 çıkış (25 mm aralık), solda besleme ve
 haberleşme uçları, sağda ortak uçlar (S/S, C0, COM, UP/ZP, 3L+/3M), içinde dik model yazısı.
 
+![PLC girişleri sayfası: sensör ve kontaklar DI 8 modülünün girişlerine bağlı, sağda CPU](../images/kilavuz/08-plc-sayfasi.png)
+
 - **Hazır modeller:** Delta AS228T/P/R-A, DVP12SE11R/T, DVP12SA211R/T, DVP12SA11R; Siemens CPU 1211C, 1212C,
   1214C DC/DC/DC ve DC/DC/RLY; VEICHI VC5-1616MAT, VC-0808ENT/ENR, VC-0016ENT, VC-1600ENN, VH210-0808TN,
   VH-0808ETN; ayrıca markasız 8/16 kanallı CPU, giriş, çıkış, analog modüller.

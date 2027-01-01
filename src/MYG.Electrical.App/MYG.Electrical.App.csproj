@@ -25,6 +25,7 @@
     <Resource Include="Assets\myg-electrical.png" />
     <!-- Uygulama içi kılavuz: tek kaynak docs/kilavuz; kılavuzda kullanılan resimler de eklenir -->
     <Resource Include="..\..\docs\kilavuz\*.md" Link="kilavuz\%(Filename)%(Extension)" />
+    <Resource Include="..\..\docs\images\kilavuz\*.png" Link="images\kilavuz\%(Filename)%(Extension)" />
     <Resource Include="..\..\docs\images\eplan-gorunum.png" Link="images\eplan-gorunum.png" />
     <Resource Include="..\..\docs\images\klemens-koprusu.png" Link="images\klemens-koprusu.png" />
     <!-- .myge dosyalarının Gezgin simgesi (kayıt bu dosyayı gösterir) -->

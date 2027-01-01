@@ -27,6 +27,9 @@ değiştirebilirsiniz. Bağlantı noktası olmayan kesişmelerde hatlar birbirin
   yanlarında karşı ucun `/sayfa.kolon` referansı yazar. Yazı kendiliğinden kablonun karşısındaki tarafa gelir
   (dikey kabloda okun ucunun sağ yanına); sağ panelde **Yazı yeri** ile Otomatik (kablonun karşısı), Sağ, Sol, Üst
   veya Alt seçilebilir.
+
+  ![Güç sayfasında seçili FAZ-OK sayfa bağlantısı ve yanındaki /6.7 referansı](../images/kilavuz/06-sayfa-baglantisi.png)
+
 - **Kablo bilgisi:** Seç aracıyla kabloya tıklayın; sağ panelde numara, damar rengi, kesit, kablo tipi, açıklama.
   "Numara kilitli" işaretliyse otomatik numaralandırma dokunmaz.
   Damar rengini silmek rengi yazdırmaz; "Renk yazısı: Otomatik" proje kuralına döndürür, "Yazma" otomatik rengi de gizler.
@@ -65,6 +68,9 @@ değiştirebilirsiniz. Bağlantı noktası olmayan kesişmelerde hatlar birbirin
 - Kablo seçiliyken sağ panelde: tip (ÖLFLEX CLASSIC 110, NYAF, LiYCY…), damar sayısı, yeşil-sarı (G/x), kesit,
   ekranlı (CY), uzunluk (m), nereden / nereye, damar adları (renkli ya da numaralı). Altında her damarın hangi
   uçlar arasında olduğu ve yedek damarlar listelenir.
+
+  ![Sağ panelde -W1 kablosu: damar sayısı, kesit, damar adları ve BN, BK, GY damarlarının bağlandığı uçlar](../images/kilavuz/06-kablo-ozellikleri.png)
+
 - **Damar renkleri** HD 308 S2 (IEC 60445) sırasıyla, çizgi boyunca soldan sağa / yukarıdan aşağıya verilir; PE teli
   her zaman GNYE (yeşil-sarı) damara gider, yeşil-sarı damar hiçbir zaman faz/sinyal teli olmaz:
   3G: GNYE BN BU · 4G: GNYE BN BK GY · 5G: GNYE BN BK GY BU · 2x: BU BN · 3x: BN BK GY · 4x: BU BN BK GY · 5x: BU BN BK GY BK.

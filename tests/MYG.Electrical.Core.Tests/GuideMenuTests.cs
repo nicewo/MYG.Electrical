@@ -51,6 +51,27 @@ public class GuideMenuTests
         Assert.True(errors.Count == 0, string.Join(Environment.NewLine, errors));
     }
 
+    [Fact]
+    public void Guide_images_exist_and_all_screenshots_are_used()
+    {
+        var guide = Path.Combine(Root, "docs", "kilavuz");
+        var links = Directory.GetFiles(guide, "*.md")
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"!\[[^\]]*\]\((?<path>[^)\s]+)\)|<img\b[^>]*\bsrc=""(?<path>[^""]+)""")
+                .Select(m => (File: Path.GetFileName(f), Path: Path.GetFullPath(m.Groups["path"].Value, guide))))
+            .ToList();
+
+        var errors = links
+            .Where(l => !File.Exists(l.Path))
+            .Select(l => $"{l.File}: resim yok: {l.Path}")
+            .Concat(Directory.GetFiles(Path.Combine(Root, "docs", "images", "kilavuz"))
+                .Where(f => links.All(l => !string.Equals(l.Path, f, StringComparison.Ordinal)))
+                .Select(f => $"kullanılmayan resim: {Path.GetFileName(f)}"))
+            .ToList();
+
+        Assert.NotEmpty(links);
+        Assert.True(errors.Count == 0, string.Join(Environment.NewLine, errors));
+    }
+
     private sealed record Node(string Name, bool Dynamic, List<Node> Children);
 
     private static Node ReadMenu()

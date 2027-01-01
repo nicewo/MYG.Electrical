@@ -36,6 +36,8 @@
 
 **Proje → Kablo etiketi formatı…** (Proje araç çubuğunda da var):
 
+![Kablo etiketi formatı penceresi: hazır format kartları, etiket parçaları ve kablo önizlemesi](../images/kilavuz/09-kablo-etiketi.png)
+
 1. **Hazır format** kartından başlayın: sadece numara, cihazdan cihaza, terminal detaylı (`-Q1:2 → -T1:L1`),
    numara ve potansiyel, kaynak/hedef potansiyel, tam detaylı. Kartlarda projenizdeki gerçek kablodan örnek görünür.
 2. **Parçalar:** etiket, kutucuklardan oluşur. Alttaki düğmelerden değişken (Kablo no, Kaynak cihaz, Kaynak uç,

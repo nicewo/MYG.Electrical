@@ -45,6 +45,8 @@
 | Sağ panel | Seçili nesnenin özellikleri; seçim yoksa sayfa ve proje (kapak/antet) bilgileri |
 | Durum çubuğu | İmleç koordinatı (mm), zoom, grid/snap, kablo sayısı, aktif sayfa, sürüm |
 
+![Ana pencere: üstte menü ve araç çubukları, solda proje gezgini ve kütüphane, ortada çizim alanı, sağda özellikler, altta DRC paneli](../images/kilavuz/01-ekran-duzeni.png)
+
 ## Paneller
 
 Proje gezgini (sayfalar), Kütüphane, Özellikler, DRC, Mesajlar, Çapraz referanslar ve Proje bilgisi
